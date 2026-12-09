@@ -18,30 +18,11 @@ Opvolger van de ESPHome-config op een ESP8266 met SSD1306
 De eerste keer moet via USB: ESPHome-OTA en ArduinoOTA zijn verschillende protocollen.
 Lukt uploaden niet, houd dan BOOT ingedrukt, druk op RST en laat BOOT los.
 
-## Pinnen (voorstel, alles in `include/config.h`)
+## Pinnen
 
-| functie                        | GPIO | header        |
-|--------------------------------|------|---------------|
-| SPI SCK                        | 18   | rechts (P1)   |
-| SPI MOSI → SDI / DIN           | 21   | rechts        |
-| SPI MISO ← SDO (CS5460A's)     | 17   | rechts        |
-| CS CS5460A gelijkrichter       | 43   | rechts        |
-| CS CS5460A condensator         | 44   | rechts        |
-| **CS TPL0501 (potmeter)**      | **16** | rechts      |
-| systeemspanning (ADC1_CH0)     | 1    | links (P2)    |
-| toerental-puls (pull-up)       | 2    | links         |
-| OLED SCL (optioneel)           | 3    | links         |
-| relais off-grid (actief laag)  | 10   | links         |
-| PZEM TX → levelshifter → PZEM RX | 11 | links         |
-| PZEM RX ← levelshifter ← PZEM TX | 12 | links         |
-| OLED SDA (optioneel)           | 13   | links         |
-
-Levelshifterkanalen 3 en 4 zijn vrij.
-
-Waarom GPIO16 voor de potmeter: geen strapping-pin, geen UART0 en op de niet-touch versie
-nergens aan verbonden. GPIO43 (U0TXD) wiebelt tijdens het booten met de ROM-log. Dat is
-onschuldig voor een CS5460A (die resetten we toch met SYNC), maar bij de TPL0501 neemt de
-wiper de inhoud van het schuifregister over bij elke opgaande flank van CS.
+Zie [docs/hardware.md](docs/hardware.md) voor de bedrading op de breadboard; de defines staan in
+`include/config.h`. In het kort: SPI SCK 2, MOSI 10, MISO 3; CS 11 (CS5460A #1), 44 (CS5460A #2)
+en 43 (TPL0501). Daarnaast ADC op GPIO1, toerental 16, relais 21, PZEM 17/18 en OLED 12/13.
 
 ## Te ijken
 

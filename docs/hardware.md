@@ -29,30 +29,77 @@ ESP32-S3R8 met een ST7789 van 1,9" (170×320) op een 8-bit parallelle bus.
 | accuspanning           | 4                       |
 | knoppen                | 0, 14                   |
 
-Headers zoals het bord op de breadboard zit (5V-rail links, 3V3-rail rechts, voedingspinnen onderaan):
+## Breadboard-opzet
 
-    links  (P2), van boven:  3V3  1  2  3  10  11  12  13  NC  NC  GND  5V
-    rechts (P1), van boven:  GND GND 43 44  18  17  21  16  NC  GND GND 3V3
+Rijnummers zijn zoals ze op de breadboard staan gedrukt. De USB-C van de T-Display-S3 wijst
+naar rij 1. Op helft A-E zit header P1 en de 3V3-rail; op helft F-J zit header P2 en de 5V-rail.
+
+| rij | P2 (F-J) | P1 (A-E) |
+|-----|----------|----------|
+| 5   | 5V → 5V-rail   | 3V3 → 3V3-rail |
+| 6   | GND → rail     | GND |
+| 7   | NC             | GND → rail |
+| 8   | NC             | NC |
+| 9   | 13             | 16 |
+| 10  | 12             | 21 |
+| 11  | 11             | 17 |
+| 12  | 10             | 18 |
+| 13  | 3              | 44 |
+| 14  | 2              | 43 |
+| 15  | 1              | GND |
+| 16  | 3V3            | GND |
+
+| module | rijen | pinnen op F-J | pinnen op A-E |
+|--------|-------|---------------|---------------|
+| levelshifter | 20-25 | HV4 HV3 GND HV HV2 HV1 | LV4 LV3 GND LV LV2 LV1 |
+| CS5460A #1 | 30-37 | RST CS SDI SDO SLK INT GND VA+ | ULK MDE PON EUT EIR GND GND VD+ |
+| CS5460A #2 | 45-52 | idem | idem |
+| TPL0501 | 59-61 | CS DIN SCLK | L W H |
+
+De SPI-bus zoals bedraad:
+
+| signaal | GPIO | route |
+|---------|------|-------|
+| SCK  | 2  | rij 14 → 34 (#1) → 40 → 49 (#2) → 54 → 61 (pot) |
+| MOSI | 10 | rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60 (pot) |
+| MISO | 3  | rij 13 → 19 → 27 → 33 (#1) → 39 → 48 (#2) |
+| CS #1 | 11 | rij 11 → 31 |
+| CS #2 | 44 | rij 13 (A-E) → 43 → 46 (F-J) |
+| CS pot | 43 | rij 14 (A-E) → 54 → 55 → 59 (F-J) |
+
+GPIO1 (rij 15) heeft een draad naar rij 2 op helft A-E; daar zit verder nog niets.
 
 ## Pintoewijzing
 
 Alles staat in [`include/config.h`](../include/config.h).
 
-| functie                          | GPIO | opmerking |
-|----------------------------------|------|-----------|
-| SPI SCK                          | 18   | |
-| SPI MOSI → SDI / DIN             | 21   | |
-| SPI MISO ← SDO                   | 17   | alleen de CS5460A's hebben een uitgang |
-| CS CS5460A gen                   | 43   | U0TXD; wiebelt bij het booten, onschuldig voor de CS5460A |
-| CS CS5460A cap                   | 44   | U0RXD |
-| CS TPL0501                       | 16   | geen boot-, strapping- of UART-functie |
-| systeemspanning                  | 1    | ADC1_CH0 (ADC2 werkt niet samen met wifi) |
-| toerental-puls                   | 2    | interne pull-up |
-| OLED SCL (optioneel)             | 3    | |
-| relais off-grid                  | 10   | actief laag |
-| PZEM TX → levelshifter → PZEM RX | 11   | UART1 |
-| PZEM RX ← levelshifter ← PZEM TX | 12   | UART1 |
-| OLED SDA (optioneel)             | 13   | |
+| functie                          | GPIO | status |
+|----------------------------------|------|--------|
+| SPI SCK / MOSI / MISO            | 2 / 10 / 3 | bedraad |
+| CS CS5460A #1 / #2               | 11 / 44 | bedraad |
+| CS TPL0501                       | 43   | bedraad (zie hieronder) |
+| systeemspanning                  | 1    | ADC1_CH0, enige vrije ADC1-pin |
+| toerental-puls                   | 16   | voorstel |
+| relais off-grid (actief laag)    | 21   | voorstel |
+| PZEM TX → levelshifter → PZEM RX | 17   | voorstel (U1TXD) |
+| PZEM RX ← levelshifter ← PZEM TX | 18   | voorstel (U1RXD) |
+| OLED SCL / SDA (optioneel)       | 12 / 13 | voorstel |
+
+### Aandachtspunten bij deze bedrading
+
+* **CS van de potmeter op GPIO43 (U0TXD).** De ROM en de bootloader schrijven bij elke reset
+  hun log naar U0TXD, dus CS wiebelt dan. SCK zweeft op dat moment. De TPL0501 neemt bij elke
+  opgaande flank van CS de inhoud van het schuifregister over, dus de wiper kan tijdens een
+  reboot verspringen, tot de firmware `POT_BOOT_CODE` schrijft. Voor tests maakt dat niet uit.
+  Voordat de omvormer eraan hangt: CS naar GPIO16 of 21 (rij 9 of 10 op A-E) en een pull-up
+  van 10k op de CS van de potmeter. Het moduletje heeft alleen series-weerstanden van 470 Ω.
+* **MISO op GPIO3** is een strapping-pin (JTAG-bron). Dat telt alleen als de eFuse
+  STRAP_JTAG_SEL is gebrand; standaard dus geen probleem.
+* **Voeding is nog niet aangesloten.**
+  * CS5460A: VD+ (rij 37/52, A-E) naar 3V3, VA+ (rij 37/52, F-J) naar 5V, GND naar GND
+    (rij 35/36, 50/51).
+  * TPL0501: de VCC/GND-header steekt buiten de breadboard.
+  * RST van de CS5460A's (rij 30/45): controleer of het breakoutboard een pull-up heeft.
 
 ## Modules
 
@@ -94,8 +141,8 @@ De TPL0501 vervangt de servo die in de oude opzet aan een echte potmeter draaide
 ### PZEM-004T v3 (2×)
 
 * Modbus-RTU op 9600 8N1. De twee meters hangen op één bus met adres 1 en 2.
-* De TTL-kant is 5 V en loopt via de bidirectionele levelshifter: 5 V links en 3,3 V rechts,
-  kanaal 1 en 2. Kanaal 3 en 4 zijn vrij.
+* De TTL-kant is 5 V en loopt via de bidirectionele levelshifter (rij 20-25; HV op F-J,
+  LV op A-E). Gebruik twee kanalen voor TX/RX; de andere twee blijven vrij.
 
 Registers 0x0000..0x0009 (input registers, functie 0x04):
 
@@ -112,4 +159,4 @@ Registers 0x0000..0x0009 (input registers, functie 0x04):
 ### SSD1306 128×64 (optioneel)
 
 Het oude I2C-display (adres 0x3C) kan als tweede scherm. Zet daarvoor `USE_OLED 1` in
-`include/config.h`; het display zit op SDA 13 en SCL 3.
+`include/config.h`; het display zit op SDA 13 en SCL 12.

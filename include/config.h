@@ -3,37 +3,42 @@
 #pragma once
 
 /*
- * Pinmap T-Display-S3 (niet-touch versie).
+ * Pinmap T-Display-S3 (niet-touch versie), zoals bedraad op de breadboard
+ * (rijnummers zoals op de breadboard gedrukt; USB-C wijst naar rij 1).
  *
- * Zoals het bord op de breadboard zit (5V-rail links, 3V3-rail rechts,
- * voedingspinnen onderaan):
- *
- *   linker header P2 (van boven):   3V3  1  2  3  10  11  12  13  NC  NC  GND 5V
- *   rechter header P1 (van boven):  GND GND 43 44  18  17  21  16  NC  GND GND 3V3
+ *   P2 op helft F-J (5V-kant):  rij 5:5V 6:GND 7:NC 8:NC 9:13 10:12 11:11
+ *                               12:10 13:3 14:2 15:1 16:3V3
+ *   P1 op helft A-E (3V3-kant): rij 5:3V3 6:GND 7:GND 8:NC 9:16 10:21 11:17
+ *                               12:18 13:44 14:43 15:GND 16:GND
  *
  * Intern gebruikt (niet op de header): LCD 5..9, 38..42, 45..48;
  * GPIO15 = LCD-voeding, GPIO4 = accuspanning, GPIO0/14 = knoppen.
  *
- * Voorstel: hele SPI-bus op de rechter header (dicht bij de SPI-kant van
- * de modules), al het andere links.  Pas aan naar wat je feitelijk bedraad
- * hebt; de code gebruikt alleen deze defines.
+ * Modules (SPI-pinnen allemaal op helft F-J):
+ *   CS5460A #1 rij 30-37 (RST 30, CS 31, SDI 32, SDO 33, SLK 34)
+ *   CS5460A #2 rij 45-52 (RST 45, CS 46, SDI 47, SDO 48, SLK 49)
+ *   TPL0501    rij 59-61 (CS 59, DIN 60, SCLK 61; L/W/H op helft A-E)
+ *   levelshifter rij 20-25, HV op F-J, LV op A-E (nog niet aangesloten)
  */
 
-/* ---- SPI (rechter header) ---- */
-#define PIN_SPI_SCK    18
-#define PIN_SPI_MOSI   21    /* naar SDI van CS5460A's en DIN van TPL0501 */
-#define PIN_SPI_MISO   17    /* van SDO van CS5460A's (TPL0501 heeft geen uitgang) */
-#define PIN_CS_GEN     43    /* CS5460A direct na de bruggelijkrichter */
-#define PIN_CS_CAP     44    /* CS5460A het dichtst bij de condensator */
-#define PIN_CS_POT     16    /* TPL0501: geen boot-, strapping- of UART-functie */
+/* ---- SPI (zo bedraad) ---- */
+#define PIN_SPI_SCK     2    /* rij 14 -> SLK rij 34, 49, SCLK 61 */
+#define PIN_SPI_MOSI   10    /* rij 12 -> SDI rij 32, 47, DIN 60 */
+#define PIN_SPI_MISO    3    /* rij 13 <- SDO rij 33, 48 */
+#define PIN_CS_GEN     11    /* rij 11 -> CS5460A #1 (rij 31); wissel met
+                                PIN_CS_CAP als #1 bij de condensator zit */
+#define PIN_CS_CAP     44    /* rij 13 (A-E) -> CS5460A #2 (rij 46) */
+#define PIN_CS_POT     43    /* rij 14 (A-E) -> TPL0501 (rij 59).  Let op:
+                                U0TXD, wiebelt tijdens booten, zie docs */
 
-/* ---- overig (linker header) ---- */
-#define PIN_SYSV_ADC    1    /* ADC1_CH0; ADC2 werkt niet samen met wifi */
-#define PIN_RPM         2    /* puls-ingang, interne pull-up (was D5) */
-#define PIN_OLED_SCL    3
-#define PIN_RELAY      10    /* actief laag, zoals D0 (inverted) */
-#define PIN_PZEM_TX    11    /* via levelshifter naar RX van de PZEM's */
-#define PIN_PZEM_RX    12    /* via levelshifter van TX van de PZEM's */
+/* ---- overig (voorstel, nog niet bedraad) ---- */
+#define PIN_SYSV_ADC    1    /* ADC1_CH0, enige vrije ADC1-pin; rode draad
+                                naar rij 2 (A-E) ligt er al */
+#define PIN_RPM        16    /* puls-ingang, interne pull-up (was D5) */
+#define PIN_RELAY      21    /* actief laag, zoals D0 (inverted) */
+#define PIN_PZEM_TX    17    /* U1TXD, via levelshifter naar RX van de PZEM's */
+#define PIN_PZEM_RX    18    /* U1RXD, via levelshifter van TX van de PZEM's */
+#define PIN_OLED_SCL   12
 #define PIN_OLED_SDA   13
 
 /* ---- intern op het bord ---- */

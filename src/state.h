@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Rik Snel */
+#pragma once
+#include "pzem.h"
+
+/* alles wat op het display en naar Home Assistant gaat */
+struct state {
+	float sysv;		/* V, systeemspanning (ADC of CS5460A) */
+	float sysv_adc;		/* V, altijd van de ADC */
+	float rpm;
+	uint32_t pulses;	/* totaal aantal pulsen */
+	int wifi_rssi;		/* dBm, 0 = niet verbonden */
+	bool wifi_ok;
+	bool mqtt_ok;
+
+	int seconds;		/* trip-timer */
+	bool timer_active;
+	bool relay_on;
+
+	bool start_energy_init;
+	float start_energy;	/* kWh, stand van de on-grid PZEM bij start */
+
+	struct pzem_values ongrid;	/* PZEM adres 1, was "FF" */
+	struct pzem_values offgrid;	/* PZEM adres 2 */
+
+	/* DC-kant, CS5460A's */
+	bool gen_ok, cap_ok;
+	float gen_v, gen_i, gen_p;	/* na de bruggelijkrichter */
+	float cap_v, cap_i, cap_p;	/* bij de condensator */
+
+	uint8_t pot;		/* TPL0501 code 0..255 */
+};
+
+extern struct state st;

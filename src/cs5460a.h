@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Rik Snel */
+#pragma once
+/*
+ * Minimale driver voor de Cirrus CS5460A op een gedeelde SPI-bus,
+ * ingesteld voor DC: hoogdoorlaatfilters uit.
+ *
+ * Commando's zijn 1 byte; register lezen = (reg << 1), schrijven =
+ * 0x40 | (reg << 1), gevolgd door 3 databytes MSB-eerst.  Tijdens het
+ * uitlezen sturen we SYNC0 (0xFE) als vulbyte.  SPI mode 0, max 2 MHz.
+ */
+#include <Arduino.h>
+#include <SPI.h>
+
+class CS5460A {
+public:
+	CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50);
+
+	bool begin();		/* true als de chip antwoordt */
+	bool poll();		/* true als er een nieuwe meetcyclus binnen is */
+
+	bool ok;		/* chip gevonden en geïnitialiseerd */
+	bool valid;		/* er is minstens één meting */
+	float vrms;		/* V */
+	float irms;		/* A, altijd >= 0 */
+	float power;		/* W, gemiddeld over de cyclus, met teken */
+	float current;		/* A, irms met het teken van power */
+	uint32_t status;
+
+private:
+	uint32_t read(uint8_t reg);
+	void write(uint8_t reg, uint32_t val);
+	void cmd(uint8_t c);
+	static int32_t sext24(uint32_t v);
+
+	SPIClass &spi;
+	int cs;
+	float vgain, igain;
+	bool gain50;
+	float vmul, imul, pmul;
+};

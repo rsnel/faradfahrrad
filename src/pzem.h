@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Rik Snel */
+#pragma once
+/*
+ * PZEM-004T v3 via Modbus-RTU (9600 8N1), meerdere meters op één bus met
+ * elk een eigen adres.  Leest input-registers 0x0000..0x0009 in één keer.
+ */
+#include <Arduino.h>
+
+struct pzem_values {
+	bool valid;
+	float voltage;		/* V */
+	float current;		/* A */
+	float power;		/* W */
+	float energy;		/* kWh */
+	float frequency;	/* Hz */
+	float pf;
+};
+
+void pzem_begin(HardwareSerial &port, int rx, int tx);
+/* true bij een geldig antwoord; filters zoals in de oude yaml */
+bool pzem_read(uint8_t addr, struct pzem_values *v);

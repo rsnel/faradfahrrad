@@ -1,0 +1,188 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Rik Snel */
+#include <WiFi.h>
+#include <PubSubClient.h>
+#include "config.h"
+#include "secrets.h"
+#include "state.h"
+#include "ha_mqtt.h"
+
+#define TOPIC_BASE	NODE_NAME
+#define TOPIC_AVAIL	TOPIC_BASE "/status"
+#define TOPIC_POT_CMD	TOPIC_BASE "/number/pot/command"
+#define TOPIC_POT_STATE	TOPIC_BASE "/number/pot/state"
+#define TOPIC_HA_STATUS	"homeassistant/status"
+
+static WiFiClient net;
+static PubSubClient mqtt(net);
+static pot_cb_t pot_cb;
+static uint32_t last_attempt;
+static bool need_discovery;
+
+struct ha_sensor {
+	const char *id;		/* object_id, ook in het topic */
+	const char *name;
+	const char *unit;
+	const char *dev_class;	/* NULL = geen */
+	const char *state_class;
+	int decimals;
+	const float *val;
+};
+
+static float f_rpm, f_rssi;	/* omgerekend uit st bij publiceren */
+
+/* namen gelijk aan de oude ESPHome-config waar mogelijk */
+static const struct ha_sensor sensors[] = {
+	{ "system_voltage", "System voltage", "V", "voltage", "measurement", 2, &st.sysv },
+	{ "generator_rpm", "Generator rpm", "rpm", NULL, "measurement", 0, &f_rpm },
+	{ "wifi_signal", "WiFi Signal Sensor", "dBm", "signal_strength", "measurement", 0, &f_rssi },
+
+	{ "ff_current", "FF Current", "A", "current", "measurement", 3, &st.ongrid.current },
+	{ "ff_voltage", "FF Voltage", "V", "voltage", "measurement", 1, &st.ongrid.voltage },
+	{ "ff_power", "FF Power", "W", "power", "measurement", 1, &st.ongrid.power },
+	{ "ff_generated", "FF Generated", "kWh", "energy", "total_increasing", 3, &st.ongrid.energy },
+	{ "ff_frequency", "FF Frequency", "Hz", "frequency", "measurement", 1, &st.ongrid.frequency },
+	{ "ff_power_factor", "FF Power Factor", NULL, "power_factor", "measurement", 2, &st.ongrid.pf },
+
+	{ "offgrid_current", "Off-grid Current", "A", "current", "measurement", 3, &st.offgrid.current },
+	{ "offgrid_voltage", "Off-grid Voltage", "V", "voltage", "measurement", 1, &st.offgrid.voltage },
+	{ "offgrid_power", "Off-grid Power", "W", "power", "measurement", 1, &st.offgrid.power },
+	{ "offgrid_generated", "Off-grid Generated", "kWh", "energy", "total_increasing", 3, &st.offgrid.energy },
+	{ "offgrid_frequency", "Off-grid Frequency", "Hz", "frequency", "measurement", 1, &st.offgrid.frequency },
+	{ "offgrid_power_factor", "Off-grid Power Factor", NULL, "power_factor", "measurement", 2, &st.offgrid.pf },
+
+	{ "dc_gen_voltage", "DC Rectifier Voltage", "V", "voltage", "measurement", 2, &st.gen_v },
+	{ "dc_gen_current", "DC Rectifier Current", "A", "current", "measurement", 3, &st.gen_i },
+	{ "dc_gen_power", "DC Rectifier Power", "W", "power", "measurement", 1, &st.gen_p },
+	{ "dc_cap_voltage", "DC Capacitor Voltage", "V", "voltage", "measurement", 2, &st.cap_v },
+	{ "dc_cap_current", "DC Capacitor Current", "A", "current", "measurement", 3, &st.cap_i },
+	{ "dc_cap_power", "DC Capacitor Power", "W", "power", "measurement", 1, &st.cap_p },
+};
+#define N_SENSORS (sizeof(sensors)/sizeof(sensors[0]))
+
+static const char dev_json[] =
+	"\"dev\":{\"ids\":[\"" NODE_NAME "\"],\"name\":\"Fa(hr)rad\","
+	"\"mdl\":\"T-Display-S3\",\"mf\":\"zelfbouw\"},"
+	"\"avty_t\":\"" TOPIC_AVAIL "\"";
+
+static void publish_discovery()
+{
+	char topic[128], payload[640];
+	size_t i;
+
+	for (i = 0; i < N_SENSORS; i++) {
+		const struct ha_sensor *s = &sensors[i];
+		int n;
+
+		snprintf(topic, sizeof(topic),
+				"homeassistant/sensor/" NODE_NAME "/%s/config", s->id);
+		n = snprintf(payload, sizeof(payload),
+				"{\"name\":\"%s\",\"uniq_id\":\"" NODE_NAME "_%s\","
+				"\"stat_t\":\"" TOPIC_BASE "/sensor/%s/state\","
+				"\"stat_cla\":\"%s\",\"sug_dsp_prc\":%d,",
+				s->name, s->id, s->id, s->state_class, s->decimals);
+		if (s->unit)
+			n += snprintf(payload + n, sizeof(payload) - n,
+					"\"unit_of_meas\":\"%s\",", s->unit);
+		if (s->dev_class)
+			n += snprintf(payload + n, sizeof(payload) - n,
+					"\"dev_cla\":\"%s\",", s->dev_class);
+		snprintf(payload + n, sizeof(payload) - n, "%s}", dev_json);
+		mqtt.publish(topic, payload, true);
+	}
+
+	snprintf(payload, sizeof(payload),
+			"{\"name\":\"Inverter potmeter\","
+			"\"uniq_id\":\"" NODE_NAME "_pot\","
+			"\"cmd_t\":\"" TOPIC_POT_CMD "\","
+			"\"stat_t\":\"" TOPIC_POT_STATE "\","
+			"\"min\":0,\"max\":255,\"step\":1,\"mode\":\"slider\","
+			"\"ic\":\"mdi:knob\",%s}", dev_json);
+	mqtt.publish("homeassistant/number/" NODE_NAME "/pot/config",
+			payload, true);
+}
+
+static void on_message(char *topic, uint8_t *payload, unsigned int len)
+{
+	char buf[16];
+	long v;
+
+	if (len >= sizeof(buf)) return;
+	memcpy(buf, payload, len);
+	buf[len] = '\0';
+
+	if (!strcmp(topic, TOPIC_POT_CMD)) {
+		v = lroundf(atof(buf));
+		if (v < 0) v = 0;
+		if (v > 255) v = 255;
+		if (pot_cb) pot_cb((uint8_t)v);
+	} else if (!strcmp(topic, TOPIC_HA_STATUS) && !strcmp(buf, "online")) {
+		need_discovery = true;	/* HA is herstart */
+	}
+}
+
+void ha_begin(pot_cb_t cb)
+{
+	pot_cb = cb;
+	mqtt.setServer(MQTT_BROKER, MQTT_PORT);
+	mqtt.setBufferSize(768);
+	mqtt.setCallback(on_message);
+}
+
+void ha_loop()
+{
+	if (WiFi.status() != WL_CONNECTED) {
+		st.mqtt_ok = false;
+		return;
+	}
+	if (!mqtt.connected()) {
+		st.mqtt_ok = false;
+		if (millis() - last_attempt < 5000) return;
+		last_attempt = millis();
+		if (!mqtt.connect(NODE_NAME, MQTT_USER[0] ? MQTT_USER : NULL,
+				MQTT_PASSWORD[0] ? MQTT_PASSWORD : NULL,
+				TOPIC_AVAIL, 0, true, "offline"))
+			return;
+		mqtt.publish(TOPIC_AVAIL, "online", true);
+		mqtt.subscribe(TOPIC_POT_CMD);
+		mqtt.subscribe(TOPIC_HA_STATUS);
+		need_discovery = true;
+	}
+	st.mqtt_ok = true;
+	if (need_discovery) {
+		need_discovery = false;
+		publish_discovery();
+		ha_publish_pot();
+	}
+	mqtt.loop();
+}
+
+void ha_publish_states()
+{
+	char topic[96], val[24];
+	size_t i;
+
+	if (!mqtt.connected()) return;
+
+	f_rpm = st.rpm;
+	f_rssi = st.wifi_ok ? st.wifi_rssi : NAN;
+
+	for (i = 0; i < N_SENSORS; i++) {
+		float v = *sensors[i].val;
+
+		if (isnan(v)) continue;		/* niets sturen i.p.v. onzin */
+		snprintf(topic, sizeof(topic), TOPIC_BASE "/sensor/%s/state",
+				sensors[i].id);
+		snprintf(val, sizeof(val), "%.*f", sensors[i].decimals, v);
+		mqtt.publish(topic, val);
+	}
+}
+
+void ha_publish_pot()
+{
+	char val[8];
+
+	if (!mqtt.connected()) return;
+	snprintf(val, sizeof(val), "%u", st.pot);
+	mqtt.publish(TOPIC_POT_STATE, val, true);
+}

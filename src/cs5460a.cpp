@@ -1,0 +1,148 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Rik Snel */
+#include "cs5460a.h"
+#include "config.h"
+
+/* commando's */
+#define CMD_SYNC0	0xFE
+#define CMD_SYNC1	0xFF
+#define CMD_START_CONT	0xE8
+#define CMD_POWER_UP	0xA0
+#define CMD_READ	0x00
+#define CMD_WRITE	0x40
+
+/* registers */
+#define REG_CONFIG	0x00
+#define REG_CYCLE_COUNT	0x05
+#define REG_E		0x0A
+#define REG_IRMS	0x0B
+#define REG_VRMS	0x0C
+#define REG_STATUS	0x0F
+
+/* config-bits */
+#define CFG_K1		(1UL << 0)	/* klokdeler 1 bij 4.096 MHz kristal */
+#define CFG_IHPF	(1UL << 5)	/* niet gezet: DC meten */
+#define CFG_VHPF	(1UL << 6)	/* niet gezet: DC meten */
+#define CFG_RESET	(1UL << 7)
+#define CFG_GI_50X	(1UL << 16)
+
+/* status-bits */
+#define ST_DRDY		(1UL << 23)
+
+static const SPISettings cs_spi(1000000, MSBFIRST, SPI_MODE0);
+
+CS5460A::CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50)
+	: ok(false), valid(false), vrms(NAN), irms(NAN), power(NAN),
+	  current(NAN), status(0), spi(spi), cs(cs), vgain(vgain),
+	  igain(igain), gain50(gain50)
+{
+	float ifs = gain50 ? 0.10f : 0.25f;	/* zoals de ESPHome-component */
+	float vfs = 0.25f;
+
+	vmul = vfs/(vgain*16777216.f);
+	imul = ifs/(fabsf(igain)*16777216.f);
+	pmul = ifs*vfs*4096.f/(igain*vgain*CS5460_CYCLE_COUNT*8388608.f);
+}
+
+int32_t CS5460A::sext24(uint32_t v)
+{
+	return (v & 0x800000) ? (int32_t)(v | 0xFF000000) : (int32_t)v;
+}
+
+void CS5460A::cmd(uint8_t c)
+{
+	spi.beginTransaction(cs_spi);
+	digitalWrite(cs, LOW);
+	spi.transfer(c);
+	digitalWrite(cs, HIGH);
+	spi.endTransaction();
+}
+
+uint32_t CS5460A::read(uint8_t reg)
+{
+	uint32_t v;
+
+	spi.beginTransaction(cs_spi);
+	digitalWrite(cs, LOW);
+	spi.transfer(CMD_READ | (reg << 1));
+	v = (uint32_t)spi.transfer(CMD_SYNC0) << 16;
+	v |= (uint32_t)spi.transfer(CMD_SYNC0) << 8;
+	v |= spi.transfer(CMD_SYNC0);
+	digitalWrite(cs, HIGH);
+	spi.endTransaction();
+	return v;
+}
+
+void CS5460A::write(uint8_t reg, uint32_t val)
+{
+	spi.beginTransaction(cs_spi);
+	digitalWrite(cs, LOW);
+	spi.transfer(CMD_WRITE | (reg << 1));
+	spi.transfer(val >> 16);
+	spi.transfer(val >> 8);
+	spi.transfer(val);
+	digitalWrite(cs, HIGH);
+	spi.endTransaction();
+}
+
+bool CS5460A::begin()
+{
+	int i;
+	uint32_t v = 0;
+
+	pinMode(cs, OUTPUT);
+	digitalWrite(cs, HIGH);
+
+	/* seriële poort hersynchroniseren */
+	spi.beginTransaction(cs_spi);
+	digitalWrite(cs, LOW);
+	spi.transfer(CMD_SYNC1);
+	spi.transfer(CMD_SYNC1);
+	spi.transfer(CMD_SYNC1);
+	spi.transfer(CMD_SYNC0);
+	digitalWrite(cs, HIGH);
+	spi.endTransaction();
+
+	/* software reset; daarna moet config 0x000001 zijn */
+	write(REG_CONFIG, CFG_RESET);
+	delay(10);
+	for (i = 0; i < 50; i++) {
+		v = read(REG_CONFIG);
+		if ((v & 0x81) == 0x000001) break;
+		delay(2);
+	}
+	if (i == 50) {
+		Serial.printf("cs5460a cs=%d: geen antwoord (config=%06lx)\n",
+				cs, (unsigned long)v);
+		ok = false;
+		return false;
+	}
+
+	write(REG_CONFIG, CFG_K1 | (gain50 ? CFG_GI_50X : 0));
+	write(REG_CYCLE_COUNT, CS5460_CYCLE_COUNT);
+	write(REG_STATUS, 0xFFFFFF);	/* alle vlaggen wissen */
+	cmd(CMD_POWER_UP);
+	cmd(CMD_START_CONT);
+
+	Serial.printf("cs5460a cs=%d: ok, versie %lu\n", cs,
+			(unsigned long)((read(REG_STATUS) >> 6) & 7));
+	ok = true;
+	return true;
+}
+
+bool CS5460A::poll()
+{
+	if (!ok) return false;
+
+	status = read(REG_STATUS);
+	if (!(status & ST_DRDY)) return false;
+
+	irms = read(REG_IRMS)*imul;
+	vrms = read(REG_VRMS)*vmul;
+	power = sext24(read(REG_E))*pmul;
+	current = power < 0 ? -irms : irms;
+	valid = true;
+
+	write(REG_STATUS, status);	/* gezette vlaggen wissen (write-1-to-clear) */
+	return true;
+}

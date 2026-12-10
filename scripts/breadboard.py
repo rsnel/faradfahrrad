@@ -248,7 +248,7 @@ text(40, 64, "display boven, 5V-kant links; draadbruggen in standaardlengte "
      "en -kleur; " + ("gouden kaders: hier komen later de pinnen van display en modules"
      if DRADEN else "modules half doorzichtig zodat de draden eronder zichtbaar zijn"),
      12, color="#444")
-text(40, 82, "header- en modulepinkolommen (D en I) afgeleid uit de bedrading; "
+text(40, 82, "display-header in B en I (0,9\" uit elkaar), modules in D en I; "
      "railgaatjes schematisch", 11, color="#777", italic=True)
 
 board()
@@ -294,7 +294,10 @@ wire("G", 15, "B", 2, "rood", "weg",
 # CS #2 (GPIO44, rij 13) en CS potmeter (GPIO45, rij 14): zoals bedraad
 wire("C", 13, "C", 43, "oranje")
 wire("D", 43, "F", 46, "groen")
-wire("B", 14, "B", 54, "geel")
+# geel 4": B14 is een pin van het display (header in B), dus één kolom naar
+# binnen; ligt over de oranje heen, C43 zit onder het lijf
+wire("B", 14, "B", 54, "geel", "weg")
+wire("C", 14, "C", 54, "geel", "verplaatst")
 
 # levelshifter: GPIO43 -> LV4 (rij 20), GPIO42 -> LV3 (rij 21)
 wire("A", 12, "A", 20, "grijs", "nieuw")
@@ -321,20 +324,21 @@ wire("J", 52, "RO", 52, "groen", "nieuw")
 
 # --- modules
 # display: steekt aan de bovenkant buiten het bord
-module(6.3, 16.7, -3.6, 17.6, "T-Display-S3 AMOLED Touch", "#101820", 0.42)
+# kaal bord 25,5 mm breed, pinnen 0,9" uit elkaar (B en I)
+module(5.43, 15.57, -3.6, 17.6, "T-Display-S3 AMOLED Touch", "#101820", 0.42)
 if not DRADEN:
-	text((X(6.3) + X(16.7)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
+	text((X(5.43) + X(15.57)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
 p6 = ["16", "VBUS", "VBUS", "GND", "15", "14", "13", "12", "11", "10", "3", "2", "1", "3V3"]
 p5 = ["39", "VBAT", "3V3", "GND", "GND", "38", "40", "41", "42", "43", "44", "45", "46", "GND"]
 # de vrije gaatjes van die rijen doorkruisen: daar nooit iets insteken
 for r in (4, 8):
-	for c in "ABCE":
+	for c in "ACDE":
 		x, y = X(c), Y(r)
 		e(f"<path d='M {x - 7} {y - 7} L {x + 7} {y + 7} M {x - 7} {y + 7} "
 		  f"L {x + 7} {y - 7}' stroke='#ff2020' stroke-width='2.8' "
 		  f"stroke-linecap='round'/>")
 pins("I", range(3, 17), p6, "in-r")
-pins("D", range(3, 17), p5, "in-l")
+pins("B", range(3, 17), p5, "in-l")
 # niet aansluiten: VBAT (rij 4) en GPIO38 = display-voeding (rij 8), A-E
 
 module(7.2, 16.3, 26.8, 40.3, "CS5460A #1")
@@ -415,7 +419,8 @@ rows = [
 	"rood 2\"    G8→G28   GPIO14 = SCK",
 	"blauw 0,6\"  F28→G34  SCK naar rij 34 (schuin)",
 	"bruin 1\"   F9→F19   GPIO13 = MISO",
-	"oranje/geel blijven: GPIO44 = CS #2, GPIO45 = CS pot",
+	"oranje 3\"  C13→C43  blijft: GPIO44 = CS #2",
+	"geel 4\"    B14→B54  → C14→C54 (B14 is een displaypin)",
 	"grijs 0,8\"  A12→A20  GPIO43 → LV4",
 	"bruin 1\"   E11→E21  GPIO42 → LV3",
 	"geel/groen  A23→3V3, A22→GND, J23→5V, J22→GND (shifter)",
@@ -435,7 +440,7 @@ if NIEUW:
 		"MISO 13   rij 9 → 19 → 27 → 33 (#1) → 39 → 48 (#2)",
 		"CS   11   rij 11 → 31 (#1)",
 		"CS   44   rij 13 → 43 → 46 (#2)",
-		"CS   45   rij 14 → 54 → 55 → 59 (pot)",
+		"CS   45   rij 14 → 54 (C14-C54) → 55 → 59 (pot)",
 		"PZEM 43   rij 12 → LV4/HV4 → 18, dupont I18 → RX",
 		"PZEM 42   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
 		"rpm  40   dupont A9;  relais 41: dupont A10",

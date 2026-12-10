@@ -38,7 +38,7 @@
                                 PIN_CS_CAP als #1 bij de condensator zit */
 #define PIN_CS_CAP     44    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
                                 (rij 46).  U0RXD, alleen ingang tijdens boot */
-#define PIN_CS_POT     45    /* rij 14 (A-E) -> geel B14-B54 -> TPL0501
+#define PIN_CS_POT     45    /* rij 14 (A-E) -> geel C14-C54 -> TPL0501
                                 (rij 59).  Strapping (flashspanning): mag bij
                                 reset niet hoog zijn, dus GEEN pull-up.  De
                                 interne pull-down houdt CS laag, dan verandert

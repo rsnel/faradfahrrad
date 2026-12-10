@@ -62,7 +62,8 @@ steken, dan de lange eroverheen). Dupontstekkers alleen in vrije gaatjes.
 
 
 Rijnummers zijn zoals ze op de breadboard staan gedrukt. De USB-C wijst naar rij 1. Op helft
-A-E zit header P5 en de 3V3-rail; op helft F-J zit header P6 en de 5V-rail.
+A-E zit header P5 en de 3V3-rail; op helft F-J zit header P6 en de 5V-rail. De headers staan 0,9"
+uit elkaar: P5 in kolom B, P6 in kolom I (de modules zitten in D en I).
 
 | rij | P6 (F-J) | P5 (A-E) |
 |-----|----------|----------|
@@ -98,7 +99,7 @@ want 2/3 zijn de I2C-bus van de touch):
 | MISO | 13 | rij 9 → 19 (bruin 1", nieuw) → 27 → 33 (#1) → 39 → 48 (#2) |
 | CS #1 | 11 | rij 11 → 31 |
 | CS #2 | 44 | rij 13 (A-E) → 43 → 46 (F-J) |
-| CS pot | 45 | rij 14 (A-E) → 54 → 55 → 59 (F-J) |
+| CS pot | 45 | rij 14 (A-E) → 54 (geel 4" C14→C54, was B14: dat is een displaypin) → 55 → 59 (F-J) |
 
 Weg: rood G14→G34 (oude SCK), blauw J13→J19 (oude MISO) en de rode flexibele draad G15→B2.
 De blauwe SCK-draad loopt schuin F28→G34, zodat G28 niet twee poten krijgt.

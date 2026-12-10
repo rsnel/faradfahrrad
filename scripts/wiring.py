@@ -139,10 +139,10 @@ def vresistor(x, y1, y2, label, color, new=True, left=False):
 e(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' "
   f"viewBox='0 0 {W} {H}'>")
 e(f"<rect width='{W}' height='{H}' fill='white'/>")
-text(40, 42, "Fa(hr)rad — aansluitschema controller (ESP32-S3 T-Display-S3)",
+text(40, 42, "Fa(hr)rad — aansluitschema controller (T-Display-S3 AMOLED Touch)",
      22, weight="bold")
 text(40, 66, "rij = rijnummer op de breadboard (USB-C wijst naar rij 1); "
-     "P1 zit op helft A-E (3V3-rail), P2 op helft F-J (5V-rail)", 13,
+     "P5 zit op helft A-E (3V3-rail), P6 op helft F-J (5V-rail)", 13,
      color="#444")
 
 lx, ly = 1250, 24
@@ -160,27 +160,27 @@ text(lx + 15, ly + 108, "SCK rood · MOSI blauw · MISO groen · CS paars / oran
 
 # ------------------------------------------------------------------ ESP32
 EX0, EX1 = 40, 330
-box(EX0, 100, EX1 - EX0, 1780, "LilyGO T-Display-S3",
-    "ESP32-S3R8 · ST7789 170×320 (intern)")
+box(EX0, 100, EX1 - EX0, 1780, "T-Display-S3 AMOLED Touch",
+    "ESP32-S3R8 · RM67162 240×536 QSPI · CST816")
 
 # naam: (y, pinnaam, header/rij, functie)
 esp = {
-	"5V": (150, "5V", "P2 r5", "voeding in (5V DC/DC)"),
-	"GND": (180, "GND", "P2 r6, P1 r6/7", ""),
-	"3V3": (210, "3V3", "P1 r5", "voedt de 3V3-rail"),
-	"2": (260, "GPIO2", "P2 r14", "SPI SCK"),
-	"10": (290, "GPIO10", "P2 r12", "SPI MOSI"),
-	"3": (320, "GPIO3", "P2 r13", "SPI MISO"),
-	"11": (370, "GPIO11", "P2 r11", "CS CS5460A #1"),
-	"43": (400, "GPIO43", "P1 r14", "CS CS5460A #2"),
-	"44": (430, "GPIO44", "P1 r13", "CS TPL0501"),
-	"17": (1345, "GPIO17", "P1 r11", "PZEM TX (U1TXD)"),
-	"18": (1375, "GPIO18", "P1 r12", "PZEM RX (U1RXD)"),
-	"1": (1580, "GPIO1", "P2 r15", "systeemspanning (ADC1)"),
-	"12": (1680, "GPIO12", "P2 r10", "toerental-puls"),
-	"21": (1740, "GPIO21", "P1 r10", "relais off-grid"),
-	"13": (1810, "GPIO13", "P2 r9", "OLED SDA"),
-	"16": (1840, "GPIO16", "P1 r9", "OLED SCL"),
+	"5V": (150, "VBUS", "P6 r4/5", "voeding in (5V DC/DC)"),
+	"GND": (180, "GND", "P6 r6, P5 r6/7", ""),
+	"3V3": (210, "3V3", "P5 r5", "voedt de 3V3-rail"),
+	"14": (260, "GPIO14", "P6 r8", "SPI SCK"),
+	"10": (290, "GPIO10", "P6 r12", "SPI MOSI"),
+	"13": (320, "GPIO13", "P6 r9", "SPI MISO"),
+	"11": (370, "GPIO11", "P6 r11", "CS CS5460A #1"),
+	"44": (400, "GPIO44", "P5 r13", "CS CS5460A #2"),
+	"45": (430, "GPIO45", "P5 r14", "CS TPL0501 (geen pull-up)"),
+	"43": (1345, "GPIO43", "P5 r12", "PZEM TX (U0TXD)"),
+	"42": (1375, "GPIO42", "P5 r11", "PZEM RX"),
+	"1": (1580, "GPIO1", "P6 r15", "systeemspanning (ADC1)"),
+	"12": (1680, "GPIO12", "P6 r10", "toerental-puls"),
+	"41": (1740, "GPIO41", "P5 r10", "relais off-grid"),
+	"3": (1810, "GPIO3", "JST CN2", "SDA touch-I2C"),
+	"2": (1840, "GPIO2", "JST CN2", "SCL touch-I2C"),
 }
 for k, (y, name, hdr, fn) in esp.items():
 	pin_r(EX1, y, name)
@@ -188,13 +188,14 @@ for k, (y, name, hdr, fn) in esp.items():
 	if fn:
 		text(EX1 - 6, y + 18, fn, 10, "end", color="#777", italic=True)
 
-text(EX0 + 12, 500, "intern: LCD 5-9, 38-42, 45-48;", 11, color="#777")
-text(EX0 + 12, 516, "GPIO15 LCD-voeding, GPIO4 accu,", 11, color="#777")
-text(EX0 + 12, 532, "GPIO0/14 knoppen", 11, color="#777")
-text(EX0 + 12, 570, "gewijzigd: CS #2 en CS potmeter verwisseld", 11, color="#b00")
-text(EX0 + 12, 586, "(oranje naar rij 14, geel naar rij 13)", 11, color="#b00")
-text(EX0 + 12, 616, "GPIO1 (rij 15) heeft nu een draad naar", 11, color="#b00")
-text(EX0 + 12, 632, "rij 2 (A-E); daar zit verder niets", 11, color="#b00")
+text(EX0 + 12, 500, "intern: display QSPI 5, 6, 7, 18, 47, 48,", 11, color="#777")
+text(EX0 + 12, 516, "RST 17; TE 9 (nooit aansturen);", 11, color="#777")
+text(EX0 + 12, 532, "touch-INT 21; accu 4; BOOT 0", 11, color="#777")
+text(EX0 + 12, 560, "GPIO38 = display-voeding: P5 r8", 11, color="#b00")
+text(EX0 + 12, 576, "(rij 8 A-E) vrijlaten; P5 r4 = VBAT", 11, color="#b00")
+text(EX0 + 12, 604, "gewijzigd t.o.v. de foto's: SCK 2 → 14,", 11, color="#b00")
+text(EX0 + 12, 620, "MISO 3 → 13 (2/3 zijn de touch-I2C)", 11, color="#b00")
+text(EX0 + 12, 648, "rode draad GPIO1 → rij 2 (A-E) weg", 11, color="#b00")
 
 flag(EX1 + 8, esp["5V"][0], "5V", new=False)
 flag(EX1 + 8, esp["GND"][0], "GND", new=False)
@@ -266,18 +267,19 @@ branches = {
 	"mosi": [m1["SDI"], m2["SDI"], mp["DIN"]],
 	"miso": [m1["SDO"], m2["SDO"]],
 }
-cslist = (("cs1", "11", m1["CS"], False), ("cs2", "43", m2["CS"], True),
-	  ("csp", "44", mp["CS"], True))
-for net, pin in (("sck", "2"), ("mosi", "10"), ("miso", "3")):
+cslist = (("cs1", "11", m1["CS"], False), ("cs2", "44", m2["CS"], False),
+	  ("csp", "45", mp["CS"], False))
+for net, pin in (("sck", "14"), ("mosi", "10"), ("miso", "13")):
 	V.append((XS[net], esp[pin][0], max(branches[net])))
 for net, pin, ty, new in cslist:
 	V.append((XS[net], esp[pin][0], ty))
 V.append((BX1, LV1Y, PZ2 + 50))
 V.append((BX2, LV2Y, PZ2 + 80))
 
-for net, pin in (("sck", "2"), ("mosi", "10"), ("miso", "3")):
+for net, pin, new in (("sck", "14", True), ("mosi", "10", False),
+		("miso", "13", True)):
 	y0 = esp[pin][0]
-	hline(y0, EX1 + 8, XS[net], C[net])
+	hline(y0, EX1 + 8, XS[net], C[net], new)
 	line(XS[net], y0, XS[net], max(branches[net]), C[net])
 	for y in branches[net]:
 		hline(y, XS[net], MX - 8, C[net])
@@ -290,28 +292,10 @@ for net, pin, ty, new in cslist:
 	line(XS[net], y0, XS[net], ty, C[net], new)
 	hline(ty, XS[net], MX - 8, C[net], new)
 
-# pull-up op CS van de potmeter
-dot(XS["csp"], mp["CS"], C["csp"])
-line(XS["csp"], mp["CS"], XS["csp"], mp["CS"] + 10, C["csp"], True)
-vresistor(XS["csp"], mp["CS"] + 10, mp["CS"] + 70, "10k pull-up", C["csp"], left=True)
-flag(XS["csp"], mp["CS"] + 70, "3V3", side="l")
-
-# ------------------------------------------------------------------ levelshifter + PZEM
-LT = 1290
-lv = {"LV": 1315, "LV1": 1345, "LV2": 1375, "LV3": 1405, "LV4": 1435, "GND": 1465}
-box(MX, LT, 230, 200, "levelshifter 4×", "BSS138 · rij 20-25")
-for n, y in lv.items():
-	pin_l(MX, y, n)
-	pin_r(MX + 230, y, n.replace("LV", "HV"))
-text(MX + 115, 1424, "kanaal 3/4 vrij", 11, "middle", color="#777")
-for n, net in (("LV", "3V3"), ("GND", "GND")):
-	line(MX - 8, lv[n], 712, lv[n], PWRC[net], True)
-	flag(712, lv[n], net, side="l")
-flag(MX + 238, lv["LV"], "5V")
-flag(MX + 238, lv["GND"], "GND")
-hline(esp["17"][0], EX1 + 8, MX - 8, C["sig"], True)
-hline(esp["18"][0], EX1 + 8, MX - 8, C["sig"], True)
-
+# ------------------------------------------------------------------ PZEM (direct, op 3V3)
+text(MX, 1300, "geen levelshifter nodig: de TTL-kant van de PZEM's", 11, color="#555")
+text(MX, 1316, "op 3V3, dan is hun TX ook 3,3 V (zie docs/hardware.md)", 11,
+     color="#555")
 pz = []
 for i, (title, sub) in enumerate((("PZEM-004T v3 #1", "adres 1 · on-grid AC (‘FF’)"),
 				  ("PZEM-004T v3 #2", "adres 2 · off-grid AC"))):
@@ -320,24 +304,23 @@ for i, (title, sub) in enumerate((("PZEM-004T v3 #1", "adres 1 · on-grid AC (�
 	p = {"RX": top + 50, "TX": top + 80}
 	for n, y in p.items():
 		pin_l(PX, y, n)
-	for j, (n, net) in enumerate((("5V", "5V"), ("GND", "GND"))):
+	for j, (n, net) in enumerate((("5V", "3V3"), ("GND", "GND"))):
 		y = top + 50 + j * 30
 		pin_r(PX + PW, y, n)
 		flag(PX + PW + 8, y, net)
 	pz.append(p)
 
-# HV1 -> RX van beide, TX van beide -> HV2
-hline(lv["LV1"], MX + 238, PX - 8, C["sig"], True)
-line(BX1, lv["LV1"], BX1, pz[1]["RX"], C["sig"], True)
-dot(BX1, lv["LV1"], C["sig"])
-hline(lv["LV2"], MX + 238, PX - 8, C["sig"], True)
-line(BX2, lv["LV2"], BX2, pz[1]["TX"], C["sig"], True)
-dot(BX2, lv["LV2"], C["sig"])
+# GPIO43 (TX) -> RX van beide, TX van beide -> GPIO42 (RX)
+hline(LV1Y, EX1 + 8, PX - 8, C["sig"], True)
+line(BX1, LV1Y, BX1, pz[1]["RX"], C["sig"], True)
+dot(BX1, LV1Y, C["sig"])
+hline(LV2Y, EX1 + 8, PX - 8, C["sig"], True)
+line(BX2, LV2Y, BX2, pz[1]["TX"], C["sig"], True)
+dot(BX2, LV2Y, C["sig"])
 hline(pz[1]["RX"], BX1, PX - 8, C["sig"], True)
 hline(pz[1]["TX"], BX2, PX - 8, C["sig"], True)
-# lijnen op HV1/HV2-hoogte lopen precies naar RX/TX van PZEM #1
-text(PX, 1600, "TTL-kant op 5V; beide meters parallel op één bus,", 11, color="#555")
-text(PX, 1616, "zoals in de oude opzet (TX is open-collector via optocoupler)", 11,
+text(PX, 1600, "beide meters parallel op één bus, adres 1 en 2;", 11, color="#555")
+text(PX, 1616, "met twee meters op 3V3 eventueel de 1k-mod (Tasmota)", 11,
      color="#555")
 
 # ------------------------------------------------------------------ overig
@@ -360,7 +343,7 @@ hline(y, EX1 + 8, MX - 8, C["sig"], True)
 box(MX, y - 25, 230, 50, "toerentalsensor", "puls naar GND · interne pull-up")
 line(MX - 8, y, MX, y, C["box"])
 
-y = esp["21"][0]
+y = esp["41"][0]
 hline(y, EX1 + 8, MX - 8, C["sig"], True)
 box(MX, y - 25, 230, 50, "relaismodule IN", "actief laag")
 line(MX - 8, y, MX, y, C["box"])
@@ -370,13 +353,13 @@ text(MX + 245, y + 14, "VCC/GND van het relais zoals in de oude opzet", 11,
      color="#555")
 
 box(MX, 1785, 230, 85, "SSD1306 128×64", "I2C 0x3C · optioneel")
-for n, k in (("SDA", "13"), ("SCL", "16")):
+for n, k in (("SDA", "3"), ("SCL", "2")):
 	y = esp[k][0]
 	hline(y, EX1 + 8, MX - 8, C["sig"], True)
 	pin_l(MX, y, n)
 text(MX + 245, 1806, "VCC → 3V3, GND → GND", 11, color="#555")
-text(MX + 245, 1822, "past nog niet op de breadboard,", 11, color="#555")
-text(MX + 245, 1838, "zie docs/breadboard.svg", 11, color="#555")
+text(MX + 245, 1822, "via JST CN2, samen met de touch (CST816, 0x15)", 11, color="#555")
+text(MX + 245, 1838, "op dezelfde I2C-bus", 11, color="#555")
 
 text(40, H - 14, "gegenereerd door scripts/wiring.py · GPLv3 of later", 10,
      color="#999")

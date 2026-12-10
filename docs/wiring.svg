@@ -1,7 +1,7 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='1700' height='1920' viewBox='0 0 1700 1920'>
 <rect width='1700' height='1920' fill='white'/>
 <text x='40' y='42' font-size='22' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Fa(hr)rad — aansluitschema controller (ESP32-S3 T-Display-S3)</text>
-<text x='40' y='66' font-size='13' text-anchor='start' font-weight='normal' fill='#444' font-family='DejaVu Sans, Arial, sans-serif'>rij = rijnummer op de breadboard (USB-C wijst naar rij 1); P1 zit op helft A-E (3V3-rail), P2 op helft F-J (5V-rail)</text>
+<text x='40' y='66' font-size='13' text-anchor='start' font-weight='normal' fill='#444' font-family='DejaVu Sans, Arial, sans-serif'>rij = rijnummer op de breadboard (USB-C wijst naar rij 1); P5 zit op helft A-E (3V3-rail), P6 op helft F-J (5V-rail)</text>
 <rect x='1250' y='24' width='420' height='120' rx='6' fill='#f4f4f4' stroke='#999'/>
 <line x1='1265' y1='46' x2='1320' y2='46' stroke='#333' stroke-width='2.2' stroke-linecap='round'/>
 <text x='1330' y='50' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>bedraad (volgens de foto's)</text>
@@ -12,78 +12,79 @@
 <text x='1330' y='110' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>boogje) is geen verbinding</text>
 <text x='1265' y='132' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>SCK rood · MOSI blauw · MISO groen · CS paars / oranje / bruin</text>
 <rect x='40' y='100' width='290' height='1780' rx='6' fill='#fbfbf7' stroke='#222222' stroke-width='2'/>
-<text x='185.0' y='120' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>LilyGO T-Display-S3</text>
-<text x='185.0' y='137' font-size='11' text-anchor='middle' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>ESP32-S3R8 · ST7789 170×320 (intern)</text>
+<text x='185.0' y='120' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>T-Display-S3 AMOLED Touch</text>
+<text x='185.0' y='137' font-size='11' text-anchor='middle' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>ESP32-S3R8 · RM67162 240×536 QSPI · CST816</text>
 <line x1='330' y1='150' x2='338' y2='150' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='154' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>5V</text>
-<text x='52' y='154' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r5</text>
+<text x='324' y='154' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>VBUS</text>
+<text x='52' y='154' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r4/5</text>
 <text x='324' y='168' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">voeding in (5V DC/DC)</text>
 <line x1='330' y1='180' x2='338' y2='180' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='184' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
-<text x='52' y='184' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r6, P1 r6/7</text>
+<text x='52' y='184' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r6, P5 r6/7</text>
 <line x1='330' y1='210' x2='338' y2='210' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='214' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>3V3</text>
-<text x='52' y='214' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r5</text>
+<text x='52' y='214' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r5</text>
 <text x='324' y='228' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">voedt de 3V3-rail</text>
 <line x1='330' y1='260' x2='338' y2='260' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='264' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO2</text>
-<text x='52' y='264' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r14</text>
+<text x='324' y='264' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO14</text>
+<text x='52' y='264' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r8</text>
 <text x='324' y='278' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">SPI SCK</text>
 <line x1='330' y1='290' x2='338' y2='290' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='294' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO10</text>
-<text x='52' y='294' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r12</text>
+<text x='52' y='294' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r12</text>
 <text x='324' y='308' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">SPI MOSI</text>
 <line x1='330' y1='320' x2='338' y2='320' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='324' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO3</text>
-<text x='52' y='324' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r13</text>
+<text x='324' y='324' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO13</text>
+<text x='52' y='324' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r9</text>
 <text x='324' y='338' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">SPI MISO</text>
 <line x1='330' y1='370' x2='338' y2='370' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='374' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO11</text>
-<text x='52' y='374' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r11</text>
+<text x='52' y='374' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r11</text>
 <text x='324' y='388' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">CS CS5460A #1</text>
 <line x1='330' y1='400' x2='338' y2='400' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='404' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO43</text>
-<text x='52' y='404' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r14</text>
+<text x='324' y='404' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO44</text>
+<text x='52' y='404' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r13</text>
 <text x='324' y='418' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">CS CS5460A #2</text>
 <line x1='330' y1='430' x2='338' y2='430' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='434' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO44</text>
-<text x='52' y='434' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r13</text>
-<text x='324' y='448' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">CS TPL0501</text>
+<text x='324' y='434' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO45</text>
+<text x='52' y='434' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r14</text>
+<text x='324' y='448' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">CS TPL0501 (geen pull-up)</text>
 <line x1='330' y1='1345' x2='338' y2='1345' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='1349' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO17</text>
-<text x='52' y='1349' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r11</text>
-<text x='324' y='1363' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">PZEM TX (U1TXD)</text>
+<text x='324' y='1349' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO43</text>
+<text x='52' y='1349' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r12</text>
+<text x='324' y='1363' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">PZEM TX (U0TXD)</text>
 <line x1='330' y1='1375' x2='338' y2='1375' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='1379' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO18</text>
-<text x='52' y='1379' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r12</text>
-<text x='324' y='1393' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">PZEM RX (U1RXD)</text>
+<text x='324' y='1379' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO42</text>
+<text x='52' y='1379' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r11</text>
+<text x='324' y='1393' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">PZEM RX</text>
 <line x1='330' y1='1580' x2='338' y2='1580' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='1584' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO1</text>
-<text x='52' y='1584' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r15</text>
+<text x='52' y='1584' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r15</text>
 <text x='324' y='1598' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">systeemspanning (ADC1)</text>
 <line x1='330' y1='1680' x2='338' y2='1680' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='1684' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO12</text>
-<text x='52' y='1684' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r10</text>
+<text x='52' y='1684' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r10</text>
 <text x='324' y='1698' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">toerental-puls</text>
 <line x1='330' y1='1740' x2='338' y2='1740' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='1744' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO21</text>
-<text x='52' y='1744' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r10</text>
+<text x='324' y='1744' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO41</text>
+<text x='52' y='1744' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r10</text>
 <text x='324' y='1758' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">relais off-grid</text>
 <line x1='330' y1='1810' x2='338' y2='1810' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='1814' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO13</text>
-<text x='52' y='1814' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r9</text>
-<text x='324' y='1828' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">OLED SDA</text>
+<text x='324' y='1814' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO3</text>
+<text x='52' y='1814' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>JST CN2</text>
+<text x='324' y='1828' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">SDA touch-I2C</text>
 <line x1='330' y1='1840' x2='338' y2='1840' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='1844' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO16</text>
-<text x='52' y='1844' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r9</text>
-<text x='324' y='1858' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">OLED SCL</text>
-<text x='52' y='500' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>intern: LCD 5-9, 38-42, 45-48;</text>
-<text x='52' y='516' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>GPIO15 LCD-voeding, GPIO4 accu,</text>
-<text x='52' y='532' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>GPIO0/14 knoppen</text>
-<text x='52' y='570' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>gewijzigd: CS #2 en CS potmeter verwisseld</text>
-<text x='52' y='586' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>(oranje naar rij 14, geel naar rij 13)</text>
-<text x='52' y='616' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>GPIO1 (rij 15) heeft nu een draad naar</text>
-<text x='52' y='632' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>rij 2 (A-E); daar zit verder niets</text>
+<text x='324' y='1844' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO2</text>
+<text x='52' y='1844' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>JST CN2</text>
+<text x='324' y='1858' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">SCL touch-I2C</text>
+<text x='52' y='500' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>intern: display QSPI 5, 6, 7, 18, 47, 48,</text>
+<text x='52' y='516' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>RST 17; TE 9 (nooit aansturen);</text>
+<text x='52' y='532' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>touch-INT 21; accu 4; BOOT 0</text>
+<text x='52' y='560' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>GPIO38 = display-voeding: P5 r8</text>
+<text x='52' y='576' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>(rij 8 A-E) vrijlaten; P5 r4 = VBAT</text>
+<text x='52' y='604' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>gewijzigd t.o.v. de foto's: SCK 2 → 14,</text>
+<text x='52' y='620' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>MISO 3 → 13 (2/3 zijn de touch-I2C)</text>
+<text x='52' y='648' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>rode draad GPIO1 → rij 2 (A-E) weg</text>
 <line x1='338' y1='150' x2='372' y2='150' stroke='#c0392b' stroke-width='2.2' stroke-linecap='round'/>
 <line x1='372' y1='142' x2='372' y2='158' stroke='#c0392b' stroke-width='3' stroke-linecap='round'/>
 <text x='379' y='154' font-size='12' text-anchor='start' font-weight='bold' fill='#c0392b' font-family='DejaVu Sans, Arial, sans-serif'>5V</text>
@@ -246,7 +247,7 @@
 <text x='1082' y='1162' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>(vervangt de servo met potmeter)</text>
 <text x='1082' y='1180' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>H/W/L binnen 0..VCC, max 5 mA, gedeelde massa met de ESP</text>
 <text x='1082' y='1198' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>VCC 5V of 3V3, afhankelijk van de omvormer</text>
-<path d='M 338 260 L 420 260' fill='none' stroke='#d62728' stroke-width='2.2' stroke-linecap='round'/>
+<path d='M 338 260 L 420 260' fill='none' stroke='#d62728' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <line x1='420' y1='260' x2='420' y2='1090' stroke='#d62728' stroke-width='2.2' stroke-linecap='round'/>
 <path d='M 420 510 L 444 510 A 6 6 0 0 1 456 510 L 474 510 A 6 6 0 0 1 486 510 L 524 510 A 6 6 0 0 1 536 510 L 554 510 A 6 6 0 0 1 566 510 L 584 510 A 6 6 0 0 1 596 510 L 752 510' fill='none' stroke='#d62728' stroke-width='2.2' stroke-linecap='round'/>
 <circle cx='420' cy='510' r='4.5' fill='#d62728'/>
@@ -260,7 +261,7 @@
 <path d='M 450 825 L 474 825 A 6 6 0 0 1 486 825 L 554 825 A 6 6 0 0 1 566 825 L 584 825 A 6 6 0 0 1 596 825 L 752 825' fill='none' stroke='#1f5fbf' stroke-width='2.2' stroke-linecap='round'/>
 <circle cx='450' cy='825' r='4.5' fill='#1f5fbf'/>
 <path d='M 450 1115 L 584 1115 A 6 6 0 0 1 596 1115 L 752 1115' fill='none' stroke='#1f5fbf' stroke-width='2.2' stroke-linecap='round'/>
-<path d='M 338 320 L 414 320 A 6 6 0 0 1 426 320 L 444 320 A 6 6 0 0 1 456 320 L 480 320' fill='none' stroke='#2a9d3a' stroke-width='2.2' stroke-linecap='round'/>
+<path d='M 338 320 L 414 320 A 6 6 0 0 1 426 320 L 444 320 A 6 6 0 0 1 456 320 L 480 320' fill='none' stroke='#2a9d3a' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <line x1='480' y1='320' x2='480' y2='850' stroke='#2a9d3a' stroke-width='2.2' stroke-linecap='round'/>
 <path d='M 480 560 L 524 560 A 6 6 0 0 1 536 560 L 554 560 A 6 6 0 0 1 566 560 L 584 560 A 6 6 0 0 1 596 560 L 752 560' fill='none' stroke='#2a9d3a' stroke-width='2.2' stroke-linecap='round'/>
 <circle cx='480' cy='560' r='4.5' fill='#2a9d3a'/>
@@ -268,69 +269,14 @@
 <path d='M 338 370 L 414 370 A 6 6 0 0 1 426 370 L 444 370 A 6 6 0 0 1 456 370 L 474 370 A 6 6 0 0 1 486 370 L 530 370' fill='none' stroke='#8e44ad' stroke-width='2.2' stroke-linecap='round'/>
 <line x1='530' y1='370' x2='530' y2='585' stroke='#8e44ad' stroke-width='2.2' stroke-linecap='round'/>
 <path d='M 530 585 L 554 585 A 6 6 0 0 1 566 585 L 584 585 A 6 6 0 0 1 596 585 L 752 585' fill='none' stroke='#8e44ad' stroke-width='2.2' stroke-linecap='round'/>
-<path d='M 338 400 L 414 400 A 6 6 0 0 1 426 400 L 444 400 A 6 6 0 0 1 456 400 L 474 400 A 6 6 0 0 1 486 400 L 524 400 A 6 6 0 0 1 536 400 L 560 400' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='560' y1='400' x2='560' y2='875' stroke='#e67e22' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<path d='M 560 875 L 584 875 A 6 6 0 0 1 596 875 L 752 875' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<path d='M 338 430 L 414 430 A 6 6 0 0 1 426 430 L 444 430 A 6 6 0 0 1 456 430 L 474 430 A 6 6 0 0 1 486 430 L 524 430 A 6 6 0 0 1 536 430 L 554 430 A 6 6 0 0 1 566 430 L 590 430' fill='none' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='590' y1='430' x2='590' y2='1140' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<path d='M 590 1140 L 752 1140' fill='none' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<circle cx='590' cy='1140' r='4.5' fill='#8b5a2b'/>
-<line x1='590' y1='1140' x2='590' y2='1150' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='590' y1='1150' x2='590' y2='1162.0' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='590' y1='1198.0' x2='590' y2='1210' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<polyline points='590,1162.0 584,1168.0 596,1174.0 584,1180.0 596,1186.0 584,1192.0 590,1198.0' fill='none' stroke='#8b5a2b' stroke-width='2'/>
-<text x='578' y='1184.0' font-size='11' text-anchor='end' font-weight='normal' fill='#8b5a2b' font-family='DejaVu Sans, Arial, sans-serif'>10k pull-up</text>
-<line x1='590' y1='1210' x2='556' y2='1210' stroke='#d35400' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='556' y1='1202' x2='556' y2='1218' stroke='#d35400' stroke-width='3' stroke-linecap='round'/>
-<text x='549' y='1214' font-size='12' text-anchor='end' font-weight='bold' fill='#d35400' font-family='DejaVu Sans, Arial, sans-serif'>3V3</text>
-<rect x='760' y='1290' width='230' height='200' rx='6' fill='#fbfbf7' stroke='#222222' stroke-width='2'/>
-<text x='875.0' y='1310' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>levelshifter 4×</text>
-<text x='875.0' y='1327' font-size='11' text-anchor='middle' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>BSS138 · rij 20-25</text>
-<line x1='752' y1='1315' x2='760' y2='1315' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='766' y='1319' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>LV</text>
-<line x1='990' y1='1315' x2='998' y2='1315' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='984' y='1319' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>HV</text>
-<line x1='752' y1='1345' x2='760' y2='1345' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='766' y='1349' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>LV1</text>
-<line x1='990' y1='1345' x2='998' y2='1345' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='984' y='1349' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>HV1</text>
-<line x1='752' y1='1375' x2='760' y2='1375' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='766' y='1379' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>LV2</text>
-<line x1='990' y1='1375' x2='998' y2='1375' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='984' y='1379' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>HV2</text>
-<line x1='752' y1='1405' x2='760' y2='1405' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='766' y='1409' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>LV3</text>
-<line x1='990' y1='1405' x2='998' y2='1405' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='984' y='1409' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>HV3</text>
-<line x1='752' y1='1435' x2='760' y2='1435' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='766' y='1439' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>LV4</text>
-<line x1='990' y1='1435' x2='998' y2='1435' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='984' y='1439' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>HV4</text>
-<line x1='752' y1='1465' x2='760' y2='1465' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='766' y='1469' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
-<line x1='990' y1='1465' x2='998' y2='1465' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='984' y='1469' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
-<text x='875' y='1424' font-size='11' text-anchor='middle' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>kanaal 3/4 vrij</text>
-<line x1='752' y1='1315' x2='712' y2='1315' stroke='#d35400' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='712' y1='1315' x2='678' y2='1315' stroke='#d35400' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='678' y1='1307' x2='678' y2='1323' stroke='#d35400' stroke-width='3' stroke-linecap='round'/>
-<text x='671' y='1319' font-size='12' text-anchor='end' font-weight='bold' fill='#d35400' font-family='DejaVu Sans, Arial, sans-serif'>3V3</text>
-<line x1='752' y1='1465' x2='712' y2='1465' stroke='#333333' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='712' y1='1465' x2='678' y2='1465' stroke='#333333' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='678' y1='1457' x2='678' y2='1473' stroke='#333333' stroke-width='2.5' stroke-linecap='round'/>
-<line x1='674' y1='1460' x2='674' y2='1470' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
-<line x1='670' y1='1463' x2='670' y2='1467' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
-<text x='664' y='1469' font-size='11' text-anchor='end' font-weight='bold' fill='#333333' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<line x1='998' y1='1315' x2='1032' y2='1315' stroke='#c0392b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='1032' y1='1307' x2='1032' y2='1323' stroke='#c0392b' stroke-width='3' stroke-linecap='round'/>
-<text x='1039' y='1319' font-size='12' text-anchor='start' font-weight='bold' fill='#c0392b' font-family='DejaVu Sans, Arial, sans-serif'>5V</text>
-<line x1='998' y1='1465' x2='1032' y2='1465' stroke='#333333' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='1032' y1='1457' x2='1032' y2='1473' stroke='#333333' stroke-width='2.5' stroke-linecap='round'/>
-<line x1='1036' y1='1460' x2='1036' y2='1470' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
-<line x1='1040' y1='1463' x2='1040' y2='1467' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
-<text x='1046' y='1469' font-size='11' text-anchor='start' font-weight='bold' fill='#333333' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<path d='M 338 1345 L 752 1345' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<path d='M 338 1375 L 752 1375' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
+<path d='M 338 400 L 414 400 A 6 6 0 0 1 426 400 L 444 400 A 6 6 0 0 1 456 400 L 474 400 A 6 6 0 0 1 486 400 L 524 400 A 6 6 0 0 1 536 400 L 560 400' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-linecap='round'/>
+<line x1='560' y1='400' x2='560' y2='875' stroke='#e67e22' stroke-width='2.2' stroke-linecap='round'/>
+<path d='M 560 875 L 584 875 A 6 6 0 0 1 596 875 L 752 875' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-linecap='round'/>
+<path d='M 338 430 L 414 430 A 6 6 0 0 1 426 430 L 444 430 A 6 6 0 0 1 456 430 L 474 430 A 6 6 0 0 1 486 430 L 524 430 A 6 6 0 0 1 536 430 L 554 430 A 6 6 0 0 1 566 430 L 590 430' fill='none' stroke='#8b5a2b' stroke-width='2.2' stroke-linecap='round'/>
+<line x1='590' y1='430' x2='590' y2='1140' stroke='#8b5a2b' stroke-width='2.2' stroke-linecap='round'/>
+<path d='M 590 1140 L 752 1140' fill='none' stroke='#8b5a2b' stroke-width='2.2' stroke-linecap='round'/>
+<text x='760' y='1300' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>geen levelshifter nodig: de TTL-kant van de PZEM's</text>
+<text x='760' y='1316' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>op 3V3, dan is hun TX ook 3,3 V (zie docs/hardware.md)</text>
 <rect x='1220' y='1295' width='230' height='125' rx='6' fill='#fbfbf7' stroke='#222222' stroke-width='2'/>
 <text x='1335.0' y='1315' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>PZEM-004T v3 #1</text>
 <text x='1335.0' y='1332' font-size='11' text-anchor='middle' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>adres 1 · on-grid AC (‘FF’)</text>
@@ -340,9 +286,9 @@
 <text x='1226' y='1379' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>TX</text>
 <line x1='1450' y1='1345' x2='1458' y2='1345' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='1444' y='1349' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>5V</text>
-<line x1='1458' y1='1345' x2='1492' y2='1345' stroke='#c0392b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='1492' y1='1337' x2='1492' y2='1353' stroke='#c0392b' stroke-width='3' stroke-linecap='round'/>
-<text x='1499' y='1349' font-size='12' text-anchor='start' font-weight='bold' fill='#c0392b' font-family='DejaVu Sans, Arial, sans-serif'>5V</text>
+<line x1='1458' y1='1345' x2='1492' y2='1345' stroke='#d35400' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
+<line x1='1492' y1='1337' x2='1492' y2='1353' stroke='#d35400' stroke-width='3' stroke-linecap='round'/>
+<text x='1499' y='1349' font-size='12' text-anchor='start' font-weight='bold' fill='#d35400' font-family='DejaVu Sans, Arial, sans-serif'>3V3</text>
 <line x1='1450' y1='1375' x2='1458' y2='1375' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='1444' y='1379' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
 <line x1='1458' y1='1375' x2='1492' y2='1375' stroke='#333333' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
@@ -359,9 +305,9 @@
 <text x='1226' y='1529' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>TX</text>
 <line x1='1450' y1='1495' x2='1458' y2='1495' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='1444' y='1499' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>5V</text>
-<line x1='1458' y1='1495' x2='1492' y2='1495' stroke='#c0392b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='1492' y1='1487' x2='1492' y2='1503' stroke='#c0392b' stroke-width='3' stroke-linecap='round'/>
-<text x='1499' y='1499' font-size='12' text-anchor='start' font-weight='bold' fill='#c0392b' font-family='DejaVu Sans, Arial, sans-serif'>5V</text>
+<line x1='1458' y1='1495' x2='1492' y2='1495' stroke='#d35400' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
+<line x1='1492' y1='1487' x2='1492' y2='1503' stroke='#d35400' stroke-width='3' stroke-linecap='round'/>
+<text x='1499' y='1499' font-size='12' text-anchor='start' font-weight='bold' fill='#d35400' font-family='DejaVu Sans, Arial, sans-serif'>3V3</text>
 <line x1='1450' y1='1525' x2='1458' y2='1525' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='1444' y='1529' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
 <line x1='1458' y1='1525' x2='1492' y2='1525' stroke='#333333' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
@@ -369,16 +315,16 @@
 <line x1='1496' y1='1520' x2='1496' y2='1530' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
 <line x1='1500' y1='1523' x2='1500' y2='1527' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
 <text x='1506' y='1529' font-size='11' text-anchor='start' font-weight='bold' fill='#333333' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<path d='M 998 1345 L 1212 1345' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
+<path d='M 338 1345 L 1212 1345' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <line x1='1110' y1='1345' x2='1110' y2='1495' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <circle cx='1110' cy='1345' r='4.5' fill='#444444'/>
-<path d='M 998 1375 L 1104 1375 A 6 6 0 0 1 1116 1375 L 1212 1375' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
+<path d='M 338 1375 L 1104 1375 A 6 6 0 0 1 1116 1375 L 1212 1375' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <line x1='1150' y1='1375' x2='1150' y2='1525' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <circle cx='1150' cy='1375' r='4.5' fill='#444444'/>
 <path d='M 1110 1495 L 1144 1495 A 6 6 0 0 1 1156 1495 L 1212 1495' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <path d='M 1150 1525 L 1212 1525' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<text x='1220' y='1600' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>TTL-kant op 5V; beide meters parallel op één bus,</text>
-<text x='1220' y='1616' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>zoals in de oude opzet (TX is open-collector via optocoupler)</text>
+<text x='1220' y='1600' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>beide meters parallel op één bus, adres 1 en 2;</text>
+<text x='1220' y='1616' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>met twee meters op 3V3 eventueel de 1k-mod (Tasmota)</text>
 <path d='M 338 1580 L 800 1580' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <circle cx='800' cy='1580' r='4.5' fill='#444444'/>
 <line x1='800' y1='1520' x2='800' y2='1532.0' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
@@ -420,7 +366,7 @@
 <line x1='752' y1='1840' x2='760' y2='1840' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='766' y='1844' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>SCL</text>
 <text x='1005' y='1806' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>VCC → 3V3, GND → GND</text>
-<text x='1005' y='1822' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>past nog niet op de breadboard,</text>
-<text x='1005' y='1838' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>zie docs/breadboard.svg</text>
+<text x='1005' y='1822' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>via JST CN2, samen met de touch (CST816, 0x15)</text>
+<text x='1005' y='1838' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>op dezelfde I2C-bus</text>
 <text x='40' y='1906' font-size='10' text-anchor='start' font-weight='normal' fill='#999' font-family='DejaVu Sans, Arial, sans-serif'>gegenereerd door scripts/wiring.py · GPLv3 of later</text>
 </svg>

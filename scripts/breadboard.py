@@ -215,10 +215,10 @@ for c in ("LO", "LI", "RI", "RO"):
 	wire(c, 29, c, 32, "oranje")
 
 # SPI (bestaand)
-wire("G", 14, "G", 34, "rood")
+wire("G", 14, "G", 34, "rood", "weg")
 wire("H", 12, "H", 32, "rood")
 wire("J", 11, "J", 31, "rood")
-wire("J", 13, "J", 19, "blauw")
+wire("J", 13, "J", 19, "blauw", "weg")
 wire("I", 19, "I", 27, "grijs")
 wire("F", 27, "F", 33, "blauw")
 wire("F", 34, "F", 40, "blauw")
@@ -232,17 +232,21 @@ wire("H", 53, "H", 60, "paars")
 wire("H", 33, "H", 39, "blauw")
 wire("J", 39, "J", 48, "wit")
 wire("E", 55, "F", 59, "groen")
+wire("D", 54, "D", 55, "bruin")
+
+# SCK en MISO van GPIO2/3 (touch-I2C) naar GPIO14/13
+wire("G", 8, "G", 28, "rood", "nieuw")
+wire("G", 28, "G", 34, "blauw", "nieuw")
+wire("F", 9, "F", 19, "bruin", "nieuw")
 
 # rode flexibele draad GPIO1 -> rij 2: loopt dood
 wire("G", 15, "B", 2, "rood", "weg",
      flex=(X("G") + 40, Y(15) - 60, X("B") + 10, Y(2) + 40))
 
-# CS #2 en CS potmeter: verwisseld (één rij verschoven)
-wire("C", 14, "C", 44, "oranje", "verplaatst")
-wire("D", 44, "F", 46, "groen", "verplaatst")
-wire("B", 13, "B", 53, "geel", "verplaatst")
-wire("D", 53, "D", 55, "rood", "verplaatst")
-resistor("A", 53, "LI", 53, "10k")
+# CS #2 (GPIO44, rij 13) en CS potmeter (GPIO45, rij 14): zoals bedraad
+wire("C", 13, "C", 43, "oranje")
+wire("D", 43, "F", 46, "groen")
+wire("B", 14, "B", 54, "geel")
 
 # voeding CS5460A's, A-E-kant (past)
 wire("A", 35, "LO", 35, "groen", "nieuw")
@@ -252,12 +256,16 @@ wire("A", 52, "LI", 52, "geel", "nieuw")
 
 # --- modules
 # display: steekt aan de bovenkant buiten het bord
-module(6.3, 16.7, -3.6, 17.6, "T-Display-S3", "#101820", 0.42)
+module(6.3, 16.7, -3.6, 17.6, "T-Display-S3 AMOLED Touch", "#101820", 0.42)
 text((X(6.3) + X(16.7)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
-p2 = ["5V", "GND", "NC", "NC", "13", "12", "11", "10", "3", "2", "1", "3V3"]
-p1 = ["3V3", "GND", "GND", "NC", "16", "21", "17", "18", "44", "43", "GND", "GND"]
-pins("I", range(5, 17), p2, "in-r")
-pins("D", range(5, 17), p1, "in-l")
+p6 = ["16", "VBUS", "VBUS", "GND", "15", "14", "13", "12", "11", "10", "3", "2", "1", "3V3"]
+p5 = ["39", "VBAT", "3V3", "GND", "GND", "38", "40", "41", "42", "43", "44", "45", "46", "GND"]
+pins("I", range(3, 17), p6, "in-r")
+pins("D", range(3, 17), p5, "in-l")
+# niet aansluiten: VBAT (rij 4) en GPIO38 = display-voeding (rij 8), A-E
+for r in (4, 8):
+	e(f"<circle cx='{X('D')}' cy='{Y(r)}' r='8' fill='none' stroke='#ff3030' "
+	  f"stroke-width='2.5'/>")
 
 module(7.2, 16.3, 26.8, 40.3, "CS5460A #1")
 pins("I", range(30, 38), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
@@ -292,7 +300,7 @@ text(X(11.7), Y(67.6), "dupont: rails → VCC/GND-header potmeter", 11, "middle"
 marker("H", 22.5, "1")
 marker("G", 36.5, "2")
 marker("G", 51.5, "2")
-marker("B", 19, "3")
+marker("C", 19, "3")
 
 # ------------------------------------------------------------------ legenda en lijst
 LX = X("LO") + 90
@@ -321,20 +329,23 @@ for i, (n, c) in enumerate(((2, "rood"), (3, "oranje"), (4, "geel"), (5, "groen"
 	  f"stroke-width='6.5' stroke-linecap='round'/>")
 	text(x + 38, y + 4, f"0,{n}\" {c}", 11)
 ly += 70
-text(LX, ly, "lang: 2\" rood, 3\" oranje, 4\" geel (zelfde code)", 11, color="#555")
+text(LX, ly, "lang: 1\" bruin, 2\" rood, 3\" oranje, 4\" geel (zelfde code)", 11, color="#555")
 
 ly += 34
 text(LX, ly, "Wijzigingen", 15, weight="bold")
 rows = [
-	"oranje 3\"  C13→C43  wordt  C14→C44     GPIO43 → CS CS5460A #2",
-	"groen       D43→F46  wordt  D44→F46",
-	"geel 4\"    B14→B54  wordt  B13→B53     GPIO44 → CS potmeter",
-	"beugel      D54-D55  wordt  rood 0,2\" D53→D55",
-	"10k         A53 → 3V3-rail (pull-up CS potmeter)",
+	"bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)",
+	"rood 2\"   G14→G34  weg (GPIO2 = touch-SCL)",
+	"blauw 0,6\" J13→J19 weg (GPIO3 = touch-SDA)",
+	"rood 2\"   G8→G28   nieuw  GPIO14 = SCK",
+	"blauw 0,6\" G28→G34 nieuw  SCK naar rij 34",
+	"bruin 1\"  F9→F19   nieuw  GPIO13 = MISO",
 	"rood flex.  G15→B2   weg (GPIO1, loopt dood)",
+	"oranje/geel blijven: GPIO44 = CS #2, GPIO45 = CS pot",
 	"groen 0,5\"  A35→GND-rail, A50→GND-rail   (GND #1, #2)",
 	"geel 0,4\"   A37→3V3-rail (schuin), A52→3V3-rail   (VD+ #1, #2)",
 	"dupont      5V-/GND-rail → VCC/GND potmeter (header buiten bord)",
+	"rode rondjes op rij 4 en 8 (A-E): VBAT en GPIO38, vrijlaten",
 ]
 for i, s in enumerate(rows):
 	text(LX, ly + 22 + i * 18, s, 11, mono=True)
@@ -342,15 +353,15 @@ ly += 22 + len(rows) * 18 + 20
 
 text(LX, ly, "Past niet in deze opzet", 15, weight="bold", color="#d00")
 probs = [
-	("1", "HV-kant levelshifter (F-J rij 20-25): G, H, I en J van die rijen",
-	      "liggen onder SPI-draden (rood G/H/J, grijs I). HV, GND en HV1-4",
-	      "zijn dus niet bereikbaar."),
+	("1", "Levelshifter: HV-kant (F-J rij 20-25) is onbereikbaar, maar",
+	      "met de PZEM's op 3V3 is hij overbodig. Eruit halen maakt",
+	      "rij 20-25 vrij."),
 	("2", "VA+ (5V) en GND van beide CS5460A's (F-J rij 36-37, 51-52):",
 	      "alleen G (en H bij #2) is vrij, maar de weg naar de 5V-rail kruist",
 	      "de eigen pinkolom I en de draden in kolom J."),
-	("3", "Onder het display: na de draden voor SPI en de twee CS-lijnen",
-	      "zijn alleen kolom A en E (A-E) en F (F-J) nog vrij: 3 uitgangen",
-	      "voor PZEM TX/RX, relais, toerental en ADC (5 signalen)."),
+	("3", "Onder het display: F-J heeft geen vrije kolom meer (F, G, H, J",
+	      "in gebruik) voor ADC (GPIO1) en toerental (GPIO12); A-E heeft",
+	      "alleen A en E nog voor PZEM 43/42 en relais 41."),
 ]
 for i, lines in enumerate(probs):
 	y = ly + 26 + i * 72

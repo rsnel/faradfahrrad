@@ -16,18 +16,26 @@
 
 De CS5460A's meten de DC-kant en de PZEM's de AC-kant.
 
-## Controller: LilyGO T-Display-S3
+## Controller: LilyGO T-Display-S3 AMOLED Touch
 
-ESP32-S3R8 met een ST7789 van 1,9" (170×320) op een 8-bit parallelle bus.
+ESP32-S3R8 (16 MB flash, 8 MB PSRAM) met een AMOLED van 1,91" (240×536, RM67162 via QSPI) en
+touch (CST816). Pinnen volgens LilyGO's schema `T-Display-S3-AMOLED-Touch.pdf`
+(PCB_PINMAP V1.0, 20-11-2023) in de repository LilyGo-AMOLED-Series.
 
-| intern                 | GPIO                    |
-|------------------------|-------------------------|
-| LCD D0..D7             | 39 40 41 42 45 46 47 48 |
-| LCD WR / RD / DC / CS / RST | 8 / 9 / 7 / 6 / 5  |
-| achtergrondverlichting | 38                      |
-| LCD-voeding (hoog maken) | 15                    |
-| accuspanning           | 4                       |
-| knoppen                | 0, 14                   |
+| intern                    | GPIO                         |
+|---------------------------|------------------------------|
+| display QSPI D0..D3       | 18, 7, 48, 5                 |
+| display CLK / CS / RST    | 47 / 6 / 17                  |
+| display TE (uitgang!)     | 9: nooit aansturen           |
+| display-voeding           | 38, actief hoog (ook op de header, P5 pin 9) |
+| touch CST816 (0x15)       | SDA 3, SCL 2, INT 21         |
+| accuspanning / BOOT       | 4 / 0                        |
+
+JST-connectoren: CN1 = UART (RXD 44, TXD 43, 3V3, GND), CN2 = I2C (SCL 2, SDA 3, 3V3, GND).
+
+Het vorige bord (zonder touch, met een eerdere firmware die het als de LCD-versie aanstuurde)
+gaf geen beeld meer. Die LCD-firmware dreef GPIO9 (TE) en GPIO8 (SDO van het display) als
+uitgang; daarom raakt de firmware GPIO9 nu nooit meer aan.
 
 ## Aansluitschema
 
@@ -40,27 +48,29 @@ zoals op de foto's, gestreepte lijnen moeten nog worden aangelegd of zijn gewijz
 
 ![breadboard](breadboard.svg)
 
-Gegenereerd met `python3 scripts/breadboard.py > docs/breadboard.svg`. Rood omcirkeld: wat
-in deze opzet niet past (levelshifter HV-kant, 5V/GND van de CS5460A's op de F-J-kant en de
-uitgangen onder het display).
+Gegenereerd met `python3 scripts/breadboard.py > docs/breadboard.svg`. Rood genummerd: wat
+nog niet goed past (levelshifter, 5V/GND van de CS5460A's op de F-J-kant en de uitgangen
+onder het display).
 
 
-Rijnummers zijn zoals ze op de breadboard staan gedrukt. De USB-C van de T-Display-S3 wijst
-naar rij 1. Op helft A-E zit header P1 en de 3V3-rail; op helft F-J zit header P2 en de 5V-rail.
+Rijnummers zijn zoals ze op de breadboard staan gedrukt. De USB-C wijst naar rij 1. Op helft
+A-E zit header P5 en de 3V3-rail; op helft F-J zit header P6 en de 5V-rail.
 
-| rij | P2 (F-J) | P1 (A-E) |
+| rij | P6 (F-J) | P5 (A-E) |
 |-----|----------|----------|
-| 5   | 5V → 5V-rail   | 3V3 → 3V3-rail |
+| 3   | 16             | 39 |
+| 4   | VBUS           | **VBAT: vrijlaten** |
+| 5   | VBUS → 5V-rail | 3V3 → 3V3-rail |
 | 6   | GND → rail     | GND |
-| 7   | NC             | GND → rail |
-| 8   | NC             | NC |
-| 9   | 13             | 16 |
-| 10  | 12             | 21 |
-| 11  | 11             | 17 |
-| 12  | 10             | 18 |
-| 13  | 3              | 44 |
-| 14  | 2              | 43 |
-| 15  | 1              | GND |
+| 7   | 15             | GND → rail |
+| 8   | 14 (SCK)       | **38 = display-voeding: vrijlaten** |
+| 9   | 13 (MISO)      | 40 |
+| 10  | 12             | 41 |
+| 11  | 11 (CS #1)     | 42 |
+| 12  | 10 (MOSI)      | 43 |
+| 13  | 3 (touch SDA)  | 44 (CS #2) |
+| 14  | 2 (touch SCL)  | 45 (CS pot) |
+| 15  | 1              | 46 |
 | 16  | 3V3            | GND |
 
 | module | rijen | pinnen op F-J | pinnen op A-E |
@@ -70,18 +80,19 @@ naar rij 1. Op helft A-E zit header P1 en de 3V3-rail; op helft F-J zit header P
 | CS5460A #2 | 45-52 | idem | idem |
 | TPL0501 | 59-61 | CS DIN SCLK | L W H |
 
-De SPI-bus zoals bedraad:
+De SPI-bus (wijzigingen t.o.v. de foto's: SCK en MISO verhuizen van GPIO2/3 naar 14/13,
+want 2/3 zijn de I2C-bus van de touch):
 
 | signaal | GPIO | route |
 |---------|------|-------|
-| SCK  | 2  | rij 14 → 34 (#1) → 40 → 49 (#2) → 54 → 61 (pot) |
+| SCK  | 14 | rij 8 → 28 (rood 2", nieuw) → 34 (blauw 0,6", nieuw) (#1) → 40 → 49 (#2) → 54 → 61 (pot) |
 | MOSI | 10 | rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60 (pot) |
-| MISO | 3  | rij 13 → 19 → 27 → 33 (#1) → 39 → 48 (#2) |
+| MISO | 13 | rij 9 → 19 (bruin 1", nieuw) → 27 → 33 (#1) → 39 → 48 (#2) |
 | CS #1 | 11 | rij 11 → 31 |
-| CS #2 | 43 | rij 14 (A-E) → 44 → 46 (F-J) (oranje en groen één rij verschuiven) |
-| CS pot | 44 | rij 13 (A-E) → 53 → 55 → 59 (F-J); geel één rij verschuiven, 10k pull-up A53 → 3V3 |
+| CS #2 | 44 | rij 13 (A-E) → 43 → 46 (F-J) |
+| CS pot | 45 | rij 14 (A-E) → 54 → 55 → 59 (F-J) |
 
-GPIO1 (rij 15) heeft een draad naar rij 2 op helft A-E; daar zit verder nog niets.
+Weg: rood G14→G34 (oude SCK), blauw J13→J19 (oude MISO) en de rode flexibele draad G15→B2.
 
 ## Pintoewijzing
 
@@ -89,27 +100,25 @@ Alles staat in [`include/config.h`](../include/config.h).
 
 | functie                          | GPIO | status |
 |----------------------------------|------|--------|
-| SPI SCK / MOSI / MISO            | 2 / 10 / 3 | bedraad |
-| CS CS5460A #1 / #2               | 11 / 43 | #2 verschuift één rij |
-| CS TPL0501                       | 44   | gele draad één rij verschuiven, plus 10k pull-up naar 3V3 |
-| systeemspanning                  | 1    | ADC1_CH0, enige vrije ADC1-pin |
+| SPI SCK / MOSI / MISO            | 14 / 10 / 13 | SCK en MISO nieuw bedraden |
+| CS CS5460A #1 / #2               | 11 / 44 | bedraad |
+| CS TPL0501                       | 45   | bedraad; geen pull-up (strapping) |
+| systeemspanning                  | 1    | ADC1_CH0 |
 | toerental-puls                   | 12   | voorstel |
-| relais off-grid (actief laag)    | 21   | voorstel |
-| PZEM TX → levelshifter → PZEM RX | 17   | voorstel (U1TXD) |
-| PZEM RX ← levelshifter ← PZEM TX | 18   | voorstel (U1RXD) |
-| OLED SDA / SCL (optioneel)       | 13 / 16 | voorstel |
+| relais off-grid (actief laag)    | 41   | voorstel |
+| PZEM TX → PZEM RX                | 43   | voorstel; PZEM's op 3V3 |
+| PZEM RX ← PZEM TX                | 42   | voorstel |
+| OLED SDA / SCL (optioneel)       | 3 / 2 | touch-I2C via JST CN2 |
 
 ### Aandachtspunten bij deze bedrading
 
-* **CS van #2 en van de potmeter verwisseld.** GPIO43 is U0TXD: ROM en bootloader schrijven
-  daar bij elke reset hun log, en CS wiebelt dan mee. De CS5460A merkt daar niets van, want
-  `begin()` synchroniseert en reset de chip. De TPL0501 neemt bij elke opgaande flank van CS
-  het schuifregister over, terwijl SCK zweeft. Daarom zit de potmeter nu op GPIO44 (U0RXD,
-  alleen ingang) met een pull-up van 10k naar 3V3, en CS5460A #2 op GPIO43. Met draden van
-  standaardlengte kost dat alleen het verschuiven van bestaande draden; een route naar GPIO16
-  past niet.
-* **MISO op GPIO3** is een strapping-pin (JTAG-bron). Dat telt alleen als de eFuse
-  STRAP_JTAG_SEL is gebrand; standaard dus geen probleem.
+* **CS van de potmeter op GPIO45.** GPIO45 bepaalt bij reset de flashspanning en moet dan
+  laag zijn, dus geen pull-up. De interne pull-down houdt CS laag tijdens reset. De TPL0501
+  neemt pas bij een opgaande flank van CS een waarde over, en de firmware schuift eerst de
+  beginwaarde in en maakt dan pas CS hoog (`tpl0501.h`). Zo verspringt de wiper niet.
+* **CS van CS5460A #2 op GPIO44** (U0RXD): tijdens het booten alleen ingang. Als de module
+  zelf een pull-up op CS heeft, is dat hier geen probleem.
+* **Rij 4 (VBAT) en rij 8 (GPIO38, display-voeding) op A-E vrijlaten.**
 * **Voeding is nog niet aangesloten.**
   * CS5460A: VD+ (rij 37/52, A-E) naar 3V3, VA+ (rij 37/52, F-J) naar 5V, GND naar GND
     (rij 35/36, 50/51).
@@ -156,8 +165,10 @@ De TPL0501 vervangt de servo die in de oude opzet aan een echte potmeter draaide
 ### PZEM-004T v3 (2×)
 
 * Modbus-RTU op 9600 8N1. De twee meters hangen op één bus met adres 1 en 2.
-* De TTL-kant is 5 V en loopt via de bidirectionele levelshifter (rij 20-25; HV op F-J,
-  LV op A-E). Gebruik twee kanalen voor TX/RX; de andere twee blijven vrij.
+* De TTL-kant voeden met 3V3; dan is de TX van de PZEM ook 3,3 V en is geen levelshifter
+  nodig (ESPHome: werkt op 3,3 V, in elk geval over korte draden). Met twee meters op één
+  bus kan de RX-optocoupler krap worden; dan de 1k-mod van Tasmota.
+* De levelshifter (rij 20-25) kan daarmee van de breadboard.
 
 Registers 0x0000..0x0009 (input registers, functie 0x04):
 
@@ -174,4 +185,5 @@ Registers 0x0000..0x0009 (input registers, functie 0x04):
 ### SSD1306 128×64 (optioneel)
 
 Het oude I2C-display (adres 0x3C) kan als tweede scherm. Zet daarvoor `USE_OLED 1` in
-`include/config.h`; het display zit op SDA 13 en SCL 16.
+`include/config.h`. Het zit op de I2C-bus van de touch (SDA 3, SCL 2), via JST-connector
+CN2; de touch-controller zit op 0x15, dus er is geen adresconflict.

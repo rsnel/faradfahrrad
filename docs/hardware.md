@@ -140,7 +140,8 @@ Alles staat in [`include/config.h`](../include/config.h).
   beginwaarde in en maakt dan pas CS hoog (`tpl0501.h`). Zo verspringt de wiper niet.
 * **CS van CS5460A #2 op GPIO44** (U0RXD): tijdens het booten alleen ingang. Als de module
   zelf een pull-up op CS heeft, is dat hier geen probleem.
-* **Rij 4 (VBAT) en rij 8 (GPIO38, display-voeding) op A-E vrijlaten.**
+* **Rij 4 (VBAT) en rij 8 (GPIO38, display-voeding) op A-E vrijlaten** (rode kruisjes in de
+  tekening): die gaatjes zitten aan de pin van het display vast.
 * **Voeding (nieuw):**
   * CS5460A: VD+ (A37, A52) naar 3V3, VA+ (J37, J52) naar 5V, GND (A35, A50, J36, J51)
     naar GND.

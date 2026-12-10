@@ -290,12 +290,16 @@ module(6.3, 16.7, -3.6, 17.6, "T-Display-S3 AMOLED Touch", "#101820", 0.42)
 text((X(6.3) + X(16.7)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
 p6 = ["16", "VBUS", "VBUS", "GND", "15", "14", "13", "12", "11", "10", "3", "2", "1", "3V3"]
 p5 = ["39", "VBAT", "3V3", "GND", "GND", "38", "40", "41", "42", "43", "44", "45", "46", "GND"]
+# de vrije gaatjes van die rijen doorkruisen: daar nooit iets insteken
+for r in (4, 8):
+	for c in "ABCE":
+		x, y = X(c), Y(r)
+		e(f"<path d='M {x - 7} {y - 7} L {x + 7} {y + 7} M {x - 7} {y + 7} "
+		  f"L {x + 7} {y - 7}' stroke='#ff2020' stroke-width='2.8' "
+		  f"stroke-linecap='round'/>")
 pins("I", range(3, 17), p6, "in-r")
 pins("D", range(3, 17), p5, "in-l")
 # niet aansluiten: VBAT (rij 4) en GPIO38 = display-voeding (rij 8), A-E
-for r in (4, 8):
-	e(f"<circle cx='{X('D')}' cy='{Y(r)}' r='8' fill='none' stroke='#ff3030' "
-	  f"stroke-width='2.5'/>")
 
 module(7.2, 16.3, 26.8, 40.3, "CS5460A #1")
 pins("I", range(30, 38), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
@@ -384,7 +388,7 @@ rows = [
 	"geel/groen  J36, J51 → GND; J37, J52 → 5V    (VA+ #1, #2)",
 	"dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)",
 	"dupont      5V/GND-rails → PZEM's en potmeter",
-	"rode rondjes rij 4 en 8 (A-E): VBAT en GPIO38, vrijlaten",
+	"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
 ]
 if NIEUW:
 	rows = [
@@ -400,7 +404,7 @@ if NIEUW:
 		"rpm  40   dupont A9;  relais 41: dupont A10",
 		"voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V",
 		"          PZEM's 5V/GND en potmeter VCC/GND via dupont",
-		"rode rondjes rij 4 en 8 (A-E): VBAT en GPIO38, vrijlaten",
+		"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
 	]
 	text(LX, ly, "Signalen", 15, weight="bold")
 else:

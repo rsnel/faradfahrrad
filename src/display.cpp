@@ -6,12 +6,47 @@
 #include "state.h"
 #include "display.h"
 
-/* T-Display-S3 AMOLED (RM67162 via QSPI): de klasse die LovyanGFX zelf
- * meelevert.  Die zet vóór init() GPIO9 hoog ("power enable for LCD");
- * zonder dat blijft het scherm zwart. */
-#include <lgfx_user/Lilygo_T_Display_S3_AMOLED.hpp>
+/* T-Display-S3 AMOLED Touch: RM67162 via QSPI, pinnen volgens LilyGO.
+ * Bewust NIET LovyanGFX' lgfx_user/Lilygo_T_Display_S3_AMOLED.hpp: die
+ * maakt GPIO9 hoog, maar dat is de TE-uitgang van het display.
+ * Display-voeding is GPIO38 (PIN_DISP_EN), zie display_begin(). */
+class LGFX_AMOLED : public lgfx::LGFX_Device {
+	lgfx::Panel_RM67162 panel;
+	lgfx::Bus_SPI bus;
+public:
+	LGFX_AMOLED()
+	{
+		{
+			auto cfg = bus.config();
+			cfg.spi_host = SPI2_HOST;	/* de modules zitten op SPI3 (HSPI) */
+			cfg.spi_mode = 0;
+			cfg.freq_write = 75000000;
+			cfg.freq_read = 20000000;
+			cfg.pin_sclk = 47;
+			cfg.pin_io0 = 18;
+			cfg.pin_io1 = 7;
+			cfg.pin_io2 = 48;
+			cfg.pin_io3 = 5;
+			cfg.dma_channel = SPI_DMA_CH_AUTO;
+			bus.config(cfg);
+			panel.setBus(&bus);
+		}
+		{
+			auto cfg = panel.config();
+			cfg.pin_cs = 6;
+			cfg.pin_rst = 17;
+			cfg.pin_busy = -1;
+			cfg.panel_width = 240;
+			cfg.panel_height = 536;
+			cfg.readable = false;
+			cfg.bus_shared = false;
+			panel.config(cfg);
+		}
+		setPanel(&panel);
+	}
+};
 
-static Lilygo_T_Display_S3_AMOLED lcd;
+static LGFX_AMOLED lcd;
 static const int DW = 536, DH = 240;	/* liggend */
 static LGFX_Sprite canvas(&lcd);
 
@@ -68,11 +103,10 @@ static const char *fmt(char *buf, int width, int prec, float v)
 
 void display_begin()
 {
-	/* GPIO38: groene LED op de eerste versie, display-enable op latere
-	 * (ESPHome gebruikt hem als enable_pin); hoog is in beide gevallen goed */
+	/* display-voeding aan, even laten opkomen */
 	pinMode(PIN_DISP_EN, OUTPUT);
 	digitalWrite(PIN_DISP_EN, HIGH);
-	delay(10);
+	delay(20);
 
 	if (!lcd.init()) Serial.println("display: init mislukt");
 	lcd.setRotation(1);		/* liggend, 536x240 */

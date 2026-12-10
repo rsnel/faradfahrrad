@@ -3,19 +3,24 @@
 #pragma once
 
 /*
- * Pinmap LilyGO T-Display-S3 AMOLED (1.91", RM67162), zoals bedraad op de
- * breadboard (rijnummers zoals op de breadboard gedrukt; USB-C wijst naar
- * rij 1).  14 pinnen per kant, rij 3 t/m 16:
+ * Pinmap LilyGO T-Display-S3 AMOLED Touch (1.91", RM67162 via QSPI, CST816
+ * touch), volgens LilyGO's schema PCB_PINMAP V1.0 (20-11-2023).  Rijnummers
+ * zoals op de breadboard gedrukt; USB-C wijst naar rij 1.  14 pinnen per
+ * kant, rij 3 t/m 16:
  *
- *   helft F-J (5V-kant):  3:16 4:VSYS 5:VSYS 6:GND 7:15 8:14 9:13 10:12
- *                         11:11 12:10 13:3 14:2 15:1 16:3V3
- *   helft A-E (3V3-kant): 3:39 4:3V3 5:3V3 6:GND 7:GND 8:40 9:41 10:42
- *                         11:43 12:44 13:45 14:46 15:GND 16:GND
+ *   helft F-J (P6, 5V-kant):  3:16 4:VBUS 5:VBUS 6:GND 7:15 8:14 9:13 10:12
+ *                             11:11 12:10 13:3 14:2 15:1 16:3V3
+ *   helft A-E (P5, 3V3-kant): 3:39 4:VBAT 5:3V3 6:GND 7:GND 8:38 9:40
+ *                             10:41 11:42 12:43 13:44 14:45 15:46 16:GND
+ *
+ * Let op: rij 4 (A-E) is VBAT, rij 8 (A-E) is GPIO38 = display-voeding:
+ * daar niets op aansluiten.  GPIO2/3 zijn de I2C-bus van de touch (CST816,
+ * 0x15) en zitten ook op de JST-connector CN2 (SCL, SDA, 3V3, GND); CN1 is
+ * UART (43/44, 3V3, GND).
  *
  * Intern (niet op de header): display QSPI 6 (CS), 47 (CLK), 18, 7, 48, 5
- * (D0-D3), 17 (RST), 9 (display-voeding volgens LovyanGFX), 8 (SDO);
- * GPIO38 LED of display-enable;
- * GPIO4 accuspanning; GPIO0 BOOT, GPIO21 gebruikersknop.
+ * (D0-D3), 17 (RST), 9 (TE: uitgang van het display, NOOIT aansturen);
+ * touch-interrupt 21; GPIO4 accuspanning; GPIO0 BOOT.
  *
  * Modules (SPI-pinnen allemaal op helft F-J):
  *   CS5460A #1 rij 30-37 (RST 30, CS 31, SDI 32, SDO 33, SLK 34)
@@ -24,33 +29,34 @@
  *   schema: docs/wiring.svg, breadboard: docs/breadboard.svg
  */
 
-/* ---- SPI (zo bedraad) ---- */
-#define PIN_SPI_SCK     2    /* rij 14 -> SLK rij 34, 49, SCLK 61 */
+/* ---- SPI ---- */
+#define PIN_SPI_SCK    14    /* rij 8 -> rood G8-G28 -> blauw G28-G34 ->
+                                SLK rij 34, 49, SCLK 61 */
 #define PIN_SPI_MOSI   10    /* rij 12 -> SDI rij 32, 47, DIN 60 */
-#define PIN_SPI_MISO    3    /* rij 13 <- SDO rij 33, 48 */
+#define PIN_SPI_MISO   13    /* rij 9 -> bruin F9-F19 -> SDO rij 33, 48 */
 #define PIN_CS_GEN     11    /* rij 11 -> CS5460A #1 (rij 31); wissel met
                                 PIN_CS_CAP als #1 bij de condensator zit */
-#define PIN_CS_CAP     45    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
-                                (rij 46).  Strapping (flashspanning): mag bij
-                                reset NIET hoog getrokken worden, dus geen
-                                pull-up op deze CS (ook niet op de module!) */
-#define PIN_CS_POT     46    /* rij 14 (A-E) -> geel B14-B54 -> TPL0501
-                                (rij 59).  Strapping alleen in downloadmodus;
-                                interne pull-down houdt CS laag tijdens reset,
-                                dan verandert de wiper niet.  Geen pull-up. */
+#define PIN_CS_CAP     44    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
+                                (rij 46).  U0RXD, alleen ingang tijdens boot */
+#define PIN_CS_POT     45    /* rij 14 (A-E) -> geel B14-B54 -> TPL0501
+                                (rij 59).  Strapping (flashspanning): mag bij
+                                reset niet hoog zijn, dus GEEN pull-up.  De
+                                interne pull-down houdt CS laag, dan verandert
+                                de wiper niet; zie tpl0501.h. */
 
 /* ---- overig (voorstel, nog niet bedraad) ---- */
 #define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J) */
 #define PIN_RPM        12    /* puls-ingang, interne pull-up (rij 10, F-J) */
-#define PIN_RELAY      42    /* actief laag (rij 10, A-E) */
-#define PIN_PZEM_TX    43    /* U0TXD, ook op de JST-SH (Qwiic) connector */
-#define PIN_PZEM_RX    44    /* U0RXD, idem; PZEM's op 3V3 voeden, geen
-                                levelshifter nodig */
-#define PIN_OLED_SDA   13
-#define PIN_OLED_SCL   14
+#define PIN_RELAY      41    /* actief laag (rij 10, A-E) */
+#define PIN_PZEM_TX    43    /* U0TXD (rij 12, A-E); PZEM's op 3V3 voeden,
+                                dan is geen levelshifter nodig */
+#define PIN_PZEM_RX    42    /* rij 11, A-E */
+#define PIN_OLED_SDA    3    /* I2C van de touch, via JST CN2 */
+#define PIN_OLED_SCL    2
 
 /* ---- intern op het bord ---- */
-#define PIN_DISP_EN    38    /* groene LED (v1) of display-enable (later) */
+#define PIN_DISP_EN    38    /* display-voeding, actief hoog */
+#define PIN_TOUCH_INT  21    /* CST816, nog niet gebruikt */
 
 /* ---- netwerk ---- */
 #define NODE_NAME      "faradfahrrad"

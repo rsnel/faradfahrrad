@@ -26,10 +26,13 @@ Lukt uploaden niet, houd dan BOOT ingedrukt, druk op RST en laat BOOT los.
 
 ![aansluitschema](docs/wiring.svg)
 
-Zie [docs/hardware.md](docs/hardware.md) voor de bedrading op de breadboard; de defines staan in
-`include/config.h`. In het kort: SPI SCK 2, MOSI 10, MISO 3; CS 11 (CS5460A #1), 44 (CS5460A #2)
-en 16 (TPL0501, met 10k pull-up). Daarnaast ADC op GPIO1, toerental 12, relais 21, PZEM 17/18 en
-OLED 13/43.
+Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST816). Zie
+[docs/hardware.md](docs/hardware.md) en `include/config.h`. In het kort:
+
+* SPI: SCK 14, MOSI 10, MISO 13; CS 11 (CS5460A #1), 44 (CS5460A #2), 45 (TPL0501, geen pull-up)
+* ADC 1, toerental 12, relais 41, PZEM TX 43 / RX 42 (PZEM's op 3V3)
+* OLED (optioneel) op de I2C-bus van de touch: SDA 3, SCL 2, via JST-connector CN2
+* niet gebruiken: GPIO38 (display-voeding, rij 8 A-E), rij 4 A-E (VBAT), GPIO9 (TE van het display)
 
 ## Te ijken
 

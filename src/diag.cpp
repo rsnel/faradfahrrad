@@ -9,8 +9,10 @@
  * Stappen (herhalen elke ronde):
  *   1. I2C-scan op een paar pinparen (PMU 0x6A, touch 0x15, RTC 0x51, ...)
  *   2. display via QSPI (LovyanGFX Panel_RM67162), GPIO9 als ingang
- *   3. idem met GPIO9 hoog (LovyanGFX: "power enable for LCD")
- *   4. display via gewone SPI met D/C op GPIO7 (zoals de AMOLED Plus)
+ *   3. display via gewone SPI met D/C op GPIO7 (zoals de AMOLED Plus)
+ * GPIO9 is de TE-uitgang van het display en wordt alleen gelezen, nooit
+ * aangestuurd.  Op de touch-versie hoort de scan op SDA=3/SCL=2 0x15 te
+ * vinden (CST816), plus 0x3C als het SSD1306-OLED is aangesloten.
  * Bij elke displaystap: rood, groen, blauw, wit, elk 1 s.
  */
 #include <Arduino.h>
@@ -151,12 +153,12 @@ static void try_raw_spi(void)
 	static const char *name[] = { "rood", "groen", "blauw", "wit" };
 	int i;
 
-	Serial.println("stap 4: display via gewone SPI (D/C op GPIO7)");
+	Serial.println("stap 3: display via gewone SPI (D/C op GPIO7)");
 	pinMode(P_CS, OUTPUT);
 	digitalWrite(P_CS, HIGH);
 	pinMode(P_D1, OUTPUT);
 	pinMode(P_RST, OUTPUT);
-	rawspi.begin(P_SCK, -1, P_D0, -1);
+	rawspi.begin(P_SCK, P_D2, P_D0, -1);	/* MISO ongebruikt; voorkomt foutmelding */
 
 	digitalWrite(P_RST, HIGH);
 	delay(20);
@@ -223,15 +225,6 @@ void loop()
 	Serial.printf("  init: %s, %dx%d, GPIO9=%d\n", lcd_ok ? "ok" : "MISLUKT",
 			lcd.width(), lcd.height(), digitalRead(P_TE));
 	colours_lgfx("QSPI");
-
-	Serial.println("stap 3: display via QSPI, GPIO9 hoog");
-	pinMode(P_TE, OUTPUT);
-	digitalWrite(P_TE, HIGH);
-	delay(50);
-	lcd_ok = lcd.init();
-	Serial.printf("  init: %s\n", lcd_ok ? "ok" : "MISLUKT");
-	colours_lgfx("QSPI+GPIO9");
-	pinMode(P_TE, INPUT);
 
 	try_raw_spi();
 

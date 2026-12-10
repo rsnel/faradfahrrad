@@ -94,6 +94,37 @@ static void wifi_begin()
 	WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 }
 
+/* wifi-wijzigingen meteen melden */
+static void wifi_watch()
+{
+	static wl_status_t prev = WL_NO_SHIELD;
+	wl_status_t s = WiFi.status();
+
+	if (s == prev) return;
+	prev = s;
+	if (s == WL_CONNECTED)
+		Serial.printf("wifi: verbonden met %s, ip %s, rssi %d dBm\n",
+				WiFi.SSID().c_str(),
+				WiFi.localIP().toString().c_str(), WiFi.RSSI());
+	else
+		/* 1 ssid niet gevonden, 4 mislukt, 5 verbinding weg, 6 niet verbonden */
+		Serial.printf("wifi: niet verbonden (status %d)\n", (int)s);
+}
+
+/* elke 10 s een statusregel op de console */
+static void print_status()
+{
+	Serial.printf("status: wifi %s",
+			st.wifi_ok ? "ok" : "--");
+	if (st.wifi_ok)
+		Serial.printf(" (%s, %d dBm)",
+				WiFi.localIP().toString().c_str(), st.wifi_rssi);
+	Serial.printf(" | mqtt %s:%d %s | pot %u | gen %s cap %s | U %.1f V\n",
+			MQTT_BROKER, MQTT_PORT, st.mqtt_ok ? "ok" : "--",
+			st.pot, st.gen_ok ? "ok" : "--", st.cap_ok ? "ok" : "--",
+			st.sysv);
+}
+
 static void ota_begin()
 {
 	ArduinoOTA.setHostname(NODE_NAME);
@@ -170,6 +201,7 @@ void setup()
 
 	pot.begin(POT_BOOT_CODE);
 	st.pot = POT_BOOT_CODE;
+	Serial.printf("pot: %u (opstartwaarde)\n", st.pot);
 	st.gen_ok = meter_gen.begin();
 	st.cap_ok = meter_cap.begin();
 
@@ -187,13 +219,14 @@ void setup()
 
 void loop()
 {
-	static uint32_t t_1s, t_pzem, t_publish, t_sysv, t_retry;
+	static uint32_t t_1s, t_pzem, t_publish, t_sysv, t_retry, t_status;
 	static bool pzem_toggle;
 	uint32_t now = millis();
 
 	ArduinoOTA.handle();
 	ha_loop();
 
+	wifi_watch();
 	st.wifi_ok = WiFi.status() == WL_CONNECTED;
 	st.wifi_rssi = st.wifi_ok ? WiFi.RSSI() : 0;
 
@@ -239,6 +272,11 @@ void loop()
 	if (now - t_publish >= 2000) {
 		t_publish = now;
 		ha_publish_states();
+	}
+
+	if (now - t_status >= 10000) {
+		t_status = now;
+		print_status();
 	}
 
 	delay(2);

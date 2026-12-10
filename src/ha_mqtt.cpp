@@ -139,10 +139,15 @@ void ha_loop()
 		st.mqtt_ok = false;
 		if (millis() - last_attempt < 5000) return;
 		last_attempt = millis();
+		Serial.printf("mqtt: verbinden met %s:%d\n", MQTT_BROKER, MQTT_PORT);
 		if (!mqtt.connect(NODE_NAME, MQTT_USER[0] ? MQTT_USER : NULL,
 				MQTT_PASSWORD[0] ? MQTT_PASSWORD : NULL,
-				TOPIC_AVAIL, 0, true, "offline"))
+				TOPIC_AVAIL, 0, true, "offline")) {
+			/* state: -4 timeout, -2 geen verbinding, 4/5 login geweigerd */
+			Serial.printf("mqtt: mislukt, state %d\n", mqtt.state());
 			return;
+		}
+		Serial.println("mqtt: verbonden");
 		mqtt.publish(TOPIC_AVAIL, "online", true);
 		mqtt.subscribe(TOPIC_POT_CMD);
 		mqtt.subscribe(TOPIC_HA_STATUS);

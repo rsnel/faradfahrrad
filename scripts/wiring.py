@@ -172,15 +172,15 @@ esp = {
 	"10": (290, "GPIO10", "P2 r12", "SPI MOSI"),
 	"3": (320, "GPIO3", "P2 r13", "SPI MISO"),
 	"11": (370, "GPIO11", "P2 r11", "CS CS5460A #1"),
-	"44": (400, "GPIO44", "P1 r13", "CS CS5460A #2"),
-	"16": (430, "GPIO16", "P1 r9", "CS TPL0501"),
+	"43": (400, "GPIO43", "P1 r14", "CS CS5460A #2"),
+	"44": (430, "GPIO44", "P1 r13", "CS TPL0501"),
 	"17": (1345, "GPIO17", "P1 r11", "PZEM TX (U1TXD)"),
 	"18": (1375, "GPIO18", "P1 r12", "PZEM RX (U1RXD)"),
 	"1": (1580, "GPIO1", "P2 r15", "systeemspanning (ADC1)"),
 	"12": (1680, "GPIO12", "P2 r10", "toerental-puls"),
 	"21": (1740, "GPIO21", "P1 r10", "relais off-grid"),
 	"13": (1810, "GPIO13", "P2 r9", "OLED SDA"),
-	"43": (1840, "GPIO43", "P1 r14", "OLED SCL"),
+	"16": (1840, "GPIO16", "P1 r9", "OLED SCL"),
 }
 for k, (y, name, hdr, fn) in esp.items():
 	pin_r(EX1, y, name)
@@ -191,8 +191,8 @@ for k, (y, name, hdr, fn) in esp.items():
 text(EX0 + 12, 500, "intern: LCD 5-9, 38-42, 45-48;", 11, color="#777")
 text(EX0 + 12, 516, "GPIO15 LCD-voeding, GPIO4 accu,", 11, color="#777")
 text(EX0 + 12, 532, "GPIO0/14 knoppen", 11, color="#777")
-text(EX0 + 12, 570, "gewijzigd: CS potmeter was GPIO43;", 11, color="#b00")
-text(EX0 + 12, 586, "gele draad van rij 14 naar rij 9 (A-E)", 11, color="#b00")
+text(EX0 + 12, 570, "gewijzigd: CS #2 en CS potmeter verwisseld", 11, color="#b00")
+text(EX0 + 12, 586, "(oranje naar rij 14, geel naar rij 13)", 11, color="#b00")
 text(EX0 + 12, 616, "GPIO1 (rij 15) heeft nu een draad naar", 11, color="#b00")
 text(EX0 + 12, 632, "rij 2 (A-E); daar zit verder niets", 11, color="#b00")
 
@@ -266,8 +266,8 @@ branches = {
 	"mosi": [m1["SDI"], m2["SDI"], mp["DIN"]],
 	"miso": [m1["SDO"], m2["SDO"]],
 }
-cslist = (("cs1", "11", m1["CS"], False), ("cs2", "44", m2["CS"], False),
-	  ("csp", "16", mp["CS"], True))
+cslist = (("cs1", "11", m1["CS"], False), ("cs2", "43", m2["CS"], True),
+	  ("csp", "44", mp["CS"], True))
 for net, pin in (("sck", "2"), ("mosi", "10"), ("miso", "3")):
 	V.append((XS[net], esp[pin][0], max(branches[net])))
 for net, pin, ty, new in cslist:
@@ -370,13 +370,13 @@ text(MX + 245, y + 14, "VCC/GND van het relais zoals in de oude opzet", 11,
      color="#555")
 
 box(MX, 1785, 230, 85, "SSD1306 128×64", "I2C 0x3C · optioneel")
-for n, k in (("SDA", "13"), ("SCL", "43")):
+for n, k in (("SDA", "13"), ("SCL", "16")):
 	y = esp[k][0]
 	hline(y, EX1 + 8, MX - 8, C["sig"], True)
 	pin_l(MX, y, n)
 text(MX + 245, 1806, "VCC → 3V3, GND → GND", 11, color="#555")
-text(MX + 245, 1822, "GPIO43 (U0TXD) wiebelt tijdens het booten:", 11, color="#555")
-text(MX + 245, 1838, "onschuldig voor I2C, niet voor een CS-lijn", 11, color="#555")
+text(MX + 245, 1822, "past nog niet op de breadboard,", 11, color="#555")
+text(MX + 245, 1838, "zie docs/breadboard.svg", 11, color="#555")
 
 text(40, H - 14, "gegenereerd door scripts/wiring.py · GPLv3 of later", 10,
      color="#999")

@@ -42,12 +42,12 @@
 <text x='52' y='374' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r11</text>
 <text x='324' y='388' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">CS CS5460A #1</text>
 <line x1='330' y1='400' x2='338' y2='400' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='404' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO44</text>
-<text x='52' y='404' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r13</text>
+<text x='324' y='404' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO43</text>
+<text x='52' y='404' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r14</text>
 <text x='324' y='418' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">CS CS5460A #2</text>
 <line x1='330' y1='430' x2='338' y2='430' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='434' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO16</text>
-<text x='52' y='434' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r9</text>
+<text x='324' y='434' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO44</text>
+<text x='52' y='434' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r13</text>
 <text x='324' y='448' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">CS TPL0501</text>
 <line x1='330' y1='1345' x2='338' y2='1345' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='1349' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO17</text>
@@ -74,14 +74,14 @@
 <text x='52' y='1814' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P2 r9</text>
 <text x='324' y='1828' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">OLED SDA</text>
 <line x1='330' y1='1840' x2='338' y2='1840' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='1844' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO43</text>
-<text x='52' y='1844' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r14</text>
+<text x='324' y='1844' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO16</text>
+<text x='52' y='1844' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P1 r9</text>
 <text x='324' y='1858' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">OLED SCL</text>
 <text x='52' y='500' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>intern: LCD 5-9, 38-42, 45-48;</text>
 <text x='52' y='516' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>GPIO15 LCD-voeding, GPIO4 accu,</text>
 <text x='52' y='532' font-size='11' text-anchor='start' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif'>GPIO0/14 knoppen</text>
-<text x='52' y='570' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>gewijzigd: CS potmeter was GPIO43;</text>
-<text x='52' y='586' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>gele draad van rij 14 naar rij 9 (A-E)</text>
+<text x='52' y='570' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>gewijzigd: CS #2 en CS potmeter verwisseld</text>
+<text x='52' y='586' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>(oranje naar rij 14, geel naar rij 13)</text>
 <text x='52' y='616' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>GPIO1 (rij 15) heeft nu een draad naar</text>
 <text x='52' y='632' font-size='11' text-anchor='start' font-weight='normal' fill='#b00' font-family='DejaVu Sans, Arial, sans-serif'>rij 2 (A-E); daar zit verder niets</text>
 <line x1='338' y1='150' x2='372' y2='150' stroke='#c0392b' stroke-width='2.2' stroke-linecap='round'/>
@@ -268,9 +268,9 @@
 <path d='M 338 370 L 414 370 A 6 6 0 0 1 426 370 L 444 370 A 6 6 0 0 1 456 370 L 474 370 A 6 6 0 0 1 486 370 L 530 370' fill='none' stroke='#8e44ad' stroke-width='2.2' stroke-linecap='round'/>
 <line x1='530' y1='370' x2='530' y2='585' stroke='#8e44ad' stroke-width='2.2' stroke-linecap='round'/>
 <path d='M 530 585 L 554 585 A 6 6 0 0 1 566 585 L 584 585 A 6 6 0 0 1 596 585 L 752 585' fill='none' stroke='#8e44ad' stroke-width='2.2' stroke-linecap='round'/>
-<path d='M 338 400 L 414 400 A 6 6 0 0 1 426 400 L 444 400 A 6 6 0 0 1 456 400 L 474 400 A 6 6 0 0 1 486 400 L 524 400 A 6 6 0 0 1 536 400 L 560 400' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-linecap='round'/>
-<line x1='560' y1='400' x2='560' y2='875' stroke='#e67e22' stroke-width='2.2' stroke-linecap='round'/>
-<path d='M 560 875 L 584 875 A 6 6 0 0 1 596 875 L 752 875' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-linecap='round'/>
+<path d='M 338 400 L 414 400 A 6 6 0 0 1 426 400 L 444 400 A 6 6 0 0 1 456 400 L 474 400 A 6 6 0 0 1 486 400 L 524 400 A 6 6 0 0 1 536 400 L 560 400' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
+<line x1='560' y1='400' x2='560' y2='875' stroke='#e67e22' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
+<path d='M 560 875 L 584 875 A 6 6 0 0 1 596 875 L 752 875' fill='none' stroke='#e67e22' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <path d='M 338 430 L 414 430 A 6 6 0 0 1 426 430 L 444 430 A 6 6 0 0 1 456 430 L 474 430 A 6 6 0 0 1 486 430 L 524 430 A 6 6 0 0 1 536 430 L 554 430 A 6 6 0 0 1 566 430 L 590 430' fill='none' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <line x1='590' y1='430' x2='590' y2='1140' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <path d='M 590 1140 L 752 1140' fill='none' stroke='#8b5a2b' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
@@ -420,7 +420,7 @@
 <line x1='752' y1='1840' x2='760' y2='1840' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='766' y='1844' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>SCL</text>
 <text x='1005' y='1806' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>VCC → 3V3, GND → GND</text>
-<text x='1005' y='1822' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>GPIO43 (U0TXD) wiebelt tijdens het booten:</text>
-<text x='1005' y='1838' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>onschuldig voor I2C, niet voor een CS-lijn</text>
+<text x='1005' y='1822' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>past nog niet op de breadboard,</text>
+<text x='1005' y='1838' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>zie docs/breadboard.svg</text>
 <text x='40' y='1906' font-size='10' text-anchor='start' font-weight='normal' fill='#999' font-family='DejaVu Sans, Arial, sans-serif'>gegenereerd door scripts/wiring.py · GPLv3 of later</text>
 </svg>

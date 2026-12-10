@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Rik Snel
+#
+# Genereert docs/breadboard.svg: bovenaanzicht van de breadboard zoals op de
+# foto's (display boven, 5V-kant links), met draadbruggen in standaardlengte
+# en -kleur.
+#
+#   python3 scripts/breadboard.py > docs/breadboard.svg
+
+P = 24				# rastermaat in px (= 0,1 inch)
+RMIN, RMAX = -1, 62		# rijen op het bord (gedrukt: 1..60)
+X0, Y0 = 70, 150		# linkerbovenhoek van het raster
+W, H = 1560, Y0 + (RMAX - RMIN + 8) * P + 40
+
+# kolomposities in rastermaten, zoals op foto 1 (rij 1 onder):
+# LO/LI = rails naast A, RI/RO = rails naast J
+POS = {"LO": 0, "LI": 1, "A": 5, "B": 6, "C": 7, "D": 8, "E": 9,
+       "F": 12, "G": 13, "H": 14, "I": 15, "J": 16, "RI": 20, "RO": 21}
+RAILROWS = [r for a in (1, 7, 13, 19, 25, 32, 38, 44, 50, 56)
+	    for r in range(a, a + 5)]
+
+# kleurcode van voorgevormde draadbruggen: weerstandskleur van de lengte in
+# 0,1 inch; 2", 3", 4" volgen dezelfde code (rood, oranje, geel)
+WIRE = {"bruin": "#7b4a2a", "rood": "#d32f2f", "oranje": "#f57c00",
+	"geel": "#f2c200", "groen": "#2e9e44", "blauw": "#1e6fd9",
+	"paars": "#5b3cc4", "grijs": "#8c8c8c", "wit": "#f4f4f4"}
+CODE = {1: "bruin", 2: "rood", 3: "oranje", 4: "geel", 5: "groen", 6: "blauw",
+	7: "paars", 8: "grijs", 9: "wit", 20: "rood", 30: "oranje", 40: "geel"}
+
+out = []
+FONT = "font-family='DejaVu Sans, Arial, sans-serif'"
+MONO = "font-family='DejaVu Sans Mono, Consolas, monospace'"
+
+
+def e(s):
+	out.append(s)
+
+
+def esc(s):
+	return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def text(x, y, s, size=12, anchor="start", weight="normal", color="#111",
+		mono=False, italic=False):
+	it = " font-style='italic'" if italic else ""
+	e(f"<text x='{x:.1f}' y='{y:.1f}' font-size='{size}' text-anchor='{anchor}' "
+	  f"font-weight='{weight}' fill='{color}' {MONO if mono else FONT}{it}>"
+	  f"{esc(s)}</text>")
+
+
+def X(c):
+	"""gespiegeld: in dit aanzicht staat RO links en LO rechts"""
+	p = POS[c] if isinstance(c, str) else c
+	return X0 + (21 - p) * P
+
+
+def Y(r):
+	return Y0 + (r - RMIN) * P
+
+
+# ------------------------------------------------------------------ bord
+def board():
+	bx0, bx1 = X("RO") - P * 1.2, X("LO") + P * 1.2
+	by0, by1 = Y(RMIN) - P * 1.6, Y(RMAX) + P * 1.6
+	e(f"<rect x='{bx0}' y='{by0}' width='{bx1 - bx0}' height='{by1 - by0}' "
+	  f"rx='10' fill='#f3f1ea' stroke='#c9c4b5' stroke-width='2'/>")
+	# middengoot
+	gx = (X("E") + X("F")) / 2
+	e(f"<rect x='{gx - P * 0.5}' y='{by0 + 6}' width='{P}' height='{by1 - by0 - 12}' "
+	  f"fill='#e4e0d4'/>")
+	# railstroken
+	for a, b, lab in (("RO", "RI", "rechts"), ("LI", "LO", "links")):
+		xa, xb = min(X(a), X(b)) - P * 0.6, max(X(a), X(b)) + P * 0.6
+		e(f"<rect x='{xa}' y='{by0 + 6}' width='{xb - xa}' height='{by1 - by0 - 12}' "
+		  f"rx='4' fill='#ebe8de'/>")
+	# raillabels en kleurstreep
+	for i, (c, net, col) in enumerate((("RO", "5V", "#c0392b"),
+			("RI", "GND", "#333"), ("LI", "3V3", "#d35400"),
+			("LO", "GND", "#333"))):
+		x = X(c)
+		by0s = by0 - (14 if i % 2 else 0)
+		e(f"<line x1='{x}' y1='{Y(1) - P * 0.6}' x2='{x}' y2='{Y(60) + P * 0.6}' "
+		  f"stroke='{col}' stroke-width='1.2' stroke-opacity='0.35'/>")
+		text(x, by0s - 6, net, 11, "middle", "bold", col)
+	# gaatjes
+	for r in range(RMIN, RMAX + 1):
+		for c in "ABCDEFGHIJ":
+			e(f"<rect x='{X(c) - 3.5}' y='{Y(r) - 3.5}' width='7' height='7' "
+			  f"fill='#7d7768'/>")
+	for r in RAILROWS:
+		for c in ("LO", "LI", "RI", "RO"):
+			e(f"<rect x='{X(c) - 3.5}' y='{Y(r) - 3.5}' width='7' height='7' "
+			  f"fill='#7d7768'/>")
+	# rails zijn in het midden gedeeld: markering
+	for c in ("LO", "LI", "RI", "RO"):
+		y = (Y(29) + Y(32)) / 2
+		e(f"<line x1='{X(c) - 6}' y1='{y}' x2='{X(c) + 6}' y2='{y}' "
+		  f"stroke='#b00' stroke-width='1.5'/>")
+	# nummers en letters
+	for r in [1] + list(range(5, 61, 5)):
+		text(X("J") - P * 1.3, Y(r) + 4, str(r), 10, "middle", color="#8a8577")
+		text(X("A") + P * 1.3, Y(r) + 4, str(r), 10, "middle", color="#8a8577")
+	for c in "ABCDEFGHIJ":
+		text(X(c), by0 + 14, c, 10, "middle", color="#8a8577")
+		text(X(c), by1 - 6, c, 10, "middle", color="#8a8577")
+
+
+# ------------------------------------------------------------------ draden
+def wire(c1, r1, c2, r2, color, status="bestaand", flex=None, label=None):
+	"""status: bestaand, nieuw, verplaatst, weg"""
+	x1, y1, x2, y2 = X(c1), Y(r1), X(c2), Y(r2)
+	col = WIRE.get(color, color)
+	op = " stroke-opacity='0.3'" if status == "weg" else ""
+	if flex:
+		d = f"M {x1} {y1} C {flex[0]} {flex[1]} {flex[2]} {flex[3]} {x2} {y2}"
+	else:
+		d = f"M {x1} {y1} L {x2} {y2}"
+	if color == "wit":
+		e(f"<path d='{d}' fill='none' stroke='#9a9a9a' stroke-width='8.5' "
+		  f"stroke-linecap='round'{op}/>")
+	e(f"<path d='{d}' fill='none' stroke='{col}' stroke-width='6.5' "
+	  f"stroke-linecap='round'{op}/>")
+	if status in ("nieuw", "verplaatst"):
+		e(f"<path d='{d}' fill='none' stroke='#000' stroke-width='1.3' "
+		  f"stroke-dasharray='4 3'/>")
+	for x, y in ((x1, y1), (x2, y2)):
+		e(f"<circle cx='{x}' cy='{y}' r='3.2' fill='#cfcfcf' stroke='#555' "
+		  f"stroke-width='0.8'{op}/>")
+	if status == "weg":
+		mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+		if flex:
+			mx, my = flex[2], flex[3]
+		e(f"<path d='M {mx - 8} {my - 8} L {mx + 8} {my + 8} M {mx - 8} {my + 8} "
+		  f"L {mx + 8} {my - 8}' stroke='#d00' stroke-width='3'/>")
+	if label:
+		text((x1 + x2) / 2 + 9, (y1 + y2) / 2 + 4, label, 10, color="#000",
+		     weight="bold")
+
+
+def resistor(c1, r1, c2, r2, label):
+	x1, y1, x2, y2 = X(c1), Y(r1), X(c2), Y(r2)
+	e(f"<line x1='{x1}' y1='{y1}' x2='{x2}' y2='{y2}' stroke='#9a9a9a' "
+	  f"stroke-width='2'/>")
+	mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+	e(f"<rect x='{mx - 15}' y='{my - 5.5}' width='30' height='11' rx='5' "
+	  f"fill='#e9d3a6' stroke='#8a6d3b'/>")
+	for i, col in enumerate(("#7b4a2a", "#000", "#f57c00", "#c9a227")):
+		e(f"<rect x='{mx - 10 + i * 6}' y='{my - 5.5}' width='2.5' height='11' "
+		  f"fill='{col}'/>")
+	e(f"<path d='M {mx - 15} {my - 8} H {mx + 15}' stroke='#000' stroke-width='1' "
+	  f"stroke-dasharray='3 2'/>")
+	text(mx, my - 11, label, 10, "middle", "bold")
+
+
+def dupont(c, r, tx, ty, label, color="#333"):
+	"""losse draad van de breadboard af, naar een label"""
+	x, y = X(c), Y(r)
+	e(f"<path d='M {x} {y} C {(x + tx) / 2} {y} {(x + tx) / 2} {ty} {tx} {ty}' "
+	  f"fill='none' stroke='{color}' stroke-width='2.5' stroke-dasharray='6 3'/>")
+	e(f"<rect x='{x - 4}' y='{y - 4}' width='8' height='8' fill='#222'/>")
+	anchor = "end" if tx < x else "start"
+	text(tx + (-6 if tx < x else 6), ty + 4, label, 11, anchor)
+
+
+# ------------------------------------------------------------------ modules
+def module(c0, c1, r0, r1, title, fill="#1d1d1d", op=0.55, tcol="#fff"):
+	x0, x1 = sorted((X(c0), X(c1)))
+	y0, y1 = Y(r0), Y(r1)
+	e(f"<rect x='{x0}' y='{y0}' width='{x1 - x0}' height='{y1 - y0}' rx='6' "
+	  f"fill='{fill}' fill-opacity='{op}' stroke='#000' stroke-width='1.5'/>")
+	text((x0 + x1) / 2, y0 + 16, title, 12, "middle", "bold", tcol)
+
+
+def pins(c, rows, names, side, tcol="#fff"):
+	for r, n in zip(rows, names):
+		x, y = X(c), Y(r)
+		e(f"<rect x='{x - 4.5}' y='{y - 4.5}' width='9' height='9' fill='#d4af37' "
+		  f"stroke='#6b5a1e'/>")
+		if n:
+			if side == "in-r":
+				text(x + 9, y + 4, n, 9, "start", "bold", tcol, mono=True)
+			else:
+				text(x - 9, y + 4, n, 9, "end", "bold", tcol, mono=True)
+
+
+def marker(c, r, n, w=1.0, h=1.0):
+	x, y = X(c), Y(r)
+	e(f"<circle cx='{x}' cy='{y}' r='13' fill='#ff0000' fill-opacity='0.12' "
+	  f"stroke='#d00' stroke-width='2'/>")
+	text(x, y + 5, n, 14, "middle", "bold", "#d00")
+
+
+# ================================================================== tekening
+e(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' "
+  f"viewBox='0 0 {W} {H}'>")
+e(f"<rect width='{W}' height='{H}' fill='white'/>")
+text(40, 40, "Fa(hr)rad — breadboard-opzet (bovenaanzicht, zoals op de foto's)",
+     22, weight="bold")
+text(40, 64, "display boven, 5V-kant links; draadbruggen in standaardlengte "
+     "en -kleur; modules half doorzichtig zodat de draden eronder zichtbaar zijn",
+     12, color="#444")
+text(40, 82, "header- en modulepinkolommen (D en I) afgeleid uit de bedrading; "
+     "railgaatjes schematisch", 11, color="#777", italic=True)
+
+board()
+
+# --- draden onder modules en display eerst
+# voeding display (bestaand)
+wire("A", 5, "LI", 5, "geel")
+wire("A", 7, "LO", 7, "groen")
+wire("J", 6, "RI", 8, "groen")
+wire("J", 5, "RO", 5, "groen")
+for c in ("LO", "LI", "RI", "RO"):
+	wire(c, 29, c, 32, "oranje")
+
+# SPI (bestaand)
+wire("G", 14, "G", 34, "rood")
+wire("H", 12, "H", 32, "rood")
+wire("J", 11, "J", 31, "rood")
+wire("J", 13, "J", 19, "blauw")
+wire("I", 19, "I", 27, "grijs")
+wire("F", 27, "F", 33, "blauw")
+wire("F", 34, "F", 40, "blauw")
+wire("H", 40, "H", 49, "wit")
+wire("J", 49, "J", 54, "groen")
+wire("G", 54, "G", 61, "paars")
+wire("J", 32, "J", 38, "blauw")
+wire("G", 38, "G", 47, "wit")
+wire("F", 47, "F", 53, "blauw")
+wire("H", 53, "H", 60, "paars")
+wire("H", 33, "H", 39, "blauw")
+wire("J", 39, "J", 48, "wit")
+wire("E", 55, "F", 59, "groen")
+
+# rode flexibele draad GPIO1 -> rij 2: loopt dood
+wire("G", 15, "B", 2, "rood", "weg",
+     flex=(X("G") + 40, Y(15) - 60, X("B") + 10, Y(2) + 40))
+
+# CS #2 en CS potmeter: verwisseld (één rij verschoven)
+wire("C", 14, "C", 44, "oranje", "verplaatst")
+wire("D", 44, "F", 46, "groen", "verplaatst")
+wire("B", 13, "B", 53, "geel", "verplaatst")
+wire("D", 53, "D", 55, "rood", "verplaatst")
+resistor("A", 53, "LI", 53, "10k")
+
+# voeding CS5460A's, A-E-kant (past)
+wire("A", 35, "LO", 35, "groen", "nieuw")
+wire("A", 37, "LI", 38, "geel", "nieuw")
+wire("A", 50, "LO", 50, "groen", "nieuw")
+wire("A", 52, "LI", 52, "geel", "nieuw")
+
+# --- modules
+# display: steekt aan de bovenkant buiten het bord
+module(6.3, 16.7, -3.6, 17.6, "T-Display-S3", "#101820", 0.42)
+text((X(6.3) + X(16.7)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
+p2 = ["5V", "GND", "NC", "NC", "13", "12", "11", "10", "3", "2", "1", "3V3"]
+p1 = ["3V3", "GND", "GND", "NC", "16", "21", "17", "18", "44", "43", "GND", "GND"]
+pins("I", range(5, 17), p2, "in-r")
+pins("D", range(5, 17), p1, "in-l")
+
+module(7.2, 16.3, 26.8, 40.3, "CS5460A #1")
+pins("I", range(30, 38), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
+pins("D", range(30, 38), ["ULK", "MDE", "PON", "EUT", "EIR", "GND", "GND", "VD+"], "in-l")
+module(7.2, 16.3, 41.8, 55.2, "CS5460A #2")
+pins("I", range(45, 53), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
+pins("D", range(45, 53), ["ULK", "MDE", "PON", "EUT", "EIR", "GND", "GND", "VD+"], "in-l")
+module(7.6, 12.4, 19.3, 25.7, "", "#1e4fa8", 0.45)
+text((X(7.6) + X(12.4)) / 2, Y(19.3) - 4, "levelshifter", 11, "middle", "bold",
+     "#1e4fa8")
+pins("F", range(20, 26), ["HV4", "HV3", "GND", "HV", "HV2", "HV1"], "in-r")
+pins("D", range(20, 26), ["LV4", "LV3", "GND", "LV", "LV2", "LV1"], "in-l")
+module(7.0, 16.0, 55.6, 66.2, "TPL0501", "#8e1f5c", 0.5)
+pins("I", range(59, 62), ["CS", "DIN", "SCLK"], "in-r")
+pins("D", range(59, 62), ["L", "W", "H"], "in-l")
+
+
+# potmeter voeding (dupont, nieuw)
+# header van de potmeter steekt aan de onderkant buiten het bord
+for c, r, hx, lab, col in (("RO", 58, 11.2, "VCC", "#c0392b"),
+			   ("RI", 57, 12.2, "GND", "#333")):
+	x, y = X(c), Y(r)
+	tx, ty = X(hx), Y(65.6)
+	e(f"<path d='M {x} {y} C {x} {ty + 40} {tx} {ty + 40} {tx} {ty}' fill='none' "
+	  f"stroke='{col}' stroke-width='2.5' stroke-dasharray='6 3'/>")
+	e(f"<rect x='{x - 4}' y='{y - 4}' width='8' height='8' fill='#222'/>")
+	e(f"<rect x='{tx - 4}' y='{ty - 4}' width='8' height='8' fill='#d4af37' "
+	  f"stroke='#6b5a1e'/>")
+text(X(11.7), Y(67.6), "dupont: rails → VCC/GND-header potmeter", 11, "middle")
+
+# probleemplekken
+marker("H", 22.5, "1")
+marker("G", 36.5, "2")
+marker("G", 51.5, "2")
+marker("B", 19, "3")
+
+# ------------------------------------------------------------------ legenda en lijst
+LX = X("LO") + 90
+ly = 150
+text(LX, ly, "Legenda", 15, weight="bold")
+ly += 10
+for i, (st, desc) in enumerate((("bestaand", "zoals op de foto's"),
+				("verplaatst", "verplaatst of nieuw (gestreept)"),
+				("weg", "verwijderen"))):
+	y = ly + 18 + i * 22
+	d = f"M {LX} {y} L {LX + 50} {y}"
+	op = " stroke-opacity='0.3'" if st == "weg" else ""
+	e(f"<path d='{d}' stroke='{WIRE['blauw']}' stroke-width='6.5' "
+	  f"stroke-linecap='round'{op}/>")
+	if st == "verplaatst":
+		e(f"<path d='{d}' stroke='#000' stroke-width='1.3' stroke-dasharray='4 3'/>")
+	text(LX + 62, y + 4, desc, 12)
+ly += 90
+text(LX, ly, "kleurcode (lengte in 0,1 inch):", 12, weight="bold")
+ly += 8
+for i, (n, c) in enumerate(((2, "rood"), (3, "oranje"), (4, "geel"), (5, "groen"),
+			    (6, "blauw"), (7, "paars"), (8, "grijs"), (9, "wit"))):
+	x = LX + (i % 4) * 150
+	y = ly + 18 + (i // 4) * 22
+	e(f"<line x1='{x}' y1='{y}' x2='{x + 30}' y2='{y}' stroke='{WIRE[c]}' "
+	  f"stroke-width='6.5' stroke-linecap='round'/>")
+	text(x + 38, y + 4, f"0,{n}\" {c}", 11)
+ly += 70
+text(LX, ly, "lang: 2\" rood, 3\" oranje, 4\" geel (zelfde code)", 11, color="#555")
+
+ly += 34
+text(LX, ly, "Wijzigingen", 15, weight="bold")
+rows = [
+	"oranje 3\"  C13→C43  wordt  C14→C44     GPIO43 → CS CS5460A #2",
+	"groen       D43→F46  wordt  D44→F46",
+	"geel 4\"    B14→B54  wordt  B13→B53     GPIO44 → CS potmeter",
+	"beugel      D54-D55  wordt  rood 0,2\" D53→D55",
+	"10k         A53 → 3V3-rail (pull-up CS potmeter)",
+	"rood flex.  G15→B2   weg (GPIO1, loopt dood)",
+	"groen 0,5\"  A35→GND-rail, A50→GND-rail   (GND #1, #2)",
+	"geel 0,4\"   A37→3V3-rail (schuin), A52→3V3-rail   (VD+ #1, #2)",
+	"dupont      5V-/GND-rail → VCC/GND potmeter (header buiten bord)",
+]
+for i, s in enumerate(rows):
+	text(LX, ly + 22 + i * 18, s, 11, mono=True)
+ly += 22 + len(rows) * 18 + 20
+
+text(LX, ly, "Past niet in deze opzet", 15, weight="bold", color="#d00")
+probs = [
+	("1", "HV-kant levelshifter (F-J rij 20-25): G, H, I en J van die rijen",
+	      "liggen onder SPI-draden (rood G/H/J, grijs I). HV, GND en HV1-4",
+	      "zijn dus niet bereikbaar."),
+	("2", "VA+ (5V) en GND van beide CS5460A's (F-J rij 36-37, 51-52):",
+	      "alleen G (en H bij #2) is vrij, maar de weg naar de 5V-rail kruist",
+	      "de eigen pinkolom I en de draden in kolom J."),
+	("3", "Onder het display: na de draden voor SPI en de twee CS-lijnen",
+	      "zijn alleen kolom A en E (A-E) en F (F-J) nog vrij: 3 uitgangen",
+	      "voor PZEM TX/RX, relais, toerental en ADC (5 signalen)."),
+]
+for i, lines in enumerate(probs):
+	y = ly + 26 + i * 72
+	e(f"<circle cx='{LX + 11}' cy='{y - 4}' r='11' fill='#ff0000' fill-opacity='0.12' "
+	  f"stroke='#d00' stroke-width='2'/>")
+	text(LX + 11, y + 1, lines[0], 13, "middle", "bold", "#d00")
+	for j, s in enumerate(lines[1:]):
+		text(LX + 32, y + j * 17, s, 12)
+
+text(40, H - 14, "gegenereerd door scripts/breadboard.py · GPLv3 of later", 10,
+     color="#999")
+e("</svg>")
+print("\n".join(out))

@@ -38,6 +38,13 @@ zoals op de foto's, gestreepte lijnen moeten nog worden aangelegd of zijn gewijz
 
 ## Breadboard-opzet
 
+![breadboard](breadboard.svg)
+
+Gegenereerd met `python3 scripts/breadboard.py > docs/breadboard.svg`. Rood omcirkeld: wat
+in deze opzet niet past (levelshifter HV-kant, 5V/GND van de CS5460A's op de F-J-kant en de
+uitgangen onder het display).
+
+
 Rijnummers zijn zoals ze op de breadboard staan gedrukt. De USB-C van de T-Display-S3 wijst
 naar rij 1. Op helft A-E zit header P1 en de 3V3-rail; op helft F-J zit header P2 en de 5V-rail.
 
@@ -71,8 +78,8 @@ De SPI-bus zoals bedraad:
 | MOSI | 10 | rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60 (pot) |
 | MISO | 3  | rij 13 → 19 → 27 → 33 (#1) → 39 → 48 (#2) |
 | CS #1 | 11 | rij 11 → 31 |
-| CS #2 | 44 | rij 13 (A-E) → 43 → 46 (F-J) |
-| CS pot | 16 | rij 9 (A-E) → 54 → 55 → 59 (F-J); **te wijzigen**: nu nog op GPIO43 (rij 14) |
+| CS #2 | 43 | rij 14 (A-E) → 44 → 46 (F-J) (oranje en groen één rij verschuiven) |
+| CS pot | 44 | rij 13 (A-E) → 53 → 55 → 59 (F-J); geel één rij verschuiven, 10k pull-up A53 → 3V3 |
 
 GPIO1 (rij 15) heeft een draad naar rij 2 op helft A-E; daar zit verder nog niets.
 
@@ -83,23 +90,24 @@ Alles staat in [`include/config.h`](../include/config.h).
 | functie                          | GPIO | status |
 |----------------------------------|------|--------|
 | SPI SCK / MOSI / MISO            | 2 / 10 / 3 | bedraad |
-| CS CS5460A #1 / #2               | 11 / 44 | bedraad |
-| CS TPL0501                       | 16   | gele draad van rij 14 naar rij 9 (A-E) verplaatsen, plus 10k pull-up naar 3V3 |
+| CS CS5460A #1 / #2               | 11 / 43 | #2 verschuift één rij |
+| CS TPL0501                       | 44   | gele draad één rij verschuiven, plus 10k pull-up naar 3V3 |
 | systeemspanning                  | 1    | ADC1_CH0, enige vrije ADC1-pin |
 | toerental-puls                   | 12   | voorstel |
 | relais off-grid (actief laag)    | 21   | voorstel |
 | PZEM TX → levelshifter → PZEM RX | 17   | voorstel (U1TXD) |
 | PZEM RX ← levelshifter ← PZEM TX | 18   | voorstel (U1RXD) |
-| OLED SDA / SCL (optioneel)       | 13 / 43 | voorstel; GPIO43 mag hier, I2C hindert het wiebelen niet |
+| OLED SDA / SCL (optioneel)       | 13 / 16 | voorstel |
 
 ### Aandachtspunten bij deze bedrading
 
-* **CS van de potmeter: van GPIO43 naar GPIO16.** GPIO43 is U0TXD: ROM en bootloader
-  schrijven daar bij elke reset hun log. De TPL0501 neemt bij elke opgaande flank van CS de
-  inhoud van het schuifregister over, terwijl SCK dan zweeft. De wiper zou dus bij elke reboot
-  kunnen verspringen. Daarom komt CS op GPIO16 (rij 9, A-E), met een pull-up van 10k naar 3V3:
-  tijdens reset en boot zweven alle pinnen, en het moduletje heeft alleen series-weerstanden
-  van 470 Ω.
+* **CS van #2 en van de potmeter verwisseld.** GPIO43 is U0TXD: ROM en bootloader schrijven
+  daar bij elke reset hun log, en CS wiebelt dan mee. De CS5460A merkt daar niets van, want
+  `begin()` synchroniseert en reset de chip. De TPL0501 neemt bij elke opgaande flank van CS
+  het schuifregister over, terwijl SCK zweeft. Daarom zit de potmeter nu op GPIO44 (U0RXD,
+  alleen ingang) met een pull-up van 10k naar 3V3, en CS5460A #2 op GPIO43. Met draden van
+  standaardlengte kost dat alleen het verschuiven van bestaande draden; een route naar GPIO16
+  past niet.
 * **MISO op GPIO3** is een strapping-pin (JTAG-bron). Dat telt alleen als de eFuse
   STRAP_JTAG_SEL is gebrand; standaard dus geen probleem.
 * **Voeding is nog niet aangesloten.**
@@ -166,4 +174,4 @@ Registers 0x0000..0x0009 (input registers, functie 0x04):
 ### SSD1306 128×64 (optioneel)
 
 Het oude I2C-display (adres 0x3C) kan als tweede scherm. Zet daarvoor `USE_OLED 1` in
-`include/config.h`; het display zit op SDA 13 en SCL 43.
+`include/config.h`; het display zit op SDA 13 en SCL 16.

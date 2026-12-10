@@ -45,8 +45,9 @@
                                 de wiper niet; zie tpl0501.h. */
 
 /* ---- overig (voorstel, zie docs/breadboard.svg) ---- */
-#define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J) -> groen F15-E19 (schuin)
-                                -> dupont D19 -> knooppunt deler */
+#define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J) = knooppunt deler onder
+                                het display: R1 120k E1-F15 (DC+ via dupont A1),
+                                R2 10k J15-RI15, 100 nF H15-H6 */
 #define PIN_RPM        40    /* rij 9 A-E -> dupont direct in A9 (buiten het
                                 display); interne pull-up */
 #define PIN_RELAY      41    /* rij 10 A-E -> dupont direct in A10; actief laag */

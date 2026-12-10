@@ -215,3 +215,11 @@ Registers 0x0000..0x0009 (input registers, functie 0x04):
 Het oude I2C-display (adres 0x3C) kan als tweede scherm. Zet daarvoor `USE_OLED 1` in
 `include/config.h`. Het zit op de I2C-bus van de touch (SDA 3, SCL 2), via JST-connector
 CN2; de touch-controller zit op 0x15, dus er is geen adresconflict.
+
+## Testen met het oude bord (zonder touch)
+
+Het bord zonder touch heeft op helft A-E een andere pinvolgorde dan de Touch-versie (rij 3-16):
+39, 3V3, 3V3, GND, GND, 40, 41, 42, 43, 44, 45, 46, GND, GND. GPIO40 t/m 46 zitten daar één rij
+dichter bij de USB. De bedrading blijft hetzelfde; flash dan `pio run -e t-display-s3-notouch -t upload`.
+Die build gebruikt voor dezelfde rijen: toerental 41, relais 42, PZEM RX 43, PZEM TX 44,
+CS CS5460A #2 45, CS potmeter 46. Rij 4 en 8 (A-E) zijn op dat bord 3V3 en GPIO40; daar zit niets op.

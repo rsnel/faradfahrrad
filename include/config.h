@@ -27,6 +27,15 @@
  *   CS5460A #2 rij 45-52 (RST 45, CS 46, SDI 47, SDO 48, SLK 49)
  *   TPL0501    rij 59-61 (CS 59, DIN 60, SCLK 61; L/W/H op helft A-E)
  *   schema: docs/wiring.svg, breadboard: docs/breadboard.svg
+ *
+ * BOARD_NOTOUCH (env t-display-s3-notouch): het oude bord zonder touch.
+ * Helft F-J is gelijk, maar op helft A-E schuift alles van GPIO40 t/m 46
+ * één rij naar de USB toe (LilyGO-pinout T-Display-S3 AMOLED):
+ *
+ *   helft A-E (zonder touch): 3:39 4:3V3 5:3V3 6:GND 7:GND 8:40 9:41
+ *                             10:42 11:43 12:44 13:45 14:46 15:GND 16:GND
+ *
+ * Dezelfde bedrading werkt dan met andere GPIO-nummers (zie onder).
  */
 
 /* ---- SPI ---- */
@@ -36,6 +45,7 @@
 #define PIN_SPI_MISO   13    /* rij 9 -> bruin F9-F19 -> SDO rij 33, 48 */
 #define PIN_CS_GEN     11    /* rij 11 -> CS5460A #1 (rij 31); wissel met
                                 PIN_CS_CAP als #1 bij de condensator zit */
+#ifndef BOARD_NOTOUCH
 #define PIN_CS_CAP     44    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
                                 (rij 46).  U0RXD, alleen ingang tijdens boot */
 #define PIN_CS_POT     45    /* rij 14 (A-E) -> geel C14-C54 -> TPL0501
@@ -53,6 +63,18 @@
                                 rood J20-J18 -> dupont I18 -> RX van de PZEM's */
 #define PIN_PZEM_RX    42    /* rij 11 A-E -> bruin E11-E21 -> LV3; HV3 ->
                                 groen I21-I26 -> dupont F26 <- TX van de PZEM's */
+#else
+/* oud bord zonder touch: zelfde rijen, GPIO's een nummer hoger */
+#define PIN_CS_CAP     45    /* rij 13; strapping, CS-module mag geen pull-up
+                                hebben (anders start de flash op 1.8 V) */
+#define PIN_CS_POT     46    /* rij 14; strapping, alleen van belang in
+                                downloadmodus */
+#define PIN_RPM        41    /* rij 9 */
+#define PIN_RELAY      42    /* rij 10 */
+#define PIN_PZEM_TX    44    /* rij 12 -> LV4 */
+#define PIN_PZEM_RX    43    /* rij 11 -> LV3; de bootloader schrijft hier
+                                bij het opstarten even op, onschadelijk */
+#endif
 #define PIN_OLED_SDA    3    /* I2C van de touch, via JST CN2 */
 #define PIN_OLED_SCL    2
 

@@ -14,6 +14,7 @@
  *    (vervangt de servo)
  */
 #include <Arduino.h>
+#include <esp_system.h>
 #include <WiFi.h>
 #include <SPI.h>
 #include <ArduinoOTA.h>
@@ -148,8 +149,11 @@ void setup()
 	relay(false);
 
 	Serial.begin(115200);
+	/* USB-CDC: even wachten tot er een monitor luistert, anders is de
+	 * opstartlog al voorbij voordat de pc de poort heeft geopend */
+	while (!Serial && millis() < 3000) delay(10);
 	delay(200);
-	Serial.println("Fa(hr)rad start");
+	Serial.printf("Fa(hr)rad start, reset reason %d\n", (int)esp_reset_reason());
 
 	nan_pzem(&st.ongrid);
 	nan_pzem(&st.offgrid);
@@ -157,7 +161,9 @@ void setup()
 	st.cap_v = st.cap_i = st.cap_p = NAN;
 	st.rpm = 0;
 
+	Serial.println("display_begin");
 	display_begin();
+	Serial.println("display ok");
 
 	/* alle CS-lijnen hoog voor de bus actief wordt */
 	pinMode(PIN_CS_GEN, OUTPUT);
@@ -167,6 +173,7 @@ void setup()
 	pinMode(PIN_CS_POT, OUTPUT);
 	digitalWrite(PIN_CS_POT, HIGH);
 	spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
+	Serial.println("spi ok");
 
 	pot.begin(POT_BOOT_CODE);
 	st.pot = POT_BOOT_CODE;
@@ -179,9 +186,11 @@ void setup()
 	pinMode(PIN_RPM, INPUT_PULLUP);
 	attachInterrupt(digitalPinToInterrupt(PIN_RPM), rpm_isr, RISING);
 
+	Serial.println("pzem/adc/rpm ok, wifi starten");
 	wifi_begin();
 	ota_begin();
 	ha_begin(pot_set);
+	Serial.println("setup klaar");
 }
 
 void loop()

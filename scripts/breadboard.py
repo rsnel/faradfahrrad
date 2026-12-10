@@ -10,8 +10,8 @@
 
 P = 24				# rastermaat in px (= 0,1 inch)
 RMIN, RMAX = -1, 62		# rijen op het bord (gedrukt: 1..60)
-X0, Y0 = 70, 150		# linkerbovenhoek van het raster
-W, H = 1560, Y0 + (RMAX - RMIN + 8) * P + 40
+X0, Y0 = 270, 150		# linkerbovenhoek van het raster
+W, H = 1860, Y0 + (RMAX - RMIN + 8) * P + 40
 
 # kolomposities in rastermaten, zoals op foto 1 (rij 1 onder):
 # LO/LI = rails naast A, RI/RO = rails naast J
@@ -236,7 +236,7 @@ wire("D", 54, "D", 55, "bruin")
 
 # SCK en MISO van GPIO2/3 (touch-I2C) naar GPIO14/13
 wire("G", 8, "G", 28, "rood", "nieuw")
-wire("G", 28, "G", 34, "blauw", "nieuw")
+wire("F", 28, "G", 34, "blauw", "nieuw")
 wire("F", 9, "F", 19, "bruin", "nieuw")
 
 # rode flexibele draad GPIO1 -> rij 2: loopt dood
@@ -248,11 +248,28 @@ wire("C", 13, "C", 43, "oranje")
 wire("D", 43, "F", 46, "groen")
 wire("B", 14, "B", 54, "geel")
 
-# voeding CS5460A's, A-E-kant (past)
+# levelshifter: GPIO43 -> LV4 (rij 20), GPIO42 -> LV3 (rij 21)
+wire("A", 12, "A", 20, "grijs", "nieuw")
+wire("E", 11, "E", 21, "bruin", "nieuw")
+# voeding levelshifter: LV = 3V3 (rij 23), GND (rij 22), HV = 5V
+wire("A", 23, "LI", 23, "geel", "nieuw")
+wire("A", 22, "LO", 22, "groen", "nieuw")
+wire("J", 23, "RO", 23, "groen", "nieuw")
+wire("J", 22, "RI", 22, "geel", "nieuw")
+# HV4 (rij 20) -> rij 18 (onder rood J11-J31), HV3 (rij 21) -> rij 26
+wire("J", 20, "J", 18, "rood", "nieuw")
+wire("I", 21, "I", 26, "groen", "nieuw")
+
+# voeding CS5460A's, A-E-kant: GND en VD+ (3V3)
 wire("A", 35, "LO", 35, "groen", "nieuw")
 wire("A", 37, "LI", 38, "geel", "nieuw")
 wire("A", 50, "LO", 50, "groen", "nieuw")
 wire("A", 52, "LI", 52, "geel", "nieuw")
+# F-J-kant: GND en VA+ (5V), poten onder de blauwe/groene draad in kolom J
+wire("J", 36, "RI", 36, "geel", "nieuw")
+wire("J", 37, "RO", 38, "groen", "nieuw")
+wire("J", 51, "RI", 51, "geel", "nieuw")
+wire("J", 52, "RO", 52, "groen", "nieuw")
 
 # --- modules
 # display: steekt aan de bovenkant buiten het bord
@@ -296,14 +313,17 @@ for c, r, hx, lab, col in (("RO", 58, 11.2, "VCC", "#c0392b"),
 	  f"stroke='#6b5a1e'/>")
 text(X(11.7), Y(67.6), "dupont: rails → VCC/GND-header potmeter", 11, "middle")
 
-# probleemplekken
-marker("H", 22.5, "1")
-marker("G", 36.5, "2")
-marker("G", 51.5, "2")
-marker("C", 19, "3")
+# losse dupontdraden van het bord af (nieuw)
+L = X("RO") - 40
+dupont("A", 9, X("LO") + 40, Y(8.6), "toerentalsensor (GPIO40)")
+dupont("A", 10, X("LO") + 40, Y(10.4), "relaismodule IN (GPIO41)")
+dupont("I", 18, L, Y(18), "PZEM RX (beide meters)")
+dupont("RI", 21, L, Y(21), "PZEM GND")
+dupont("RO", 25, L, Y(24.5), "PZEM 5V", "#c0392b")
+dupont("F", 26, L, Y(26.5), "PZEM TX (beide meters)")
 
 # ------------------------------------------------------------------ legenda en lijst
-LX = X("LO") + 90
+LX = X("LO") + 260
 ly = 150
 text(LX, ly, "Legenda", 15, weight="bold")
 ly += 10
@@ -335,41 +355,41 @@ ly += 34
 text(LX, ly, "Wijzigingen", 15, weight="bold")
 rows = [
 	"bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)",
-	"rood 2\"   G14→G34  weg (GPIO2 = touch-SCL)",
-	"blauw 0,6\" J13→J19 weg (GPIO3 = touch-SDA)",
-	"rood 2\"   G8→G28   nieuw  GPIO14 = SCK",
-	"blauw 0,6\" G28→G34 nieuw  SCK naar rij 34",
-	"bruin 1\"  F9→F19   nieuw  GPIO13 = MISO",
+	"rood 2\"    G14→G34  weg (GPIO2 = touch-SCL)",
+	"blauw 0,6\"  J13→J19  weg (GPIO3 = touch-SDA)",
 	"rood flex.  G15→B2   weg (GPIO1, loopt dood)",
+	"rood 2\"    G8→G28   GPIO14 = SCK",
+	"blauw 0,6\"  F28→G34  SCK naar rij 34 (schuin)",
+	"bruin 1\"   F9→F19   GPIO13 = MISO",
 	"oranje/geel blijven: GPIO44 = CS #2, GPIO45 = CS pot",
-	"groen 0,5\"  A35→GND-rail, A50→GND-rail   (GND #1, #2)",
-	"geel 0,4\"   A37→3V3-rail (schuin), A52→3V3-rail   (VD+ #1, #2)",
-	"dupont      5V-/GND-rail → VCC/GND potmeter (header buiten bord)",
-	"rode rondjes op rij 4 en 8 (A-E): VBAT en GPIO38, vrijlaten",
+	"grijs 0,8\"  A12→A20  GPIO43 → LV4",
+	"bruin 1\"   E11→E21  GPIO42 → LV3",
+	"geel/groen  A23→3V3, A22→GND, J23→5V, J22→GND (shifter)",
+	"rood 0,2\"   J20→J18  HV4, dupont I18 → PZEM RX",
+	"groen 0,5\"  I21→I26  HV3, dupont F26 ← PZEM TX",
+	"groen/geel  A35, A50 → GND; A37, A52 → 3V3   (VD+ #1, #2)",
+	"geel/groen  J36, J51 → GND; J37, J52 → 5V    (VA+ #1, #2)",
+	"dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)",
+	"dupont      5V/GND-rails → PZEM's en potmeter",
+	"rode rondjes rij 4 en 8 (A-E): VBAT en GPIO38, vrijlaten",
 ]
 for i, s in enumerate(rows):
 	text(LX, ly + 22 + i * 18, s, 11, mono=True)
 ly += 22 + len(rows) * 18 + 20
 
-text(LX, ly, "Past niet in deze opzet", 15, weight="bold", color="#d00")
-probs = [
-	("1", "Levelshifter: HV-kant (F-J rij 20-25) is onbereikbaar, maar",
-	      "met de PZEM's op 3V3 is hij overbodig. Eruit halen maakt",
-	      "rij 20-25 vrij."),
-	("2", "VA+ (5V) en GND van beide CS5460A's (F-J rij 36-37, 51-52):",
-	      "alleen G (en H bij #2) is vrij, maar de weg naar de 5V-rail kruist",
-	      "de eigen pinkolom I en de draden in kolom J."),
-	("3", "Onder het display: F-J heeft geen vrije kolom meer (F, G, H, J",
-	      "in gebruik) voor ADC (GPIO1) en toerental (GPIO12); A-E heeft",
-	      "alleen A en E nog voor PZEM 43/42 en relais 41."),
+text(LX, ly, "Opmerkingen", 15, weight="bold")
+notes = [
+	"Stapelen mag: één poot per gaatje, geen poot in een rij van een",
+	"ander net; poten onder het lijf van een andere draad zijn prima.",
+	"Volgorde: eerst de korte draden (J20-J18, I21-I26, J36/37, J51/52),",
+	"dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.",
+	"Toerental op GPIO40 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de",
+	"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
+	"GPIO1 (systeemspanning-ADC) heeft nog geen route: zet zo lang",
+	"SYSV_FROM_CS5460 op 1 (spanning uit CS5460A 'cap').",
 ]
-for i, lines in enumerate(probs):
-	y = ly + 26 + i * 72
-	e(f"<circle cx='{LX + 11}' cy='{y - 4}' r='11' fill='#ff0000' fill-opacity='0.12' "
-	  f"stroke='#d00' stroke-width='2'/>")
-	text(LX + 11, y + 1, lines[0], 13, "middle", "bold", "#d00")
-	for j, s in enumerate(lines[1:]):
-		text(LX + 32, y + j * 17, s, 12)
+for i, s in enumerate(notes):
+	text(LX, ly + 22 + i * 18, s, 12)
 
 text(40, H - 14, "gegenereerd door scripts/breadboard.py · GPLv3 of later", 10,
      color="#999")

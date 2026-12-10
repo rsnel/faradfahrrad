@@ -48,9 +48,10 @@ zoals op de foto's, gestreepte lijnen moeten nog worden aangelegd of zijn gewijz
 
 ![breadboard](breadboard.svg)
 
-Gegenereerd met `python3 scripts/breadboard.py > docs/breadboard.svg`. Rood genummerd: wat
-nog niet goed past (levelshifter, 5V/GND van de CS5460A's op de F-J-kant en de uitgangen
-onder het display).
+Gegenereerd met `python3 scripts/breadboard.py > docs/breadboard.svg`. Gestreept: nieuw aan
+te leggen. Draden mogen gestapeld worden: één poot per gaatje, geen poot in een rij van een
+ander net, en poten onder het lijf van een andere draad zijn prima (eerst de korte draden
+steken, dan de lange eroverheen). Dupontstekkers alleen in vrije gaatjes.
 
 
 Rijnummers zijn zoals ze op de breadboard staan gedrukt. De USB-C wijst naar rij 1. Op helft
@@ -93,6 +94,23 @@ want 2/3 zijn de I2C-bus van de touch):
 | CS pot | 45 | rij 14 (A-E) → 54 → 55 → 59 (F-J) |
 
 Weg: rood G14→G34 (oude SCK), blauw J13→J19 (oude MISO) en de rode flexibele draad G15→B2.
+De blauwe SCK-draad loopt schuin F28→G34, zodat G28 niet twee poten krijgt.
+
+Overige routes:
+
+| signaal | GPIO | route |
+|---------|------|-------|
+| PZEM TX | 43 | rij 12 A-E → A20 (grijs 0,8") = LV4; HV4 rij 20 → J18 (rood 0,2") → dupont I18 → RX van de PZEM's |
+| PZEM RX | 42 | rij 11 A-E → E21 (bruin 1") = LV3; HV3 rij 21 → I26 (groen 0,5") → dupont F26 ← TX van de PZEM's |
+| toerental | 40 | rij 9 A-E → dupont A9 (buiten het display) |
+| relais | 41 | rij 10 A-E → dupont A10 |
+
+Levelshifter: LV (A23) → 3V3-rail, GND (A22 en J22) → GND-rails, HV (J23) → 5V-rail. De PZEM's
+krijgen 5V/GND met dupontdraden uit de rails (RO25, RI21). Kanaal 1 en 2 blijven vrij.
+
+Het toerental zit op GPIO40 in plaats van 12: aan de F-J-kant zijn rij 18 en 26 de enige
+vrije uitgangen naast het display en de levelshifter, en die zijn nodig voor de PZEM-lijnen.
+GPIO1 (systeemspanning) heeft nog geen route; zet `SYSV_FROM_CS5460` zo lang op 1.
 
 ## Pintoewijzing
 
@@ -104,10 +122,10 @@ Alles staat in [`include/config.h`](../include/config.h).
 | CS CS5460A #1 / #2               | 11 / 44 | bedraad |
 | CS TPL0501                       | 45   | bedraad; geen pull-up (strapping) |
 | systeemspanning                  | 1    | ADC1_CH0 |
-| toerental-puls                   | 12   | voorstel |
-| relais off-grid (actief laag)    | 41   | voorstel |
-| PZEM TX → PZEM RX                | 43   | voorstel; PZEM's op 3V3 |
-| PZEM RX ← PZEM TX                | 42   | voorstel |
+| toerental-puls                   | 40   | nieuw |
+| relais off-grid (actief laag)    | 41   | nieuw |
+| PZEM TX → PZEM RX                | 43   | nieuw; via levelshifter, PZEM's op 5V |
+| PZEM RX ← PZEM TX                | 42   | nieuw; via levelshifter |
 | OLED SDA / SCL (optioneel)       | 3 / 2 | touch-I2C via JST CN2 |
 
 ### Aandachtspunten bij deze bedrading
@@ -119,9 +137,9 @@ Alles staat in [`include/config.h`](../include/config.h).
 * **CS van CS5460A #2 op GPIO44** (U0RXD): tijdens het booten alleen ingang. Als de module
   zelf een pull-up op CS heeft, is dat hier geen probleem.
 * **Rij 4 (VBAT) en rij 8 (GPIO38, display-voeding) op A-E vrijlaten.**
-* **Voeding is nog niet aangesloten.**
-  * CS5460A: VD+ (rij 37/52, A-E) naar 3V3, VA+ (rij 37/52, F-J) naar 5V, GND naar GND
-    (rij 35/36, 50/51).
+* **Voeding (nieuw):**
+  * CS5460A: VD+ (A37, A52) naar 3V3, VA+ (J37, J52) naar 5V, GND (A35, A50, J36, J51)
+    naar GND.
   * TPL0501: de VCC/GND-header steekt buiten de breadboard.
   * RST van de CS5460A's (rij 30/45): controleer of het breakoutboard een pull-up heeft.
 
@@ -165,10 +183,10 @@ De TPL0501 vervangt de servo die in de oude opzet aan een echte potmeter draaide
 ### PZEM-004T v3 (2×)
 
 * Modbus-RTU op 9600 8N1. De twee meters hangen op één bus met adres 1 en 2.
-* De TTL-kant voeden met 3V3; dan is de TX van de PZEM ook 3,3 V en is geen levelshifter
-  nodig (ESPHome: werkt op 3,3 V, in elk geval over korte draden). Met twee meters op één
-  bus kan de RX-optocoupler krap worden; dan de 1k-mod van Tasmota.
-* De levelshifter (rij 20-25) kan daarmee van de breadboard.
+* De TTL-kant zit op 5V, zoals in de oude opzet. De ESP32-S3 is niet 5V-tolerant, dus TX en
+  RX gaan via de levelshifter (kanaal 4 en 3).
+* Alternatief zonder levelshifter: de TTL-kant op 3V3 voeden. Met twee meters op één bus kan
+  de RX-optocoupler dan krap worden (1k-mod van Tasmota).
 
 Registers 0x0000..0x0009 (input registers, functie 0x04):
 

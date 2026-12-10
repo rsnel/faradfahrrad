@@ -30,7 +30,7 @@ Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST81
 [docs/hardware.md](docs/hardware.md) en `include/config.h`. In het kort:
 
 * SPI: SCK 14, MOSI 10, MISO 13; CS 11 (CS5460A #1), 44 (CS5460A #2), 45 (TPL0501, geen pull-up)
-* ADC 1, toerental 12, relais 41, PZEM TX 43 / RX 42 (PZEM's op 3V3)
+* ADC 1 (nog niet bedraad), toerental 40, relais 41, PZEM TX 43 / RX 42 (via de levelshifter, PZEM's op 5V)
 * OLED (optioneel) op de I2C-bus van de touch: SDA 3, SCL 2, via JST-connector CN2
 * niet gebruiken: GPIO38 (display-voeding, rij 8 A-E), rij 4 A-E (VBAT), GPIO9 (TE van het display)
 

@@ -30,7 +30,7 @@
  */
 
 /* ---- SPI ---- */
-#define PIN_SPI_SCK    14    /* rij 8 -> rood G8-G28 -> blauw G28-G34 ->
+#define PIN_SPI_SCK    14    /* rij 8 -> rood G8-G28 -> blauw F28-G34 ->
                                 SLK rij 34, 49, SCLK 61 */
 #define PIN_SPI_MOSI   10    /* rij 12 -> SDI rij 32, 47, DIN 60 */
 #define PIN_SPI_MISO   13    /* rij 9 -> bruin F9-F19 -> SDO rij 33, 48 */
@@ -44,13 +44,17 @@
                                 interne pull-down houdt CS laag, dan verandert
                                 de wiper niet; zie tpl0501.h. */
 
-/* ---- overig (voorstel, nog niet bedraad) ---- */
-#define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J) */
-#define PIN_RPM        12    /* puls-ingang, interne pull-up (rij 10, F-J) */
-#define PIN_RELAY      41    /* actief laag (rij 10, A-E) */
-#define PIN_PZEM_TX    43    /* U0TXD (rij 12, A-E); PZEM's op 3V3 voeden,
-                                dan is geen levelshifter nodig */
-#define PIN_PZEM_RX    42    /* rij 11, A-E */
+/* ---- overig (voorstel, zie docs/breadboard.svg) ---- */
+#define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J); nog geen route op de
+                                breadboard, zie SYSV_FROM_CS5460 */
+#define PIN_RPM        40    /* rij 9 A-E -> dupont direct in A9 (buiten het
+                                display); interne pull-up */
+#define PIN_RELAY      41    /* rij 10 A-E -> dupont direct in A10; actief laag */
+#define PIN_PZEM_TX    43    /* via de levelshifter; PZEM's op 5V.
+                                rij 12 A-E -> grijs A12-A20 -> LV4; HV4 ->
+                                rood J20-J18 -> dupont I18 -> RX van de PZEM's */
+#define PIN_PZEM_RX    42    /* rij 11 A-E -> bruin E11-E21 -> LV3; HV3 ->
+                                groen I21-I26 -> dupont F26 <- TX van de PZEM's */
 #define PIN_OLED_SDA    3    /* I2C van de touch, via JST CN2 */
 #define PIN_OLED_SCL    2
 
@@ -77,9 +81,9 @@
  * NodeMCU-deler belastte de externe deler.
  */
 #define SYSV_ADC_SCALE    10.77f
-/* 1: systeemspanning uit de CS5460A bij de condensator i.p.v. de ADC
- * (pas doen als die geijkt is) */
-#define SYSV_FROM_CS5460  0
+/* 1: systeemspanning uit de CS5460A bij de condensator i.p.v. de ADC;
+ * staat op 1 zolang GPIO1 niet bedraad is (ADC zweeft); de CS5460A nog ijken */
+#define SYSV_FROM_CS5460  1
 
 /* ---- toerental: zoals pulse_meter met internal_filter 333 ms ---- */
 #define RPM_FILTER_US     333000UL

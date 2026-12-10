@@ -177,7 +177,7 @@ esp = {
 	"43": (1345, "GPIO43", "P5 r12", "PZEM TX (U0TXD)"),
 	"42": (1375, "GPIO42", "P5 r11", "PZEM RX"),
 	"1": (1580, "GPIO1", "P6 r15", "systeemspanning (ADC1)"),
-	"12": (1680, "GPIO12", "P6 r10", "toerental-puls"),
+	"40": (1680, "GPIO40", "P5 r9", "toerental-puls"),
 	"41": (1740, "GPIO41", "P5 r10", "relais off-grid"),
 	"3": (1810, "GPIO3", "JST CN2", "SDA touch-I2C"),
 	"2": (1840, "GPIO2", "JST CN2", "SCL touch-I2C"),
@@ -292,10 +292,22 @@ for net, pin, ty, new in cslist:
 	line(XS[net], y0, XS[net], ty, C[net], new)
 	hline(ty, XS[net], MX - 8, C[net], new)
 
-# ------------------------------------------------------------------ PZEM (direct, op 3V3)
-text(MX, 1300, "geen levelshifter nodig: de TTL-kant van de PZEM's", 11, color="#555")
-text(MX, 1316, "op 3V3, dan is hun TX ook 3,3 V (zie docs/hardware.md)", 11,
-     color="#555")
+# ------------------------------------------------------------------ levelshifter + PZEM
+LT = 1290
+lv = {"LV": 1315, "LV4": LV1Y, "LV3": LV2Y, "LV1": 1405, "LV2": 1435, "GND": 1465}
+box(MX, LT, 230, 200, "levelshifter 4×", "BSS138 · rij 20-25")
+for n, y in lv.items():
+	pin_l(MX, y, n)
+	pin_r(MX + 230, y, n.replace("LV", "HV"))
+text(MX + 115, 1424, "kanaal 1/2 vrij", 11, "middle", color="#777")
+for n, net in (("LV", "3V3"), ("GND", "GND")):
+	line(MX - 8, lv[n], 712, lv[n], PWRC[net], True)
+	flag(712, lv[n], net, side="l")
+flag(MX + 238, lv["LV"], "5V")
+flag(MX + 238, lv["GND"], "GND")
+hline(LV1Y, EX1 + 8, MX - 8, C["sig"], True)
+hline(LV2Y, EX1 + 8, MX - 8, C["sig"], True)
+
 pz = []
 for i, (title, sub) in enumerate((("PZEM-004T v3 #1", "adres 1 · on-grid AC (‘FF’)"),
 				  ("PZEM-004T v3 #2", "adres 2 · off-grid AC"))):
@@ -304,23 +316,23 @@ for i, (title, sub) in enumerate((("PZEM-004T v3 #1", "adres 1 · on-grid AC (�
 	p = {"RX": top + 50, "TX": top + 80}
 	for n, y in p.items():
 		pin_l(PX, y, n)
-	for j, (n, net) in enumerate((("5V", "3V3"), ("GND", "GND"))):
+	for j, (n, net) in enumerate((("5V", "5V"), ("GND", "GND"))):
 		y = top + 50 + j * 30
 		pin_r(PX + PW, y, n)
 		flag(PX + PW + 8, y, net)
 	pz.append(p)
 
-# GPIO43 (TX) -> RX van beide, TX van beide -> GPIO42 (RX)
-hline(LV1Y, EX1 + 8, PX - 8, C["sig"], True)
+# HV4 (van GPIO43) -> RX van beide, TX van beide -> HV3 (naar GPIO42)
+hline(LV1Y, MX + 238, PX - 8, C["sig"], True)
 line(BX1, LV1Y, BX1, pz[1]["RX"], C["sig"], True)
 dot(BX1, LV1Y, C["sig"])
-hline(LV2Y, EX1 + 8, PX - 8, C["sig"], True)
+hline(LV2Y, MX + 238, PX - 8, C["sig"], True)
 line(BX2, LV2Y, BX2, pz[1]["TX"], C["sig"], True)
 dot(BX2, LV2Y, C["sig"])
 hline(pz[1]["RX"], BX1, PX - 8, C["sig"], True)
 hline(pz[1]["TX"], BX2, PX - 8, C["sig"], True)
-text(PX, 1600, "beide meters parallel op één bus, adres 1 en 2;", 11, color="#555")
-text(PX, 1616, "met twee meters op 3V3 eventueel de 1k-mod (Tasmota)", 11,
+text(PX, 1600, "TTL-kant op 5V; beide meters parallel op één bus,", 11, color="#555")
+text(PX, 1616, "adres 1 en 2 (TX is open-collector via optocoupler)", 11,
      color="#555")
 
 # ------------------------------------------------------------------ overig
@@ -338,7 +350,7 @@ text(DX + 90, y - 10, "bestaande deler (≈ 9,8 : 1, geschat uit de oude factor)
      color="#555")
 text(DX + 90, y + 6, "ijken met SYSV_ADC_SCALE; max ~3,1 V op GPIO1", 11, color="#555")
 
-y = esp["12"][0]
+y = esp["40"][0]
 hline(y, EX1 + 8, MX - 8, C["sig"], True)
 box(MX, y - 25, 230, 50, "toerentalsensor", "puls naar GND · interne pull-up")
 line(MX - 8, y, MX, y, C["box"])

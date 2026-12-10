@@ -46,6 +46,7 @@
 
 /* ---- intern op het bord ---- */
 #define PIN_LCD_POWER  15
+#define PIN_LCD_BL     38    /* EN van de AW9364 backlight-driver */
 
 /* ---- netwerk ---- */
 #define NODE_NAME      "faradfahrrad"

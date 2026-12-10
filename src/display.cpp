@@ -10,7 +10,6 @@
 class LGFX_TDisplayS3 : public lgfx::LGFX_Device {
 	lgfx::Panel_ST7789 panel;
 	lgfx::Bus_Parallel8 bus;
-	lgfx::Light_PWM light;
 public:
 	LGFX_TDisplayS3()
 	{
@@ -47,15 +46,6 @@ public:
 			cfg.dlen_16bit = false;
 			cfg.bus_shared = false;
 			panel.config(cfg);
-		}
-		{
-			auto cfg = light.config();
-			cfg.pin_bl = 38;
-			cfg.invert = false;
-			cfg.freq = 22000;
-			cfg.pwm_channel = 7;
-			light.config(cfg);
-			panel.setLight(&light);
 		}
 		setPanel(&panel);
 	}
@@ -123,7 +113,12 @@ void display_begin()
 
 	lcd.init();
 	lcd.setRotation(1);		/* liggend, 320x170 */
-	lcd.setBrightness(200);
+
+	/* Achtergrondverlichting: GPIO38 is de EN van een AW9364-LED-driver.
+	 * Die regelt de helderheid met telpulsen; PWM laat hem steeds een
+	 * stap zakken en eventueel uitgaan.  Daarom gewoon hoog: volle sterkte. */
+	pinMode(PIN_LCD_BL, OUTPUT);
+	digitalWrite(PIN_LCD_BL, HIGH);
 	lcd.fillScreen(TFT_BLACK);
 
 	canvas.setColorDepth(8);	/* 54 kB, past in intern RAM */

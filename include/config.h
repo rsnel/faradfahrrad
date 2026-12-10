@@ -13,7 +13,8 @@
  *                         11:43 12:44 13:45 14:46 15:GND 16:GND
  *
  * Intern (niet op de header): display QSPI 6 (CS), 47 (CLK), 18, 7, 48, 5
- * (D0-D3), 17 (RST), 9 (TE), 8 (SDO); GPIO38 LED of display-enable;
+ * (D0-D3), 17 (RST), 9 (display-voeding volgens LovyanGFX), 8 (SDO);
+ * GPIO38 LED of display-enable;
  * GPIO4 accuspanning; GPIO0 BOOT, GPIO21 gebruikersknop.
  *
  * Modules (SPI-pinnen allemaal op helft F-J):

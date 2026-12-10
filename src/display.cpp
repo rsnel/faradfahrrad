@@ -6,43 +6,12 @@
 #include "state.h"
 #include "display.h"
 
-/* T-Display-S3 AMOLED: RM67162, 240x536, via QSPI (pinnen van LilyGO).
- * LGFX_USE_QSPI wordt door LovyanGFX zelf gezet vanaf ESP-IDF 4.4. */
-class LGFX_TDisplayS3 : public lgfx::LGFX_Device {
-	lgfx::Panel_RM67162 panel;
-	lgfx::Bus_SPI bus;
-public:
-	LGFX_TDisplayS3()
-	{
-		{
-			auto cfg = bus.config();
-			cfg.spi_host = SPI2_HOST;	/* de modules zitten op SPI3 (HSPI) */
-			cfg.spi_mode = 0;
-			cfg.freq_write = 75000000;
-			cfg.freq_read = 20000000;
-			cfg.pin_sclk = 47;
-			cfg.pin_io0 = 18;
-			cfg.pin_io1 = 7;
-			cfg.pin_io2 = 48;
-			cfg.pin_io3 = 5;
-			cfg.dma_channel = SPI_DMA_CH_AUTO;
-			bus.config(cfg);
-			panel.setBus(&bus);
-		}
-		{
-			auto cfg = panel.config();
-			cfg.pin_cs = 6;
-			cfg.pin_rst = 17;
-			cfg.pin_busy = -1;
-			cfg.readable = false;
-			cfg.bus_shared = false;
-			panel.config(cfg);
-		}
-		setPanel(&panel);
-	}
-};
+/* T-Display-S3 AMOLED (RM67162 via QSPI): de klasse die LovyanGFX zelf
+ * meelevert.  Die zet vóór init() GPIO9 hoog ("power enable for LCD");
+ * zonder dat blijft het scherm zwart. */
+#include <lgfx_user/Lilygo_T_Display_S3_AMOLED.hpp>
 
-static LGFX_TDisplayS3 lcd;
+static Lilygo_T_Display_S3_AMOLED lcd;
 static const int DW = 536, DH = 240;	/* liggend */
 static LGFX_Sprite canvas(&lcd);
 
@@ -108,8 +77,17 @@ void display_begin()
 	if (!lcd.init()) Serial.println("display: init mislukt");
 	lcd.setRotation(1);		/* liggend, 536x240 */
 	lcd.setBrightness(160);		/* AMOLED: helderheid via commando 0x51 */
-	lcd.fillScreen(TFT_BLACK);
 	Serial.printf("display: %dx%d\n", lcd.width(), lcd.height());
+
+	/* kleurentest direct op het scherm (zonder sprite) */
+	lcd.fillScreen(TFT_RED);
+	delay(400);
+	lcd.fillScreen(TFT_GREEN);
+	delay(400);
+	lcd.fillScreen(TFT_BLUE);
+	delay(400);
+	lcd.fillScreen(TFT_BLACK);
+	Serial.println("display: kleurentest klaar");
 
 	/* 536x240x16 bit = 257 kB: in PSRAM; anders 8 bit in intern RAM */
 	canvas.setPsram(true);

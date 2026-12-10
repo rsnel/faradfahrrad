@@ -7,6 +7,14 @@
 # en -kleur.
 #
 #   python3 scripts/breadboard.py > docs/breadboard.svg
+#   python3 scripts/breadboard.py --nieuw > docs/breadboard-nieuw.svg
+#
+# Met --nieuw alleen de eindsituatie: geen weg te halen draden en geen
+# onderscheid tussen bestaand en nieuw.
+
+import sys
+
+NIEUW = "--nieuw" in sys.argv[1:]
 
 P = 24				# rastermaat in px (= 0,1 inch)
 RMIN, RMAX = -1, 62		# rijen op het bord (gedrukt: 1..60)
@@ -109,6 +117,10 @@ def board():
 # ------------------------------------------------------------------ draden
 def wire(c1, r1, c2, r2, color, status="bestaand", flex=None, label=None):
 	"""status: bestaand, nieuw, verplaatst, weg"""
+	if NIEUW:
+		if status == "weg":
+			return
+		status = "bestaand"
 	x1, y1, x2, y2 = X(c1), Y(r1), X(c2), Y(r2)
 	col = WIRE.get(color, color)
 	op = " stroke-opacity='0.3'" if status == "weg" else ""
@@ -195,7 +207,8 @@ def marker(c, r, n, w=1.0, h=1.0):
 e(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' "
   f"viewBox='0 0 {W} {H}'>")
 e(f"<rect width='{W}' height='{H}' fill='white'/>")
-text(40, 40, "Fa(hr)rad — breadboard-opzet (bovenaanzicht, zoals op de foto's)",
+text(40, 40, "Fa(hr)rad — breadboard-opzet, eindsituatie (bovenaanzicht)" if NIEUW
+     else "Fa(hr)rad — breadboard-opzet (bovenaanzicht, zoals op de foto's)",
      22, weight="bold")
 text(40, 64, "display boven, 5V-kant links; draadbruggen in standaardlengte "
      "en -kleur; modules half doorzichtig zodat de draden eronder zichtbaar zijn",
@@ -325,11 +338,12 @@ dupont("F", 26, L, Y(26.5), "PZEM TX (beide meters)")
 # ------------------------------------------------------------------ legenda en lijst
 LX = X("LO") + 260
 ly = 150
-text(LX, ly, "Legenda", 15, weight="bold")
+if not NIEUW:
+	text(LX, ly, "Legenda", 15, weight="bold")
 ly += 10
 for i, (st, desc) in enumerate((("bestaand", "zoals op de foto's"),
 				("verplaatst", "verplaatst of nieuw (gestreept)"),
-				("weg", "verwijderen"))):
+				("weg", "verwijderen")) if not NIEUW else ()):
 	y = ly + 18 + i * 22
 	d = f"M {LX} {y} L {LX + 50} {y}"
 	op = " stroke-opacity='0.3'" if st == "weg" else ""
@@ -338,7 +352,7 @@ for i, (st, desc) in enumerate((("bestaand", "zoals op de foto's"),
 	if st == "verplaatst":
 		e(f"<path d='{d}' stroke='#000' stroke-width='1.3' stroke-dasharray='4 3'/>")
 	text(LX + 62, y + 4, desc, 12)
-ly += 90
+ly += 0 if NIEUW else 90
 text(LX, ly, "kleurcode (lengte in 0,1 inch):", 12, weight="bold")
 ly += 8
 for i, (n, c) in enumerate(((2, "rood"), (3, "oranje"), (4, "geel"), (5, "groen"),
@@ -352,7 +366,6 @@ ly += 70
 text(LX, ly, "lang: 1\" bruin, 2\" rood, 3\" oranje, 4\" geel (zelfde code)", 11, color="#555")
 
 ly += 34
-text(LX, ly, "Wijzigingen", 15, weight="bold")
 rows = [
 	"bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)",
 	"rood 2\"    G14→G34  weg (GPIO2 = touch-SCL)",
@@ -373,6 +386,25 @@ rows = [
 	"dupont      5V/GND-rails → PZEM's en potmeter",
 	"rode rondjes rij 4 en 8 (A-E): VBAT en GPIO38, vrijlaten",
 ]
+if NIEUW:
+	rows = [
+		"bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)",
+		"SCK  14   rij 8 → 28 → 34 (#1) → 40 → 49 (#2) → 54 → 61",
+		"MOSI 10   rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60",
+		"MISO 13   rij 9 → 19 → 27 → 33 (#1) → 39 → 48 (#2)",
+		"CS   11   rij 11 → 31 (#1)",
+		"CS   44   rij 13 → 43 → 46 (#2)",
+		"CS   45   rij 14 → 54 → 55 → 59 (pot)",
+		"PZEM 43   rij 12 → LV4/HV4 → 18, dupont I18 → RX",
+		"PZEM 42   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
+		"rpm  40   dupont A9;  relais 41: dupont A10",
+		"voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V",
+		"          PZEM's 5V/GND en potmeter VCC/GND via dupont",
+		"rode rondjes rij 4 en 8 (A-E): VBAT en GPIO38, vrijlaten",
+	]
+	text(LX, ly, "Signalen", 15, weight="bold")
+else:
+	text(LX, ly, "Wijzigingen", 15, weight="bold")
 for i, s in enumerate(rows):
 	text(LX, ly + 22 + i * 18, s, 11, mono=True)
 ly += 22 + len(rows) * 18 + 20

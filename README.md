@@ -16,13 +16,20 @@ Opvolger van de ESPHome-config op een ESP8266 met SSD1306
     FARADFAHRRAD_OTA_PASSWORD=... pio run -e ota -t upload
 
 De eerste keer moet via USB: ESPHome-OTA en ArduinoOTA zijn verschillende protocollen.
+Stopt de build bij `bootloader.bin` met `No module named 'intelhex'`, dan installeert
+`scripts/esptool_deps.py` die module zelf in de PlatformIO-omgeving; draai de build gewoon
+opnieuw. Handmatig kan het ook: `~/.platformio/penv/bin/python -m pip install intelhex`.
+
 Lukt uploaden niet, houd dan BOOT ingedrukt, druk op RST en laat BOOT los.
 
 ## Pinnen
 
+![aansluitschema](docs/wiring.svg)
+
 Zie [docs/hardware.md](docs/hardware.md) voor de bedrading op de breadboard; de defines staan in
 `include/config.h`. In het kort: SPI SCK 2, MOSI 10, MISO 3; CS 11 (CS5460A #1), 44 (CS5460A #2)
-en 43 (TPL0501). Daarnaast ADC op GPIO1, toerental 16, relais 21, PZEM 17/18 en OLED 12/13.
+en 16 (TPL0501, met 10k pull-up). Daarnaast ADC op GPIO1, toerental 12, relais 21, PZEM 17/18 en
+OLED 13/43.
 
 ## Te ijken
 

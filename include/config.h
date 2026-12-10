@@ -18,6 +18,7 @@
  *   CS5460A #1 rij 30-37 (RST 30, CS 31, SDI 32, SDO 33, SLK 34)
  *   CS5460A #2 rij 45-52 (RST 45, CS 46, SDI 47, SDO 48, SLK 49)
  *   TPL0501    rij 59-61 (CS 59, DIN 60, SCLK 61; L/W/H op helft A-E)
+ *   schema: docs/wiring.svg
  *   levelshifter rij 20-25, HV op F-J, LV op A-E (nog niet aangesloten)
  */
 
@@ -28,18 +29,19 @@
 #define PIN_CS_GEN     11    /* rij 11 -> CS5460A #1 (rij 31); wissel met
                                 PIN_CS_CAP als #1 bij de condensator zit */
 #define PIN_CS_CAP     44    /* rij 13 (A-E) -> CS5460A #2 (rij 46) */
-#define PIN_CS_POT     43    /* rij 14 (A-E) -> TPL0501 (rij 59).  Let op:
-                                U0TXD, wiebelt tijdens booten, zie docs */
+#define PIN_CS_POT     16    /* rij 9 (A-E) -> TPL0501 (rij 59), met 10k
+                                pull-up naar 3V3; niet GPIO43 (U0TXD wiebelt
+                                tijdens booten) */
 
 /* ---- overig (voorstel, nog niet bedraad) ---- */
 #define PIN_SYSV_ADC    1    /* ADC1_CH0, enige vrije ADC1-pin; rode draad
                                 naar rij 2 (A-E) ligt er al */
-#define PIN_RPM        16    /* puls-ingang, interne pull-up (was D5) */
+#define PIN_RPM        12    /* puls-ingang, interne pull-up (was D5) */
 #define PIN_RELAY      21    /* actief laag, zoals D0 (inverted) */
 #define PIN_PZEM_TX    17    /* U1TXD, via levelshifter naar RX van de PZEM's */
 #define PIN_PZEM_RX    18    /* U1RXD, via levelshifter van TX van de PZEM's */
-#define PIN_OLED_SCL   12
 #define PIN_OLED_SDA   13
+#define PIN_OLED_SCL   43    /* U0TXD: wiebelen bij booten is onschuldig voor I2C */
 
 /* ---- intern op het bord ---- */
 #define PIN_LCD_POWER  15

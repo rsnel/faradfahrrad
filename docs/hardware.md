@@ -29,6 +29,13 @@ ESP32-S3R8 met een ST7789 van 1,9" (170×320) op een 8-bit parallelle bus.
 | accuspanning           | 4                       |
 | knoppen                | 0, 14                   |
 
+## Aansluitschema
+
+![aansluitschema](wiring.svg)
+
+Gegenereerd met `python3 scripts/wiring.py > docs/wiring.svg`. Doorgetrokken lijnen zijn bedraad
+zoals op de foto's, gestreepte lijnen moeten nog worden aangelegd of zijn gewijzigd.
+
 ## Breadboard-opzet
 
 Rijnummers zijn zoals ze op de breadboard staan gedrukt. De USB-C van de T-Display-S3 wijst
@@ -65,7 +72,7 @@ De SPI-bus zoals bedraad:
 | MISO | 3  | rij 13 → 19 → 27 → 33 (#1) → 39 → 48 (#2) |
 | CS #1 | 11 | rij 11 → 31 |
 | CS #2 | 44 | rij 13 (A-E) → 43 → 46 (F-J) |
-| CS pot | 43 | rij 14 (A-E) → 54 → 55 → 59 (F-J) |
+| CS pot | 16 | rij 9 (A-E) → 54 → 55 → 59 (F-J); **te wijzigen**: nu nog op GPIO43 (rij 14) |
 
 GPIO1 (rij 15) heeft een draad naar rij 2 op helft A-E; daar zit verder nog niets.
 
@@ -77,22 +84,22 @@ Alles staat in [`include/config.h`](../include/config.h).
 |----------------------------------|------|--------|
 | SPI SCK / MOSI / MISO            | 2 / 10 / 3 | bedraad |
 | CS CS5460A #1 / #2               | 11 / 44 | bedraad |
-| CS TPL0501                       | 43   | bedraad (zie hieronder) |
+| CS TPL0501                       | 16   | gele draad van rij 14 naar rij 9 (A-E) verplaatsen, plus 10k pull-up naar 3V3 |
 | systeemspanning                  | 1    | ADC1_CH0, enige vrije ADC1-pin |
-| toerental-puls                   | 16   | voorstel |
+| toerental-puls                   | 12   | voorstel |
 | relais off-grid (actief laag)    | 21   | voorstel |
 | PZEM TX → levelshifter → PZEM RX | 17   | voorstel (U1TXD) |
 | PZEM RX ← levelshifter ← PZEM TX | 18   | voorstel (U1RXD) |
-| OLED SCL / SDA (optioneel)       | 12 / 13 | voorstel |
+| OLED SDA / SCL (optioneel)       | 13 / 43 | voorstel; GPIO43 mag hier, I2C hindert het wiebelen niet |
 
 ### Aandachtspunten bij deze bedrading
 
-* **CS van de potmeter op GPIO43 (U0TXD).** De ROM en de bootloader schrijven bij elke reset
-  hun log naar U0TXD, dus CS wiebelt dan. SCK zweeft op dat moment. De TPL0501 neemt bij elke
-  opgaande flank van CS de inhoud van het schuifregister over, dus de wiper kan tijdens een
-  reboot verspringen, tot de firmware `POT_BOOT_CODE` schrijft. Voor tests maakt dat niet uit.
-  Voordat de omvormer eraan hangt: CS naar GPIO16 of 21 (rij 9 of 10 op A-E) en een pull-up
-  van 10k op de CS van de potmeter. Het moduletje heeft alleen series-weerstanden van 470 Ω.
+* **CS van de potmeter: van GPIO43 naar GPIO16.** GPIO43 is U0TXD: ROM en bootloader
+  schrijven daar bij elke reset hun log. De TPL0501 neemt bij elke opgaande flank van CS de
+  inhoud van het schuifregister over, terwijl SCK dan zweeft. De wiper zou dus bij elke reboot
+  kunnen verspringen. Daarom komt CS op GPIO16 (rij 9, A-E), met een pull-up van 10k naar 3V3:
+  tijdens reset en boot zweven alle pinnen, en het moduletje heeft alleen series-weerstanden
+  van 470 Ω.
 * **MISO op GPIO3** is een strapping-pin (JTAG-bron). Dat telt alleen als de eFuse
   STRAP_JTAG_SEL is gebrand; standaard dus geen probleem.
 * **Voeding is nog niet aangesloten.**
@@ -159,4 +166,4 @@ Registers 0x0000..0x0009 (input registers, functie 0x04):
 ### SSD1306 128×64 (optioneel)
 
 Het oude I2C-display (adres 0x3C) kan als tweede scherm. Zet daarvoor `USE_OLED 1` in
-`include/config.h`; het display zit op SDA 13 en SCL 12.
+`include/config.h`; het display zit op SDA 13 en SCL 43.

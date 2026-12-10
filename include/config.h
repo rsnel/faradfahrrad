@@ -45,8 +45,8 @@
                                 de wiper niet; zie tpl0501.h. */
 
 /* ---- overig (voorstel, zie docs/breadboard.svg) ---- */
-#define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J); nog geen route op de
-                                breadboard, zie SYSV_FROM_CS5460 */
+#define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J) -> groen F15-E19 (schuin)
+                                -> dupont D19 -> knooppunt deler */
 #define PIN_RPM        40    /* rij 9 A-E -> dupont direct in A9 (buiten het
                                 display); interne pull-up */
 #define PIN_RELAY      41    /* rij 10 A-E -> dupont direct in A10; actief laag */
@@ -74,15 +74,16 @@
 #define USE_OLED       0
 
 /* ---- systeemspanning ----
- * Oud: ESPHome-ADC op de ESP8266 (0..1 V op de chip) * 34.47761.
- * De NodeMCU heeft zelf 220k/100k voor A0, dus de externe deler is
- * ongeveer 34.47761 / 3.2 = 10.77.  Bij 29 V geeft dat 2.7 V op GPIO1:
- * binnen bereik (11 dB demping, ~3.1 V max).  Opnieuw ijken, want de
- * NodeMCU-deler belastte de externe deler.
+ * Nieuwe deler R1 = 120k, R2 = 10k (+ 100 nF over R2): (120+10)/10 = 13.
+ * 40 V geeft 3.08 V op GPIO1 (11 dB demping, ~3.1 V max).  Nog ijken.
+ * Met de oude deler: de oude ESPHome-factor 34.47761 gold voor de
+ * NodeMCU met zijn eigen 220k/100k voor A0, dus ongeveer
+ * 34.47761 / 3.2 = 10.77 (opnieuw ijken, die deler werd belast).
  */
-#define SYSV_ADC_SCALE    10.77f
-/* 1: systeemspanning uit de CS5460A bij de condensator i.p.v. de ADC;
- * staat op 1 zolang GPIO1 niet bedraad is (ADC zweeft); de CS5460A nog ijken */
+#define SYSV_ADC_SCALE    13.0f
+/* 1: systeemspanning uit de CS5460A bij de condensator i.p.v. de ADC.
+ * Op 1 laten zolang GPIO1 nog niet aan de deler hangt (de ADC zweeft dan
+ * en het relais schakelt op ruis); de CS5460A moet dan wel geijkt zijn. */
 #define SYSV_FROM_CS5460  1
 
 /* ---- toerental: zoals pulse_meter met internal_filter 333 ms ---- */

@@ -114,7 +114,11 @@ krijgen 5V/GND met dupontdraden uit de rails (RO25, RI21). Kanaal 1 en 2 blijven
 
 Het toerental zit op GPIO40 in plaats van 12: aan de F-J-kant zijn rij 18 en 26 de enige
 vrije uitgangen naast het display en de levelshifter, en die zijn nodig voor de PZEM-lijnen.
-GPIO1 (systeemspanning) heeft nog geen route; zet `SYSV_FROM_CS5460` zo lang op 1.
+GPIO1 (systeemspanning) gaat met een groene 0,5" schuin over de goot van F15 naar E19 en via
+een dupontstekker in D19 naar het knooppunt van de deler. De deler (R1 120k van DC+, R2 10k
+naar GND, 100 nF over R2) zit gesoldeerd in de dupontdraad; de GND gaat naar LO19. 120k/10k
+geeft 13 : 1, dus 40 V wordt 3,08 V (`SYSV_ADC_SCALE` 13.0). Zolang de deler nog niet hangt,
+`SYSV_FROM_CS5460` op 1 laten; daarna op 0.
 
 ## Pintoewijzing
 

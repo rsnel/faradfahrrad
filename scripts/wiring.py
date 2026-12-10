@@ -341,14 +341,14 @@ y = esp["1"][0]
 DX = 800
 hline(y, EX1 + 8, DX, C["sig"], True)
 dot(DX, y, C["sig"])
-vresistor(DX, y - 60, y, "R1", C["sig"])
+vresistor(DX, y - 60, y, "R1 120k", C["sig"])
 line(DX, y - 60, DX, y - 66, C["sig"], True)
 text(DX, y - 72, "DC+ (bus)", 11, "middle", "bold")
-vresistor(DX, y, y + 50, "R2", C["sig"])
+vresistor(DX, y, y + 50, "R2 10k", C["sig"])
 flag(DX, y + 50, "GND")
-text(DX + 90, y - 10, "bestaande deler (≈ 9,8 : 1, geschat uit de oude factor)", 11,
+text(DX + 90, y - 10, "deler 13 : 1, 100 nF over R2, in de dupontdraad;", 11,
      color="#555")
-text(DX + 90, y + 6, "ijken met SYSV_ADC_SCALE; max ~3,1 V op GPIO1", 11, color="#555")
+text(DX + 90, y + 6, "40 V → 3,08 V op GPIO1; ijken met SYSV_ADC_SCALE", 11, color="#555")
 
 y = esp["40"][0]
 hline(y, EX1 + 8, MX - 8, C["sig"], True)

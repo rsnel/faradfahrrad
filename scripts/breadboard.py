@@ -297,14 +297,6 @@ wire("J", 22, "RI", 22, "geel", "nieuw")
 wire("J", 20, "J", 18, "rood", "nieuw")
 wire("I", 21, "I", 26, "groen", "nieuw")
 
-# systeemspanning: deler onder het display, in rij 1 (DC+) en rij 15 F-J
-# (GPIO1 zelf is het knooppunt). Rij 1-2 en 17 zijn de enige rijen onder
-# het display zonder headerpin; rij 3-16 zitten aan een pin vast.
-# R1 ligt schuin in de goot, R2 naar de GND-rail, C naar GND (rij 6 F-J).
-resistor("E", 1, "F", 15, "R1 120k", ("#7b4a2a", "#d32f2f", "#f2c200", "#c9a227"))
-resistor("J", 15, "RI", 15, "R2 10k")
-capacitor("H", 15, "H", 6, "100n", 0.6)
-
 # voeding CS5460A's, A-E-kant: GND en VD+ (3V3)
 wire("A", 35, "LO", 35, "groen", "nieuw")
 wire("A", 37, "LI", 38, "geel", "nieuw")
@@ -366,7 +358,6 @@ text(X(11.7), Y(67.6), "dupont: rails → VCC/GND-header potmeter", 11, "middle"
 L = X("RO") - 40
 dupont("A", 9, X("LO") + 40, Y(8.6), "toerentalsensor (GPIO40)")
 dupont("A", 10, X("LO") + 40, Y(10.4), "relaismodule IN (GPIO41)")
-dupont("A", 1, X("LO") + 40, Y(1), "DC+ (bus) → R1", "#c0392b")
 dupont("I", 18, L, Y(18), "PZEM RX (beide meters)")
 dupont("RI", 21, L, Y(21), "PZEM GND")
 dupont("RO", 25, L, Y(24.5), "PZEM 5V", "#c0392b")
@@ -419,10 +410,6 @@ rows = [
 	"groen 0,5\"  I21→I26  HV3, dupont F26 ← PZEM TX",
 	"groen/geel  A35, A50 → GND; A37, A52 → 3V3   (VD+ #1, #2)",
 	"geel/groen  J36, J51 → GND; J37, J52 → 5V    (VA+ #1, #2)",
-	"R1 120k     E1→F15  schuin in de goot (DC+ → GPIO1)",
-	"R2 10k      J15→RI15  (GPIO1 → GND-rail)",
-	"C 100 nF    H15→H6   (GPIO1 → GND, rij 6)",
-	"dupont      A1 → DC+ van de bus",
 	"dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)",
 	"dupont      5V/GND-rails → PZEM's en potmeter",
 	"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
@@ -439,8 +426,6 @@ if NIEUW:
 		"PZEM 43   rij 12 → LV4/HV4 → 18, dupont I18 → RX",
 		"PZEM 42   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
 		"rpm  40   dupont A9;  relais 41: dupont A10",
-		"ADC   1   deler onder het display: R1 E1-F15, R2 J15-RI15,",
-		"          C H15-H6; DC+ met dupont in A1",
 		"voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V",
 		"          PZEM's 5V/GND en potmeter VCC/GND via dupont",
 		"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
@@ -460,61 +445,13 @@ notes = [
 	"dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.",
 	"Toerental op GPIO40 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de",
 	"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
+	"Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.",
 	"I18 ligt vlak naast de rand van het display (omtrek geschat): past",
 	"de dupontstekker niet, buig de pin of gebruik een haakse stekker.",
-	"Deler: R1, R2 en C vóór het display en vóór de draden in kolom F,",
-	"H en J steken (rood J11-J31 en H12-H32 even los). R1 en C liggen",
-	"plat; R1 in de goot, C in kolom H tussen rij 6 en 12 (lege gaatjes).",
 ]
 for i, s in enumerate(notes):
 	text(LX, ly + 22 + i * 18, s, 12)
 ly += 22 + len(notes) * 18 + 24
-
-# kader: spanningsdeler op de breadboard
-text(LX, ly, "Spanningsdeler systeemspanning (GPIO1)", 15, weight="bold")
-bx, by = LX + 20, ly + 30
-
-
-def zigzag(x, y0, y1):
-	m = (y0 + y1) / 2
-	pts = [f"{x} {y0}", f"{x} {m - 21}"]
-	for k in range(6):
-		pts.append(f"{x + (7 if k % 2 == 0 else -7)} {m - 18 + k * 7}")
-	pts += [f"{x} {m + 21}", f"{x} {y1}"]
-	e(f"<polyline points='{' '.join(pts)}' fill='none' stroke='#111' "
-	  f"stroke-width='1.8'/>")
-
-
-nx, ny = bx + 40, by + 90		# knooppunt
-text(nx, by + 4, "DC+ (bus) → dupont A1, rij 1 A-E", 11, "middle", "bold")
-e(f"<line x1='{nx}' y1='{by + 10}' x2='{nx}' y2='{by + 20}' stroke='#111' "
-  f"stroke-width='1.8'/>")
-zigzag(nx, by + 20, ny)
-text(nx + 14, by + 58, "R1 120k", 11)
-zigzag(nx, ny, ny + 70)
-text(nx + 14, ny + 38, "R2 10k", 11)
-# condensator parallel aan R2
-cx = nx + 80
-e(f"<path d='M {nx} {ny} H {cx} V {ny + 30} M {cx - 12} {ny + 30} H {cx + 12} "
-  f"M {cx - 12} {ny + 37} H {cx + 12} M {cx} {ny + 37} V {ny + 70} H {nx}' "
-  f"fill='none' stroke='#111' stroke-width='1.8'/>")
-text(cx + 16, ny + 38, "100 nF", 11)
-e(f"<circle cx='{nx}' cy='{ny}' r='3.5' fill='#111'/>")
-e(f"<line x1='{nx}' y1='{ny + 70}' x2='{nx}' y2='{ny + 84}' stroke='#111' "
-  f"stroke-width='1.8'/>")
-text(nx, ny + 98, "GND: rail (R2), rij 6 F-J (C)", 11, "middle", "bold")
-e(f"<line x1='{nx}' y1='{ny}' x2='{nx - 30}' y2='{ny}' stroke='#2e7d32' "
-  f"stroke-width='2.5' stroke-dasharray='6 3'/>")
-text(nx - 36, ny + 4, "rij 15 F-J = GPIO1", 11, "end", "bold", "#2e7d32")
-for i, s in enumerate((
-		"Alles op de breadboard, onder het display: het",
-		"knooppunt is de rij van GPIO1 zelf (rij 15, F-J).",
-		"120k/10k = 13 : 1: 40 V geeft 3,08 V op GPIO1",
-		"(bereik ADC ~3,1 V). Hogere busspanning mogelijk?",
-		"Neem dan 150k/10k (52 V) en pas SYSV_ADC_SCALE aan.",
-		"De oude deler kan ook, als bij de hoogste",
-		"busspanning niet meer dan 3,1 V op GPIO1 komt.")):
-	text(bx + 190, by + 40 + i * 18, s, 12)
 
 text(40, H - 14, "gegenereerd door scripts/breadboard.py · GPLv3 of later", 10,
      color="#999")

@@ -45,9 +45,6 @@
                                 de wiper niet; zie tpl0501.h. */
 
 /* ---- overig (voorstel, zie docs/breadboard.svg) ---- */
-#define PIN_SYSV_ADC    1    /* ADC1_CH0 (rij 15, F-J) = knooppunt deler onder
-                                het display: R1 120k E1-F15 (DC+ via dupont A1),
-                                R2 10k J15-RI15, 100 nF H15-H6 */
 #define PIN_RPM        40    /* rij 9 A-E -> dupont direct in A9 (buiten het
                                 display); interne pull-up */
 #define PIN_RELAY      41    /* rij 10 A-E -> dupont direct in A10; actief laag */
@@ -75,17 +72,9 @@
 #define USE_OLED       0
 
 /* ---- systeemspanning ----
- * Nieuwe deler R1 = 120k, R2 = 10k (+ 100 nF over R2): (120+10)/10 = 13.
- * 40 V geeft 3.08 V op GPIO1 (11 dB demping, ~3.1 V max).  Nog ijken.
- * Met de oude deler: de oude ESPHome-factor 34.47761 gold voor de
- * NodeMCU met zijn eigen 220k/100k voor A0, dus ongeveer
- * 34.47761 / 3.2 = 10.77 (opnieuw ijken, die deler werd belast).
+ * Komt uit de CS5460A bij de condensator ('cap'); er is geen ADC-ingang
+ * meer.  Zonder geldige meting gaat het relais (off-grid omvormer) uit.
  */
-#define SYSV_ADC_SCALE    13.0f
-/* 1: systeemspanning uit de CS5460A bij de condensator i.p.v. de ADC.
- * Op 1 laten zolang GPIO1 nog niet aan de deler hangt (de ADC zweeft dan
- * en het relais schakelt op ruis); de CS5460A moet dan wel geijkt zijn. */
-#define SYSV_FROM_CS5460  1
 
 /* ---- toerental: zoals pulse_meter met internal_filter 333 ms ---- */
 #define RPM_FILTER_US     333000UL

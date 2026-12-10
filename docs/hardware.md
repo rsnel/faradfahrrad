@@ -114,17 +114,8 @@ krijgen 5V/GND met dupontdraden uit de rails (RO25, RI21). Kanaal 1 en 2 blijven
 
 Het toerental zit op GPIO40 in plaats van 12: aan de F-J-kant zijn rij 18 en 26 de enige
 vrije uitgangen naast het display en de levelshifter, en die zijn nodig voor de PZEM-lijnen.
-De deler voor GPIO1 (systeemspanning) zit op de breadboard onder het display. Rij 1-2 en 17
-zijn daar de enige rijen zonder headerpin; elke andere rij zit aan een pin vast. Het
-knooppunt is de rij van GPIO1 zelf (rij 15, F-J):
-
-* R1 120k van E1 naar F15, plat en schuin in de goot; DC+ komt met een dupont in A1.
-* R2 10k van J15 naar de GND-rail (RI15).
-* 100 nF van H15 naar H6 (rij 6 F-J is GND), plat in kolom H tussen rij 6 en 12.
-
-Steek ze vóór het display en vóór de draden in kolom F, H en J (rood J11→J31 en H12→H32
-even los). 120k/10k geeft 13 : 1, dus 40 V wordt 3,08 V (`SYSV_ADC_SCALE` 13.0). Zolang de
-deler nog niet hangt, `SYSV_FROM_CS5460` op 1 laten; daarna op 0.
+Er is geen ADC-ingang meer: de systeemspanning komt uit de CS5460A bij de condensator
+('cap'). Zonder geldige meting van die chip gaat het relais van de off-grid omvormer uit.
 
 ## Pintoewijzing
 
@@ -135,7 +126,7 @@ Alles staat in [`include/config.h`](../include/config.h).
 | SPI SCK / MOSI / MISO            | 14 / 10 / 13 | SCK en MISO nieuw bedraden |
 | CS CS5460A #1 / #2               | 11 / 44 | bedraad |
 | CS TPL0501                       | 45   | bedraad; geen pull-up (strapping) |
-| systeemspanning                  | 1    | ADC1_CH0 |
+| systeemspanning                  | –    | uit CS5460A 'cap' |
 | toerental-puls                   | 40   | nieuw |
 | relais off-grid (actief laag)    | 41   | nieuw |
 | PZEM TX → PZEM RX                | 43   | nieuw; via levelshifter, PZEM's op 5V |

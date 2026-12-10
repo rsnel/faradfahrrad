@@ -30,15 +30,13 @@ Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST81
 [docs/hardware.md](docs/hardware.md) en `include/config.h`. In het kort:
 
 * SPI: SCK 14, MOSI 10, MISO 13; CS 11 (CS5460A #1), 44 (CS5460A #2), 45 (TPL0501, geen pull-up)
-* ADC 1 (nog niet bedraad), toerental 40, relais 41, PZEM TX 43 / RX 42 (via de levelshifter, PZEM's op 5V)
+* toerental 40, relais 41, PZEM TX 43 / RX 42 (via de levelshifter, PZEM's op 5V)
 * OLED (optioneel) op de I2C-bus van de touch: SDA 3, SCL 2, via JST-connector CN2
 * niet gebruiken: GPIO38 (display-voeding, rij 8 A-E), rij 4 A-E (VBAT), GPIO9 (TE van het display)
 
 ## Te ijken
 
-* `SYSV_ADC_SCALE`: de oude factor 34.48 gold voor de ESP8266-chip achter de 220k/100k-deler
-  van de NodeMCU.
-* `GEN_/CAP_VGAIN` (deler) en `GEN_/CAP_IGAIN` (shunt in ohm; negatief maken als het teken
+* `GEN_/CAP_VGAIN` (deler; `CAP_VGAIN` bepaalt ook de systeemspanning en dus het relais) en `GEN_/CAP_IGAIN` (shunt in ohm; negatief maken als het teken
   niet klopt). De vermogensschaal komt uit de ESPHome-component cs5460a. Controleer die
   tegen een multimeter.
 * Een DC-offsetkalibratie van de CS5460A (ingangen kortsluiten) zit er nog niet in.

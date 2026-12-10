@@ -88,7 +88,7 @@ static LGFX_Sprite oled_canvas(&oled);
 /* zelfde curves als de oude lambda */
 static float perc(float v, float lo, float hi)
 {
-	if (v < lo) return 0;
+	if (isnan(v) || v < lo) return 0;
 	if (v > hi) return 100;
 	return (v*v - lo*lo)/(hi*hi - lo*lo)*100;
 }

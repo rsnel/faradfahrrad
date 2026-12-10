@@ -176,7 +176,6 @@ esp = {
 	"45": (430, "GPIO45", "P5 r14", "CS TPL0501 (geen pull-up)"),
 	"43": (1345, "GPIO43", "P5 r12", "PZEM TX (U0TXD)"),
 	"42": (1375, "GPIO42", "P5 r11", "PZEM RX"),
-	"1": (1580, "GPIO1", "P6 r15", "systeemspanning (ADC1)"),
 	"40": (1680, "GPIO40", "P5 r9", "toerental-puls"),
 	"41": (1740, "GPIO41", "P5 r10", "relais off-grid"),
 	"3": (1810, "GPIO3", "JST CN2", "SDA touch-I2C"),
@@ -336,20 +335,6 @@ text(PX, 1616, "adres 1 en 2 (TX is open-collector via optocoupler)", 11,
      color="#555")
 
 # ------------------------------------------------------------------ overig
-# systeemspanning: GPIO1 naar het knooppunt van de deler
-y = esp["1"][0]
-DX = 800
-hline(y, EX1 + 8, DX, C["sig"], True)
-dot(DX, y, C["sig"])
-vresistor(DX, y - 60, y, "R1 120k", C["sig"])
-line(DX, y - 60, DX, y - 66, C["sig"], True)
-text(DX, y - 72, "DC+ (bus)", 11, "middle", "bold")
-vresistor(DX, y, y + 50, "R2 10k", C["sig"])
-flag(DX, y + 50, "GND")
-text(DX + 90, y - 10, "deler 13 : 1, 100 nF over R2, onder het display;", 11,
-     color="#555")
-text(DX + 90, y + 6, "40 V → 3,08 V op GPIO1; ijken met SYSV_ADC_SCALE", 11, color="#555")
-
 y = esp["40"][0]
 hline(y, EX1 + 8, MX - 8, C["sig"], True)
 box(MX, y - 25, 230, 50, "toerentalsensor", "puls naar GND · interne pull-up")

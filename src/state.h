@@ -5,8 +5,7 @@
 
 /* alles wat op het display en naar Home Assistant gaat */
 struct state {
-	float sysv;		/* V, systeemspanning (ADC of CS5460A) */
-	float sysv_adc;		/* V, altijd van de ADC */
+	float sysv;		/* V, systeemspanning (CS5460A 'cap'), NAN zonder meting */
 	float rpm;
 	uint32_t pulses;	/* totaal aantal pulsen */
 	int wifi_rssi;		/* dBm, 0 = niet verbonden */

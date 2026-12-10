@@ -102,20 +102,10 @@ static void ota_begin()
 	ArduinoOTA.begin();
 }
 
+/* systeemspanning = spanning die de CS5460A bij de condensator meet */
 static void read_sysv()
 {
-	/* gemiddelde van een paar metingen, analogReadMilliVolts is geijkt */
-	uint32_t mv = 0;
-	int i;
-
-	for (i = 0; i < 8; i++) mv += analogReadMilliVolts(PIN_SYSV_ADC);
-	st.sysv_adc = mv/8.f/1000.f*SYSV_ADC_SCALE;
-
-#if SYSV_FROM_CS5460
-	st.sysv = meter_cap.valid ? meter_cap.vrms : st.sysv_adc;
-#else
-	st.sysv = st.sysv_adc;
-#endif
+	st.sysv = meter_cap.ok && meter_cap.valid ? meter_cap.vrms : NAN;
 }
 
 /* elke seconde, zoals de display-lambda in de oude config */
@@ -130,7 +120,9 @@ static void tick_1s()
 
 	if (st.timer_active) {
 		st.seconds++;
-		if (st.sysv > 24) relay(true);
+		/* geen meting: off-grid omvormer veilig uit */
+		if (isnan(st.sysv)) relay(false);
+		else if (st.sysv > 24) relay(true);
 		else if (st.sysv < 21.1f) relay(false);
 	}
 }
@@ -183,11 +175,10 @@ void setup()
 
 	pzem_begin(Serial1, PIN_PZEM_RX, PIN_PZEM_TX);
 
-	analogSetPinAttenuation(PIN_SYSV_ADC, ADC_11db);
 	pinMode(PIN_RPM, INPUT_PULLUP);
 	attachInterrupt(digitalPinToInterrupt(PIN_RPM), rpm_isr, RISING);
 
-	Serial.println("pzem/adc/rpm ok, wifi starten");
+	Serial.println("pzem/rpm ok, wifi starten");
 	wifi_begin();
 	ota_begin();
 	ha_begin(pot_set);

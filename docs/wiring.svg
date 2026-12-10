@@ -57,10 +57,6 @@
 <text x='324' y='1379' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO42</text>
 <text x='52' y='1379' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r11</text>
 <text x='324' y='1393' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">PZEM RX</text>
-<line x1='330' y1='1580' x2='338' y2='1580' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
-<text x='324' y='1584' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO1</text>
-<text x='52' y='1584' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P6 r15</text>
-<text x='324' y='1598' font-size='10' text-anchor='end' font-weight='normal' fill='#777' font-family='DejaVu Sans, Arial, sans-serif' font-style="italic">systeemspanning (ADC1)</text>
 <line x1='330' y1='1680' x2='338' y2='1680' stroke='#222222' stroke-width='2' stroke-linecap='round'/>
 <text x='324' y='1684' font-size='12' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>GPIO40</text>
 <text x='52' y='1684' font-size='11' text-anchor='start' font-weight='normal' fill='#666' font-family='DejaVu Sans Mono, Consolas, monospace'>P5 r9</text>
@@ -371,25 +367,6 @@
 <path d='M 1150 1525 L 1212 1525' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <text x='1220' y='1600' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>TTL-kant op 5V; beide meters parallel op één bus,</text>
 <text x='1220' y='1616' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>adres 1 en 2 (TX is open-collector via optocoupler)</text>
-<path d='M 338 1580 L 800 1580' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<circle cx='800' cy='1580' r='4.5' fill='#444444'/>
-<line x1='800' y1='1520' x2='800' y2='1532.0' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='800' y1='1568.0' x2='800' y2='1580' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<polyline points='800,1532.0 794,1538.0 806,1544.0 794,1550.0 806,1556.0 794,1562.0 800,1568.0' fill='none' stroke='#444444' stroke-width='2'/>
-<text x='812' y='1554.0' font-size='11' text-anchor='start' font-weight='normal' fill='#444444' font-family='DejaVu Sans, Arial, sans-serif'>R1 120k</text>
-<line x1='800' y1='1520' x2='800' y2='1514' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<text x='800' y='1508' font-size='11' text-anchor='middle' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>DC+ (bus)</text>
-<line x1='800' y1='1580' x2='800' y2='1587.0' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='800' y1='1623.0' x2='800' y2='1630' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<polyline points='800,1587.0 794,1593.0 806,1599.0 794,1605.0 806,1611.0 794,1617.0 800,1623.0' fill='none' stroke='#444444' stroke-width='2'/>
-<text x='812' y='1609.0' font-size='11' text-anchor='start' font-weight='normal' fill='#444444' font-family='DejaVu Sans, Arial, sans-serif'>R2 10k</text>
-<line x1='800' y1='1630' x2='834' y2='1630' stroke='#333333' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
-<line x1='834' y1='1622' x2='834' y2='1638' stroke='#333333' stroke-width='2.5' stroke-linecap='round'/>
-<line x1='838' y1='1625' x2='838' y2='1635' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
-<line x1='842' y1='1628' x2='842' y2='1632' stroke='#333333' stroke-width='2' stroke-linecap='round'/>
-<text x='848' y='1634' font-size='11' text-anchor='start' font-weight='bold' fill='#333333' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='890' y='1570' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>deler 13 : 1, 100 nF over R2, onder het display;</text>
-<text x='890' y='1586' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>40 V → 3,08 V op GPIO1; ijken met SYSV_ADC_SCALE</text>
 <path d='M 338 1680 L 752 1680' fill='none' stroke='#444444' stroke-width='2.2' stroke-dasharray='7 5' stroke-linecap='round'/>
 <rect x='760' y='1655' width='230' height='50' rx='6' fill='#fbfbf7' stroke='#222222' stroke-width='2'/>
 <text x='875.0' y='1675' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>toerentalsensor</text>

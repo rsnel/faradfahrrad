@@ -119,6 +119,9 @@ def board():
 
 
 # ------------------------------------------------------------------ draden
+VSEG = []	# getekende verticale draden: (x, ymin, ymax)
+
+
 def wire(c1, r1, c2, r2, color, status="bestaand", flex=None, label=None):
 	"""status: bestaand, nieuw, verplaatst, weg"""
 	if NIEUW:
@@ -130,13 +133,27 @@ def wire(c1, r1, c2, r2, color, status="bestaand", flex=None, label=None):
 	op = " stroke-opacity='0.3'" if status == "weg" else ""
 	if flex:
 		d = f"M {x1} {y1} C {flex[0]} {flex[1]} {flex[2]} {flex[3]} {x2} {y2}"
+	elif x1 == x2:
+		# draden in dezelfde kolom die elkaar overlappen iets opzij
+		# tekenen, met een knikje naar het gaatje, zodat je ziet waar elke
+		# draad begint en eindigt
+		lo, hi = sorted((y1, y2))
+		n = sum(1 for (x, a, b) in VSEG if x == x1 and a < hi and lo < b)
+		VSEG.append((x1, lo, hi))
+		o = (0, 9, -9, 18, -18)[min(n, 4)]
+		if o:
+			sg = 1 if y2 > y1 else -1
+			d = (f"M {x1} {y1} L {x1 + o} {y1 + sg * 9} "
+			     f"L {x2 + o} {y2 - sg * 9} L {x2} {y2}")
+		else:
+			d = f"M {x1} {y1} L {x2} {y2}"
 	else:
 		d = f"M {x1} {y1} L {x2} {y2}"
 	if color == "wit":
 		e(f"<path d='{d}' fill='none' stroke='#9a9a9a' stroke-width='8.5' "
-		  f"stroke-linecap='round'{op}/>")
+		  f"stroke-linecap='round' stroke-linejoin='round'{op}/>")
 	e(f"<path d='{d}' fill='none' stroke='{col}' stroke-width='6.5' "
-	  f"stroke-linecap='round'{op}/>")
+	  f"stroke-linecap='round' stroke-linejoin='round'{op}/>")
 	if status in ("nieuw", "verplaatst"):
 		e(f"<path d='{d}' fill='none' stroke='#000' stroke-width='1.3' "
 		  f"stroke-dasharray='4 3'/>")

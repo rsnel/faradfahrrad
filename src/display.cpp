@@ -6,44 +6,35 @@
 #include "state.h"
 #include "display.h"
 
-/* ST7789 170x320 via 8-bit parallel bus, pinnen van LilyGO */
+/* T-Display-S3 AMOLED: RM67162, 240x536, via QSPI (pinnen van LilyGO).
+ * LGFX_USE_QSPI wordt door LovyanGFX zelf gezet vanaf ESP-IDF 4.4. */
 class LGFX_TDisplayS3 : public lgfx::LGFX_Device {
-	lgfx::Panel_ST7789 panel;
-	lgfx::Bus_Parallel8 bus;
+	lgfx::Panel_RM67162 panel;
+	lgfx::Bus_SPI bus;
 public:
 	LGFX_TDisplayS3()
 	{
 		{
 			auto cfg = bus.config();
-			cfg.freq_write = 20000000;
-			cfg.pin_wr = 8;
-			cfg.pin_rd = 9;
-			cfg.pin_rs = 7;		/* D/C */
-			cfg.pin_d0 = 39;
-			cfg.pin_d1 = 40;
-			cfg.pin_d2 = 41;
-			cfg.pin_d3 = 42;
-			cfg.pin_d4 = 45;
-			cfg.pin_d5 = 46;
-			cfg.pin_d6 = 47;
-			cfg.pin_d7 = 48;
+			cfg.spi_host = SPI2_HOST;	/* de modules zitten op SPI3 (HSPI) */
+			cfg.spi_mode = 0;
+			cfg.freq_write = 75000000;
+			cfg.freq_read = 20000000;
+			cfg.pin_sclk = 47;
+			cfg.pin_io0 = 18;
+			cfg.pin_io1 = 7;
+			cfg.pin_io2 = 48;
+			cfg.pin_io3 = 5;
+			cfg.dma_channel = SPI_DMA_CH_AUTO;
 			bus.config(cfg);
 			panel.setBus(&bus);
 		}
 		{
 			auto cfg = panel.config();
 			cfg.pin_cs = 6;
-			cfg.pin_rst = 5;
+			cfg.pin_rst = 17;
 			cfg.pin_busy = -1;
-			cfg.panel_width = 170;
-			cfg.panel_height = 320;
-			cfg.offset_x = 35;
-			cfg.offset_y = 0;
-			cfg.offset_rotation = 0;
 			cfg.readable = false;
-			cfg.invert = true;
-			cfg.rgb_order = false;
-			cfg.dlen_16bit = false;
 			cfg.bus_shared = false;
 			panel.config(cfg);
 		}
@@ -52,6 +43,7 @@ public:
 };
 
 static LGFX_TDisplayS3 lcd;
+static const int DW = 536, DH = 240;	/* liggend */
 static LGFX_Sprite canvas(&lcd);
 
 #if USE_OLED
@@ -107,22 +99,27 @@ static const char *fmt(char *buf, int width, int prec, float v)
 
 void display_begin()
 {
-	/* LCD-voeding; nodig bij voeden via accu/5V-pin */
-	pinMode(PIN_LCD_POWER, OUTPUT);
-	digitalWrite(PIN_LCD_POWER, HIGH);
+	/* GPIO38: groene LED op de eerste versie, display-enable op latere
+	 * (ESPHome gebruikt hem als enable_pin); hoog is in beide gevallen goed */
+	pinMode(PIN_DISP_EN, OUTPUT);
+	digitalWrite(PIN_DISP_EN, HIGH);
+	delay(10);
 
-	lcd.init();
-	lcd.setRotation(1);		/* liggend, 320x170 */
-
-	/* Achtergrondverlichting: GPIO38 is de EN van een AW9364-LED-driver.
-	 * Die regelt de helderheid met telpulsen; PWM laat hem steeds een
-	 * stap zakken en eventueel uitgaan.  Daarom gewoon hoog: volle sterkte. */
-	pinMode(PIN_LCD_BL, OUTPUT);
-	digitalWrite(PIN_LCD_BL, HIGH);
+	if (!lcd.init()) Serial.println("display: init mislukt");
+	lcd.setRotation(1);		/* liggend, 536x240 */
+	lcd.setBrightness(160);		/* AMOLED: helderheid via commando 0x51 */
 	lcd.fillScreen(TFT_BLACK);
+	Serial.printf("display: %dx%d\n", lcd.width(), lcd.height());
 
-	canvas.setColorDepth(8);	/* 54 kB, past in intern RAM */
-	canvas.createSprite(320, 170);
+	/* 536x240x16 bit = 257 kB: in PSRAM; anders 8 bit in intern RAM */
+	canvas.setPsram(true);
+	canvas.setColorDepth(16);
+	if (!canvas.createSprite(DW, DH)) {
+		canvas.setPsram(false);
+		canvas.setColorDepth(8);
+		if (!canvas.createSprite(DW, DH))
+			Serial.println("display: geen geheugen voor de sprite");
+	}
 
 #if USE_OLED
 	oled.init();
@@ -136,8 +133,8 @@ static void draw_wifi(int x, int y)
 	int bars, i;
 
 	if (!st.wifi_ok) {
-		canvas.drawLine(x, y, x + 18, y + 16, TFT_RED);
-		canvas.drawLine(x, y + 16, x + 18, y, TFT_RED);
+		canvas.drawLine(x, y, x + 30, y + 24, TFT_RED);
+		canvas.drawLine(x, y + 24, x + 30, y, TFT_RED);
 		return;
 	}
 	if (st.wifi_rssi > -67) bars = 4;
@@ -145,20 +142,20 @@ static void draw_wifi(int x, int y)
 	else if (st.wifi_rssi > -80) bars = 2;
 	else bars = 1;
 	for (i = 0; i < 4; i++) {
-		int h = 4 + 4*i;
+		int h = 6 + 6*i;
 		if (i < bars)
-			canvas.fillRect(x + 5*i, y + 16 - h, 4, h, TFT_WHITE);
+			canvas.fillRect(x + 8*i, y + 24 - h, 6, h, TFT_WHITE);
 		else
-			canvas.drawRect(x + 5*i, y + 16 - h, 4, h, TFT_DARKGREY);
+			canvas.drawRect(x + 8*i, y + 24 - h, 6, h, TFT_DARKGREY);
 	}
-	if (!st.mqtt_ok) canvas.fillCircle(x - 6, y + 12, 3, TFT_ORANGE);
+	if (!st.mqtt_ok) canvas.fillCircle(x - 9, y + 18, 4, TFT_ORANGE);
 }
 
 static void draw_battery(int x, int y, float p)
 {
-	canvas.drawRect(x, y, 34, 16, TFT_WHITE);
-	canvas.fillRect(x + 34, y + 4, 3, 8, TFT_WHITE);
-	canvas.fillRect(x + 2, y + 2, (int)(30*p/100), 12,
+	canvas.drawRect(x, y, 50, 24, TFT_WHITE);
+	canvas.fillRect(x + 50, y + 6, 4, 12, TFT_WHITE);
+	canvas.fillRect(x + 3, y + 3, (int)(44*p/100), 18,
 			p > 20 ? TFT_GREEN : TFT_RED);
 }
 
@@ -168,8 +165,8 @@ void display_update()
 	float p5 = perc(st.sysv, 6, 29), p21 = perc(st.sysv, 21, 29);
 	int minutes = (st.seconds/60)%100, secs = st.seconds%60;
 	float trip = NAN, tot = NAN;
-	const int x2 = 166, dy = 22;
-	int y = 38;
+	const int x2 = 280, dy = 30;
+	int y = 58;
 
 	if (st.start_energy_init) {
 		trip = (st.ongrid.energy - st.start_energy)*1000;
@@ -180,21 +177,21 @@ void display_update()
 
 	/* kop */
 	canvas.setTextDatum(textdatum_t::top_left);
-	canvas.setFont(&fonts::FreeSansBold12pt7b);
+	canvas.setFont(&fonts::FreeSansBold18pt7b);
 	canvas.setTextColor(TFT_YELLOW, TFT_BLACK);
-	canvas.drawString("Fa(hr)rad", 4, 2);
-	draw_battery(250, 4, p5);
-	draw_wifi(296, 4);
+	canvas.drawString("Fa(hr)rad", 6, 2);
+	draw_battery(DW - 112, 6, p5);
+	draw_wifi(DW - 40, 6);
 
 	/* laadbalk 21..29 V, zoals de lijn onder de kop */
-	canvas.drawRect(0, 27, 320, 7, TFT_DARKGREY);
-	if (p21 > 0) canvas.fillRect(1, 28, (int)(318*p21/100), 5, TFT_GREEN);
+	canvas.drawRect(0, 40, DW, 10, TFT_DARKGREY);
+	if (p21 > 0) canvas.fillRect(1, 41, (int)((DW - 2)*p21/100), 8, TFT_GREEN);
 
-	canvas.setFont(&fonts::FreeMonoBold9pt7b);
+	canvas.setFont(&fonts::FreeMonoBold12pt7b);
 	canvas.setTextColor(TFT_WHITE, TFT_BLACK);
 
 	snprintf(line, sizeof(line), "U %sV", fmt(a, 5, 1, st.sysv));
-	canvas.drawString(line, 4, y);
+	canvas.drawString(line, 6, y);
 	snprintf(line, sizeof(line), "n %srpm", fmt(a, 4, 0, st.rpm));
 	canvas.drawString(line, x2, y);
 	y += dy;
@@ -202,7 +199,7 @@ void display_update()
 	canvas.setTextColor(st.timer_active ? TFT_WHITE : TFT_DARKGREY, TFT_BLACK);
 	snprintf(line, sizeof(line), "t %2d:%02d %s", minutes, secs,
 			st.relay_on ? "[R]" : "");
-	canvas.drawString(line, 4, y);
+	canvas.drawString(line, 6, y);
 	canvas.setTextColor(TFT_WHITE, TFT_BLACK);
 	snprintf(line, sizeof(line), "pot %3u %3.0fk", st.pot,
 			st.pot*POT_OHMS/256/1000);
@@ -211,7 +208,7 @@ void display_update()
 
 	canvas.setTextColor(TFT_CYAN, TFT_BLACK);
 	snprintf(line, sizeof(line), "AC on %sW", fmt(a, 4, 0, st.ongrid.power));
-	canvas.drawString(line, 4, y);
+	canvas.drawString(line, 6, y);
 	snprintf(line, sizeof(line), "off %sW", fmt(a, 4, 0, st.offgrid.power));
 	canvas.drawString(line, x2, y);
 	y += dy;
@@ -220,18 +217,18 @@ void display_update()
 	snprintf(line, sizeof(line), "gen %sV %sA %sW",
 			fmt(a, 5, 1, st.gen_v), fmt(b, 6, 2, st.gen_i),
 			fmt(c, 4, 0, st.gen_p));
-	canvas.drawString(line, 4, y);
+	canvas.drawString(line, 6, y);
 	y += dy;
 	snprintf(line, sizeof(line), "cap %sV %sA %sW",
 			fmt(a, 5, 1, st.cap_v), fmt(b, 6, 2, st.cap_i),
 			fmt(c, 4, 0, st.cap_p));
-	canvas.drawString(line, 4, y);
+	canvas.drawString(line, 6, y);
 	y += dy;
 
 	canvas.setTextColor(TFT_GREEN, TFT_BLACK);
 	snprintf(line, sizeof(line), "trip %sWh  tot %sWh",
 			fmt(a, 5, 0, trip), fmt(b, 6, 0, tot));
-	canvas.drawString(line, 4, y);
+	canvas.drawString(line, 6, y);
 
 	canvas.pushSprite(0, 0);
 

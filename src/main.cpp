@@ -29,7 +29,7 @@
 
 struct state st;
 
-static SPIClass spi(FSPI);
+static SPIClass spi(HSPI);	/* SPI3; SPI2 is voor het AMOLED-display */
 static CS5460A meter_gen(spi, PIN_CS_GEN, GEN_VGAIN, GEN_IGAIN, GEN_GAIN50);
 static CS5460A meter_cap(spi, PIN_CS_CAP, CAP_VGAIN, CAP_IGAIN, CAP_GAIN50);
 static TPL0501 pot(spi, PIN_CS_POT);
@@ -170,8 +170,9 @@ void setup()
 	digitalWrite(PIN_CS_GEN, HIGH);
 	pinMode(PIN_CS_CAP, OUTPUT);
 	digitalWrite(PIN_CS_CAP, HIGH);
+	/* CS van de potmeter blijft laag tot pot.begin(), zie tpl0501.h */
+	digitalWrite(PIN_CS_POT, LOW);
 	pinMode(PIN_CS_POT, OUTPUT);
-	digitalWrite(PIN_CS_POT, HIGH);
 	spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
 	Serial.println("spi ok");
 

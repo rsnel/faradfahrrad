@@ -14,11 +14,20 @@ class TPL0501 {
 public:
 	TPL0501(SPIClass &spi, int cs) : code(0x80), spi(spi), cs(cs) { }
 
+	/* CS staat tijdens reset laag (interne pull-down); de wiper verandert
+	 * pas bij een opgaande flank.  Dus: CS laag houden, de beginwaarde
+	 * inschuiven en dan pas CS hoog.  Zo neemt de chip direct de juiste
+	 * waarde over, en niet wat er tijdens het booten op SCK binnenkwam. */
 	void begin(uint8_t initial)
 	{
+		digitalWrite(cs, LOW);
 		pinMode(cs, OUTPUT);
+		digitalWrite(cs, LOW);
+		spi.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+		spi.transfer(initial);
+		spi.endTransaction();
 		digitalWrite(cs, HIGH);
-		set(initial);
+		code = initial;
 	}
 
 	void set(uint8_t c)

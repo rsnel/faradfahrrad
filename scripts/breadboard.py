@@ -8,6 +8,7 @@
 #
 #   python3 scripts/breadboard.py > docs/breadboard.svg
 #   python3 scripts/breadboard.py --nieuw > docs/breadboard-nieuw.svg
+#   python3 scripts/breadboard.py --draden > docs/breadboard-draden.svg
 #
 # Met --nieuw alleen de eindsituatie: geen weg te halen draden en geen
 # onderscheid tussen bestaand en nieuw.
@@ -15,7 +16,8 @@
 import math
 import sys
 
-NIEUW = "--nieuw" in sys.argv[1:]
+DRADEN = "--draden" in sys.argv[1:]	# alleen draadbruggen, geen modules
+NIEUW = "--nieuw" in sys.argv[1:] or DRADEN
 
 P = 24				# rastermaat in px (= 0,1 inch)
 RMIN, RMAX = -1, 62		# rijen op het bord (gedrukt: 1..60)
@@ -70,7 +72,7 @@ def Y(r):
 
 # ------------------------------------------------------------------ bord
 def board():
-	bx0, bx1 = X("RO") - P * 1.2, X("LO") + P * 1.2
+	bx0, bx1 = X("RO") - P * 1.8, X("LO") + P * 1.8
 	by0, by1 = Y(RMIN) - P * 1.6, Y(RMAX) + P * 1.6
 	e(f"<rect x='{bx0}' y='{by0}' width='{bx1 - bx0}' height='{by1 - by0}' "
 	  f"rx='10' fill='#f3f1ea' stroke='#c9c4b5' stroke-width='2'/>")
@@ -107,9 +109,10 @@ def board():
 		e(f"<line x1='{X(c) - 6}' y1='{y}' x2='{X(c) + 6}' y2='{y}' "
 		  f"stroke='#b00' stroke-width='1.5'/>")
 	# nummers en letters
-	for r in [1] + list(range(5, 61, 5)):
-		text(X("J") - P * 1.3, Y(r) + 4, str(r), 10, "middle", color="#8a8577")
-		text(X("A") + P * 1.3, Y(r) + 4, str(r), 10, "middle", color="#8a8577")
+	for r in range(1, RMAX + 1):
+		# buiten de rails, zodat draden ze niet afdekken
+		text(X("RO") - P * 1.15, Y(r) + 4, str(r), 10, "middle", color="#8a8577")
+		text(X("LO") + P * 1.15, Y(r) + 4, str(r), 10, "middle", color="#8a8577")
 	for c in "ABCDEFGHIJ":
 		text(X(c), by0 + 14, c, 10, "middle", color="#8a8577")
 		text(X(c), by1 - 6, c, 10, "middle", color="#8a8577")
@@ -201,6 +204,8 @@ def dupont(c, r, tx, ty, label, color="#333"):
 
 # ------------------------------------------------------------------ modules
 def module(c0, c1, r0, r1, title, fill="#1d1d1d", op=0.55, tcol="#fff"):
+	if DRADEN:
+		return
 	x0, x1 = sorted((X(c0), X(c1)))
 	y0, y1 = Y(r0), Y(r1)
 	e(f"<rect x='{x0}' y='{y0}' width='{x1 - x0}' height='{y1 - y0}' rx='6' "
@@ -211,6 +216,10 @@ def module(c0, c1, r0, r1, title, fill="#1d1d1d", op=0.55, tcol="#fff"):
 def pins(c, rows, names, side, tcol="#fff"):
 	for r, n in zip(rows, names):
 		x, y = X(c), Y(r)
+		if DRADEN:	# alleen aangeven waar later een pin komt
+			e(f"<rect x='{x - 5.5}' y='{y - 5.5}' width='11' height='11' fill='none' "
+			  f"stroke='#b8962a' stroke-width='1.6'/>")
+			continue
 		e(f"<rect x='{x - 4.5}' y='{y - 4.5}' width='9' height='9' fill='#d4af37' "
 		  f"stroke='#6b5a1e'/>")
 		if n:
@@ -231,11 +240,13 @@ def marker(c, r, n, w=1.0, h=1.0):
 e(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' "
   f"viewBox='0 0 {W} {H}'>")
 e(f"<rect width='{W}' height='{H}' fill='white'/>")
-text(40, 40, "Fa(hr)rad — breadboard-opzet, eindsituatie (bovenaanzicht)" if NIEUW
+text(40, 40, "Fa(hr)rad — breadboard, alleen draadbruggen (eindsituatie)" if DRADEN
+     else "Fa(hr)rad — breadboard-opzet, eindsituatie (bovenaanzicht)" if NIEUW
      else "Fa(hr)rad — breadboard-opzet (bovenaanzicht, zoals op de foto's)",
      22, weight="bold")
 text(40, 64, "display boven, 5V-kant links; draadbruggen in standaardlengte "
-     "en -kleur; modules half doorzichtig zodat de draden eronder zichtbaar zijn",
+     "en -kleur; " + ("gouden kaders: hier komen later de pinnen van display en modules"
+     if DRADEN else "modules half doorzichtig zodat de draden eronder zichtbaar zijn"),
      12, color="#444")
 text(40, 82, "header- en modulepinkolommen (D en I) afgeleid uit de bedrading; "
      "railgaatjes schematisch", 11, color="#777", italic=True)
@@ -311,7 +322,8 @@ wire("J", 52, "RO", 52, "groen", "nieuw")
 # --- modules
 # display: steekt aan de bovenkant buiten het bord
 module(6.3, 16.7, -3.6, 17.6, "T-Display-S3 AMOLED Touch", "#101820", 0.42)
-text((X(6.3) + X(16.7)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
+if not DRADEN:
+	text((X(6.3) + X(16.7)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
 p6 = ["16", "VBUS", "VBUS", "GND", "15", "14", "13", "12", "11", "10", "3", "2", "1", "3V3"]
 p5 = ["39", "VBAT", "3V3", "GND", "GND", "38", "40", "41", "42", "43", "44", "45", "46", "GND"]
 # de vrije gaatjes van die rijen doorkruisen: daar nooit iets insteken
@@ -332,7 +344,8 @@ module(7.2, 16.3, 41.8, 55.2, "CS5460A #2")
 pins("I", range(45, 53), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
 pins("D", range(45, 53), ["ULK", "MDE", "PON", "EUT", "EIR", "GND", "GND", "VD+"], "in-l")
 module(7.6, 12.4, 19.3, 25.7, "", "#1e4fa8", 0.45)
-text((X(7.6) + X(12.4)) / 2, Y(19.3) - 4, "levelshifter", 11, "middle", "bold",
+if not DRADEN:
+	text((X(7.6) + X(12.4)) / 2, Y(19.3) - 4, "levelshifter", 11, "middle", "bold",
      "#1e4fa8")
 pins("F", range(20, 26), ["HV4", "HV3", "GND", "HV", "HV2", "HV1"], "in-r")
 pins("D", range(20, 26), ["LV4", "LV3", "GND", "LV", "LV2", "LV1"], "in-l")
@@ -355,9 +368,9 @@ for c, r, hx, lab, col in (("RO", 58, 11.2, "VCC", "#c0392b"),
 text(X(11.7), Y(67.6), "dupont: rails → VCC/GND-header potmeter", 11, "middle")
 
 # losse dupontdraden van het bord af (nieuw)
-L = X("RO") - 40
-dupont("A", 9, X("LO") + 40, Y(8.6), "toerentalsensor (GPIO40)")
-dupont("A", 10, X("LO") + 40, Y(10.4), "relaismodule IN (GPIO41)")
+L = X("RO") - 60
+dupont("A", 9, X("LO") + 60, Y(8.6), "toerentalsensor (GPIO40)")
+dupont("A", 10, X("LO") + 60, Y(10.4), "relaismodule IN (GPIO41)")
 dupont("I", 18, L, Y(18), "PZEM RX (beide meters)")
 dupont("RI", 21, L, Y(21), "PZEM GND")
 dupont("RO", 25, L, Y(24.5), "PZEM 5V", "#c0392b")

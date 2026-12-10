@@ -51,6 +51,9 @@ zoals op de foto's, gestreepte lijnen moeten nog worden aangelegd of zijn gewijz
 Alleen de eindsituatie, zonder weg te halen draden:
 [`breadboard-nieuw.svg`](breadboard-nieuw.svg)
 (`python3 scripts/breadboard.py --nieuw > docs/breadboard-nieuw.svg`).
+Alleen de draadbruggen, zonder display en modules (gouden kaders = waar later pinnen komen):
+[`breadboard-draden.svg`](breadboard-draden.svg)
+(`python3 scripts/breadboard.py --draden > docs/breadboard-draden.svg`).
 
 Gegenereerd met `python3 scripts/breadboard.py > docs/breadboard.svg`. Gestreept: nieuw aan
 te leggen. Draden mogen gestapeld worden: één poot per gaatje, geen poot in een rij van een

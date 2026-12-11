@@ -36,16 +36,45 @@
  *                             10:42 11:43 12:44 13:45 14:46 15:GND 16:GND
  *
  * Dezelfde bedrading werkt dan met andere GPIO-nummers (zie onder).
+ *
+ * BOARD_LCD (env t-display-s3-lcd): de gewone T-Display-S3 met ST7789-LCD
+ * (170x320, 8-bit parallel).  Twee headers van 12 pinnen, in rij 5-16:
+ *
+ *   helft F-J (P2): 5:5V 6:GND 7:NC 8:NC 9:13 10:12 11:11 12:10 13:3
+ *                   14:2 15:1 16:3V3
+ *   helft A-E (P1): 5:3V3 6:GND 7:GND 8:NC 9:16 10:21 11:17 12:18 13:44
+ *                   14:43 15:GND 16:GND
+ *
+ * Voeding (J5 5V, J6 GND, A5 3V3, A7 GND) klopt zonder wijziging.  Rij 8
+ * (F-J) is hier NC: SCK komt van GPIO12 (rij 10) met een extra draadje
+ * H8-H10 (rood 0,2").  Weghalen als de Touch-versie erin gaat, anders zit
+ * GPIO12 aan SCK vast.
+ * Intern: LCD 5-9, 38 (backlight), 39-42, 45-48; GPIO15 LCD-voeding.
  */
 
 /* ---- SPI ---- */
+#ifdef BOARD_LCD
+#define PIN_SPI_SCK    12    /* rij 10 -> rood H10-H8 -> rij 8 -> zie onder */
+#else
 #define PIN_SPI_SCK    14    /* rij 8 -> rood G8-G28 -> blauw F28-G34 ->
                                 SLK rij 34, 49, SCLK 61 */
+#endif
 #define PIN_SPI_MOSI   10    /* rij 12 -> SDI rij 32, 47, DIN 60 */
 #define PIN_SPI_MISO   13    /* rij 9 -> bruin F9-F19 -> SDO rij 33, 48 */
 #define PIN_CS_GEN     11    /* rij 11 -> CS5460A #1 (rij 31); wissel met
                                 PIN_CS_CAP als #1 bij de condensator zit */
-#ifndef BOARD_NOTOUCH
+#if defined(BOARD_LCD)
+/* gewone T-Display-S3 (LCD): zelfde rijen */
+#define PIN_CS_CAP     44    /* rij 13 (A-E), U0RXD */
+#define PIN_CS_POT     43    /* rij 14 (A-E).  U0TXD: de ROM-bootloader
+                                schrijft hier tijdens het opstarten op, dus
+                                de wiper kan dan even verspringen; de
+                                firmware zet hem direct daarna goed */
+#define PIN_RPM        16    /* rij 9 */
+#define PIN_RELAY      21    /* rij 10 */
+#define PIN_PZEM_TX    18    /* rij 12 -> LV4 */
+#define PIN_PZEM_RX    17    /* rij 11 -> LV3 */
+#elif !defined(BOARD_NOTOUCH)
 #define PIN_CS_CAP     44    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
                                 (rij 46).  U0RXD, alleen ingang tijdens boot */
 #define PIN_CS_POT     45    /* rij 14 (A-E) -> geel C14-C54 -> TPL0501
@@ -75,12 +104,18 @@
 #define PIN_PZEM_RX    43    /* rij 11 -> LV3; de bootloader schrijft hier
                                 bij het opstarten even op, onschadelijk */
 #endif
-#define PIN_OLED_SDA    3    /* I2C van de touch, via JST CN2 */
+#define PIN_OLED_SDA    3    /* AMOLED Touch: I2C van de touch, JST CN2;
+                                LCD: rij 13/14 F-J, nog niet bedraad */
 #define PIN_OLED_SCL    2
 
 /* ---- intern op het bord ---- */
-#define PIN_DISP_EN    38    /* display-voeding, actief hoog */
+#define PIN_DISP_EN    38    /* AMOLED: display-voeding; LCD: backlight;
+                                beide actief hoog */
+#ifdef BOARD_LCD
+#define PIN_LCD_POWER  15    /* LCD-voeding, nodig bij voeding via 5V-pin */
+#else
 #define PIN_TOUCH_INT  21    /* CST816, nog niet gebruikt */
+#endif
 
 /* ---- netwerk ---- */
 #define NODE_NAME      "faradfahrrad"

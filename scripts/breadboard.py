@@ -9,6 +9,7 @@
 #   python3 scripts/breadboard.py > docs/breadboard.svg
 #   python3 scripts/breadboard.py --nieuw > docs/breadboard-nieuw.svg
 #   python3 scripts/breadboard.py --draden > docs/breadboard-draden.svg
+#   python3 scripts/breadboard.py --lcd > docs/breadboard-lcd.svg
 #
 # Met --nieuw alleen de eindsituatie: geen weg te halen draden en geen
 # onderscheid tussen bestaand en nieuw.
@@ -17,7 +18,8 @@ import math
 import sys
 
 DRADEN = "--draden" in sys.argv[1:]	# alleen draadbruggen, geen modules
-NIEUW = "--nieuw" in sys.argv[1:] or DRADEN
+LCD = "--lcd" in sys.argv[1:]		# gewone T-Display-S3 (LCD), eindsituatie
+NIEUW = "--nieuw" in sys.argv[1:] or DRADEN or LCD
 
 P = 24				# rastermaat in px (= 0,1 inch)
 RMIN, RMAX = -1, 62		# rijen op het bord (gedrukt: 1..60)
@@ -257,7 +259,8 @@ def marker(c, r, n, w=1.0, h=1.0):
 e(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' "
   f"viewBox='0 0 {W} {H}'>")
 e(f"<rect width='{W}' height='{H}' fill='white'/>")
-text(40, 40, "Fa(hr)rad — breadboard, alleen draadbruggen (eindsituatie)" if DRADEN
+text(40, 40, "Fa(hr)rad — breadboard met de gewone T-Display-S3 (LCD)" if LCD
+     else "Fa(hr)rad — breadboard, alleen draadbruggen (eindsituatie)" if DRADEN
      else "Fa(hr)rad — breadboard-opzet, eindsituatie (bovenaanzicht)" if NIEUW
      else "Fa(hr)rad — breadboard-opzet (bovenaanzicht, zoals op de foto's)",
      22, weight="bold")
@@ -301,6 +304,9 @@ wire("D", 54, "D", 55, "bruin")
 
 # SCK en MISO van GPIO2/3 (touch-I2C) naar GPIO14/13
 wire("G", 8, "G", 28, "rood", "nieuw")
+if LCD:
+	# LCD-bord: rij 8 is NC, SCK komt van GPIO12 in rij 10
+	wire("H", 8, "H", 10, "rood", "nieuw")
 wire("F", 28, "G", 34, "blauw", "nieuw")
 wire("F", 9, "F", 19, "bruin", "nieuw")
 
@@ -342,20 +348,28 @@ wire("J", 52, "RO", 52, "groen", "nieuw")
 # --- modules
 # display: steekt aan de bovenkant buiten het bord
 # kaal bord 25,5 mm breed, pinnen 0,9" uit elkaar (B en I)
-module(5.43, 15.57, -3.6, 17.6, "T-Display-S3 AMOLED Touch", "#101820", 0.42)
+module(5.43, 15.57, -3.6, 17.6,
+       "T-Display-S3 (LCD)" if LCD else "T-Display-S3 AMOLED Touch", "#101820", 0.42)
 if not DRADEN:
 	text((X(5.43) + X(15.57)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
-p6 = ["16", "VBUS", "VBUS", "GND", "15", "14", "13", "12", "11", "10", "3", "2", "1", "3V3"]
-p5 = ["39", "VBAT", "3V3", "GND", "GND", "38", "40", "41", "42", "43", "44", "45", "46", "GND"]
+if LCD:
+	# 12 pinnen per kant, rij 5-16
+	p6 = ["5V", "GND", "NC", "NC", "13", "12", "11", "10", "3", "2", "1", "3V3"]
+	p5 = ["3V3", "GND", "GND", "NC", "16", "21", "17", "18", "44", "43", "GND", "GND"]
+	prow = range(5, 17)
+else:
+	p6 = ["16", "VBUS", "VBUS", "GND", "15", "14", "13", "12", "11", "10", "3", "2", "1", "3V3"]
+	p5 = ["39", "VBAT", "3V3", "GND", "GND", "38", "40", "41", "42", "43", "44", "45", "46", "GND"]
+	prow = range(3, 17)
 # de vrije gaatjes van die rijen doorkruisen: daar nooit iets insteken
-for r in (4, 8):
+for r in (() if LCD else (4, 8)):
 	for c in "ACDE":
 		x, y = X(c), Y(r)
 		e(f"<path d='M {x - 7} {y - 7} L {x + 7} {y + 7} M {x - 7} {y + 7} "
 		  f"L {x + 7} {y - 7}' stroke='#ff2020' stroke-width='2.8' "
 		  f"stroke-linecap='round'/>")
-pins("I", range(3, 17), p6, "in-r")
-pins("B", range(3, 17), p5, "in-l")
+pins("I", prow, p6, "in-r")
+pins("B", prow, p5, "in-l")
 # niet aansluiten: VBAT (rij 4) en GPIO38 = display-voeding (rij 8), A-E
 
 module(7.2, 16.3, 26.8, 40.3, "CS5460A #1")
@@ -390,8 +404,8 @@ text(X(11.7), Y(67.6), "dupont: rails → VCC/GND-header potmeter", 11, "middle"
 
 # losse dupontdraden van het bord af (nieuw)
 L = X("RO") - 60
-dupont("A", 9, X("LO") + 60, Y(8.6), "toerentalsensor (GPIO40)")
-dupont("A", 10, X("LO") + 60, Y(10.4), "relaismodule IN (GPIO41)")
+dupont("A", 9, X("LO") + 60, Y(8.6), "toerentalsensor (GPIO%d)" % (16 if LCD else 40))
+dupont("A", 10, X("LO") + 60, Y(10.4), "relaismodule IN (GPIO%d)" % (21 if LCD else 41))
 dupont("I", 18, L, Y(18), "PZEM RX (beide meters)")
 dupont("RI", 21, L, Y(21), "PZEM GND")
 dupont("RO", 25, L, Y(24.5), "PZEM 5V", "#c0392b")
@@ -449,7 +463,24 @@ rows = [
 	"dupont      5V/GND-rails → PZEM's en potmeter",
 	"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
 ]
-if NIEUW:
+if LCD:
+	rows = [
+		"bord: T-Display-S3 met LCD (headers P1/P2, rij 5-16)",
+		"SCK  12   rij 10 → H10-H8 (nieuw, rood 0,2\") → 8 → 28 → 34 → 49 → 61",
+		"MOSI 10   rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60",
+		"MISO 13   rij 9 → 19 → 27 → 33 (#1) → 39 → 48 (#2)",
+		"CS   11   rij 11 → 31 (#1)",
+		"CS   44   rij 13 → 43 → 46 (#2)",
+		"CS   43   rij 14 → 54 (C14-C54) → 55 → 59 (pot)",
+		"PZEM 18   rij 12 → LV4/HV4 → 18, dupont I18 → RX",
+		"PZEM 17   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
+		"rpm  16   dupont A9;  relais 21: dupont A10",
+		"voeding   J5 5V, J6 GND, A5 3V3, A7 GND: klopt zo",
+		"firmware: pio run -e t-display-s3-lcd -t upload",
+		"H8-H10 weghalen als de Touch-versie erin gaat",
+	]
+	text(LX, ly, "Signalen", 15, weight="bold")
+elif NIEUW:
 	rows = [
 		"bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)",
 		"SCK  14   rij 8 → 28 → 34 (#1) → 40 → 49 (#2) → 54 → 61",
@@ -478,8 +509,19 @@ notes = [
 	"ander net; poten onder het lijf van een andere draad zijn prima.",
 	"Volgorde: eerst de korte draden (J20-J18, I21-I26, J36/37, J51/52),",
 	"dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.",
-	"Toerental op GPIO40 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de",
-	"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
+]
+if LCD:
+	notes += [
+		"GPIO43 (CS pot) is U0TXD: tijdens het opstarten kan de wiper even",
+		"verspringen, de firmware zet hem direct daarna goed.",
+		"Rij 3-4 zijn hier leeg (header is 12 pinnen). Kanaal 1/2 vrij.",
+	]
+else:
+	notes += [
+		"Toerental op GPIO40 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de",
+		"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
+	]
+notes += [
 	"Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.",
 	"I18 ligt vlak naast de rand van het display (omtrek geschat): past",
 	"de dupontstekker niet, buig de pin of gebruik een haakse stekker.",

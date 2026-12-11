@@ -6,6 +6,61 @@
 #include "state.h"
 #include "display.h"
 
+#ifdef BOARD_LCD
+/* gewone T-Display-S3: ST7789 170x320 via 8-bit parallel, pinnen van LilyGO */
+class LGFX_LCD : public lgfx::LGFX_Device {
+	lgfx::Panel_ST7789 panel;
+	lgfx::Bus_Parallel8 bus;
+public:
+	LGFX_LCD()
+	{
+		{
+			auto cfg = bus.config();
+			cfg.freq_write = 20000000;
+			cfg.pin_wr = 8;
+			cfg.pin_rd = 9;
+			cfg.pin_rs = 7;		/* D/C */
+			cfg.pin_d0 = 39;
+			cfg.pin_d1 = 40;
+			cfg.pin_d2 = 41;
+			cfg.pin_d3 = 42;
+			cfg.pin_d4 = 45;
+			cfg.pin_d5 = 46;
+			cfg.pin_d6 = 47;
+			cfg.pin_d7 = 48;
+			bus.config(cfg);
+			panel.setBus(&bus);
+		}
+		{
+			auto cfg = panel.config();
+			cfg.pin_cs = 6;
+			cfg.pin_rst = 5;
+			cfg.pin_busy = -1;
+			cfg.panel_width = 170;
+			cfg.panel_height = 320;
+			cfg.offset_x = 35;
+			cfg.offset_y = 0;
+			cfg.readable = false;
+			cfg.invert = true;
+			cfg.rgb_order = false;
+			cfg.dlen_16bit = false;
+			cfg.bus_shared = false;
+			panel.config(cfg);
+		}
+		setPanel(&panel);
+	}
+};
+
+static LGFX_LCD lcd;
+static const int DW = 320, DH = 170;	/* liggend */
+
+/* indeling: lettertypes, kolom 2, regelafstand, kop */
+#define FONT_TITLE	fonts::FreeSansBold12pt7b
+#define FONT_LINE	fonts::FreeMonoBold9pt7b
+static const int X2 = 166, DY = 22, Y0 = 38;
+static const int BAR_Y = 27, BAR_H = 7;
+static const int ICON = 2;		/* schaal accu- en wifi-icoon */
+#else
 /* T-Display-S3 AMOLED Touch: RM67162 via QSPI, pinnen volgens LilyGO.
  * Bewust NIET LovyanGFX' lgfx_user/Lilygo_T_Display_S3_AMOLED.hpp: die
  * maakt GPIO9 hoog, maar dat is de TE-uitgang van het display.
@@ -48,6 +103,13 @@ public:
 
 static LGFX_AMOLED lcd;
 static const int DW = 536, DH = 240;	/* liggend */
+
+#define FONT_TITLE	fonts::FreeSansBold18pt7b
+#define FONT_LINE	fonts::FreeMonoBold12pt7b
+static const int X2 = 280, DY = 30, Y0 = 58;
+static const int BAR_Y = 40, BAR_H = 10;
+static const int ICON = 3;
+#endif
 static LGFX_Sprite canvas(&lcd);
 
 #if USE_OLED
@@ -103,14 +165,21 @@ static const char *fmt(char *buf, int width, int prec, float v)
 
 void display_begin()
 {
-	/* display-voeding aan, even laten opkomen */
+#ifdef BOARD_LCD
+	/* LCD-voeding (nodig bij voeding via de 5V-pin) en backlight aan */
+	pinMode(PIN_LCD_POWER, OUTPUT);
+	digitalWrite(PIN_LCD_POWER, HIGH);
+#endif
+	/* AMOLED: display-voeding; LCD: backlight */
 	pinMode(PIN_DISP_EN, OUTPUT);
 	digitalWrite(PIN_DISP_EN, HIGH);
 	delay(20);
 
 	if (!lcd.init()) Serial.println("display: init mislukt");
-	lcd.setRotation(1);		/* liggend, 536x240 */
+	lcd.setRotation(1);		/* liggend */
+#ifndef BOARD_LCD
 	lcd.setBrightness(160);		/* AMOLED: helderheid via commando 0x51 */
+#endif
 	Serial.printf("display: %dx%d\n", lcd.width(), lcd.height());
 
 	/* kleurentest direct op het scherm (zonder sprite) */
@@ -123,7 +192,7 @@ void display_begin()
 	lcd.fillScreen(TFT_BLACK);
 	Serial.println("display: kleurentest klaar");
 
-	/* 536x240x16 bit = 257 kB: in PSRAM; anders 8 bit in intern RAM */
+	/* 16 bit in PSRAM (AMOLED 257 kB, LCD 109 kB); anders 8 bit intern */
 	canvas.setPsram(true);
 	canvas.setColorDepth(16);
 	if (!canvas.createSprite(DW, DH)) {
@@ -144,9 +213,12 @@ static void draw_wifi(int x, int y)
 {
 	int bars, i;
 
+	/* afmetingen in stappen van ICON pixels: AMOLED 3, LCD 2 */
+	const int u = ICON;
+
 	if (!st.wifi_ok) {
-		canvas.drawLine(x, y, x + 30, y + 24, TFT_RED);
-		canvas.drawLine(x, y + 24, x + 30, y, TFT_RED);
+		canvas.drawLine(x, y, x + 10*u, y + 8*u, TFT_RED);
+		canvas.drawLine(x, y + 8*u, x + 10*u, y, TFT_RED);
 		return;
 	}
 	if (st.wifi_rssi > -67) bars = 4;
@@ -154,20 +226,22 @@ static void draw_wifi(int x, int y)
 	else if (st.wifi_rssi > -80) bars = 2;
 	else bars = 1;
 	for (i = 0; i < 4; i++) {
-		int h = 6 + 6*i;
+		int h = 2*u + 2*u*i;
 		if (i < bars)
-			canvas.fillRect(x + 8*i, y + 24 - h, 6, h, TFT_WHITE);
+			canvas.fillRect(x + 8*u/3*i, y + 8*u - h, 2*u, h, TFT_WHITE);
 		else
-			canvas.drawRect(x + 8*i, y + 24 - h, 6, h, TFT_DARKGREY);
+			canvas.drawRect(x + 8*u/3*i, y + 8*u - h, 2*u, h, TFT_DARKGREY);
 	}
-	if (!st.mqtt_ok) canvas.fillCircle(x - 9, y + 18, 4, TFT_ORANGE);
+	if (!st.mqtt_ok) canvas.fillCircle(x - 3*u, y + 6*u, u + 1, TFT_ORANGE);
 }
 
 static void draw_battery(int x, int y, float p)
 {
-	canvas.drawRect(x, y, 50, 24, TFT_WHITE);
-	canvas.fillRect(x + 50, y + 6, 4, 12, TFT_WHITE);
-	canvas.fillRect(x + 3, y + 3, (int)(44*p/100), 18,
+	const int u = ICON, w = 50*u/3, h = 8*u;
+
+	canvas.drawRect(x, y, w, h, TFT_WHITE);
+	canvas.fillRect(x + w, y + 2*u, 4*u/3, 4*u, TFT_WHITE);
+	canvas.fillRect(x + u, y + u, (int)((w - 2*u)*p/100), h - 2*u,
 			p > 20 ? TFT_GREEN : TFT_RED);
 }
 
@@ -177,8 +251,8 @@ void display_update()
 	float p5 = perc(st.sysv, 6, 29), p21 = perc(st.sysv, 21, 29);
 	int minutes = (st.seconds/60)%100, secs = st.seconds%60;
 	float trip = NAN, tot = NAN;
-	const int x2 = 280, dy = 30;
-	int y = 58;
+	const int x2 = X2, dy = DY;
+	int y = Y0;
 
 	if (st.start_energy_init) {
 		trip = (st.ongrid.energy - st.start_energy)*1000;
@@ -189,17 +263,18 @@ void display_update()
 
 	/* kop */
 	canvas.setTextDatum(textdatum_t::top_left);
-	canvas.setFont(&fonts::FreeSansBold18pt7b);
+	canvas.setFont(&FONT_TITLE);
 	canvas.setTextColor(TFT_YELLOW, TFT_BLACK);
 	canvas.drawString("Fa(hr)rad", 6, 2);
-	draw_battery(DW - 112, 6, p5);
-	draw_wifi(DW - 40, 6);
+	draw_battery(DW - 37*ICON, 2*ICON, p5);
+	draw_wifi(DW - 13*ICON, 2*ICON);
 
 	/* laadbalk 21..29 V, zoals de lijn onder de kop */
-	canvas.drawRect(0, 40, DW, 10, TFT_DARKGREY);
-	if (p21 > 0) canvas.fillRect(1, 41, (int)((DW - 2)*p21/100), 8, TFT_GREEN);
+	canvas.drawRect(0, BAR_Y, DW, BAR_H, TFT_DARKGREY);
+	if (p21 > 0) canvas.fillRect(1, BAR_Y + 1, (int)((DW - 2)*p21/100),
+			BAR_H - 2, TFT_GREEN);
 
-	canvas.setFont(&fonts::FreeMonoBold12pt7b);
+	canvas.setFont(&FONT_LINE);
 	canvas.setTextColor(TFT_WHITE, TFT_BLACK);
 
 	snprintf(line, sizeof(line), "U %sV", fmt(a, 5, 1, st.sysv));

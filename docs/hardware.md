@@ -223,3 +223,29 @@ Het bord zonder touch heeft op helft A-E een andere pinvolgorde dan de Touch-ver
 dichter bij de USB. De bedrading blijft hetzelfde; flash dan `pio run -e t-display-s3-notouch -t upload`.
 Die build gebruikt voor dezelfde rijen: toerental 41, relais 42, PZEM RX 43, PZEM TX 44,
 CS CS5460A #2 45, CS potmeter 46. Rij 4 en 8 (A-E) zijn op dat bord 3V3 en GPIO40; daar zit niets op.
+
+## Gewone T-Display-S3 (LCD)
+
+De gewone T-Display-S3 (ST7789-LCD, 170x320) heeft twee headers van 12 pinnen. Met de USB naar
+rij 1 komen ze in rij 5-16:
+
+| rij | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|-----|---|---|---|---|---|----|----|----|----|----|----|----|
+| F-J (P2) | 5V | GND | NC | NC | 13 | 12 | 11 | 10 | 3 | 2 | 1 | 3V3 |
+| A-E (P1) | 3V3 | GND | GND | NC | 16 | 21 | 17 | 18 | 44 | 43 | GND | GND |
+
+De voeding (J5, J6, A5, A7) en alle signaalrijen passen zonder wijziging, op één punt na: rij 8
+(F-J) is NC, dus SCK komt van GPIO12 in rij 10 via een extra rood draadje van 0,2" H8→H10.
+Haal dat weg als de Touch-versie erin gaat. Flashen: `pio run -e t-display-s3-lcd -t upload`.
+Tekening: [`breadboard-lcd.svg`](breadboard-lcd.svg).
+
+| functie | rij | GPIO |
+|---|---|---|
+| SCK | 10 (F-J) | 12 |
+| MOSI / MISO / CS #1 | 12 / 9 / 11 (F-J) | 10 / 13 / 11 |
+| toerental / relais | 9 / 10 (A-E) | 16 / 21 |
+| PZEM RX / TX | 11 / 12 (A-E) | 17 / 18 |
+| CS #2 / CS potmeter | 13 / 14 (A-E) | 44 / 43 |
+
+GPIO43 is U0TXD: de ROM-bootloader schrijft er tijdens het opstarten op, dus de wiper van de
+potmeter kan dan even verspringen; de firmware zet hem direct daarna goed.

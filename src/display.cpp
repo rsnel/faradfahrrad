@@ -5,6 +5,11 @@
 #include "config.h"
 #include "state.h"
 #include "display.h"
+#include "font_mdi.h"
+#if __has_include("font_courier.h")
+#include "font_courier.h"		/* zelf maken, zie scripts/mkfont.py */
+#define HAVE_COURIER 1
+#endif
 
 #ifdef BOARD_LCD
 /* gewone T-Display-S3: ST7789 170x320 via 8-bit parallel, pinnen van LilyGO */
@@ -53,13 +58,6 @@ public:
 
 static LGFX_LCD lcd;
 static const int DW = 170, DH = 320;	/* staand */
-
-/* indeling: lettertypes, regelafstand, kop; regels max 15 tekens */
-#define FONT_TITLE	fonts::FreeSansBold9pt7b
-#define FONT_LINE	fonts::FreeMonoBold9pt7b
-static const int DY = 23, Y0 = 34;
-static const int BAR_Y = 24, BAR_H = 6;
-static const int ICON = 2;		/* schaal accu- en wifi-icoon */
 #else
 /* T-Display-S3 AMOLED Touch: RM67162 via QSPI, pinnen volgens LilyGO.
  * Bewust NIET LovyanGFX' lgfx_user/Lilygo_T_Display_S3_AMOLED.hpp: die
@@ -103,14 +101,24 @@ public:
 
 static LGFX_AMOLED lcd;
 static const int DW = 240, DH = 536;	/* staand */
-
-#define FONT_TITLE	fonts::FreeSansBold12pt7b
-#define FONT_LINE	fonts::FreeMonoBold12pt7b
-static const int DY = 38, Y0 = 50;
-static const int BAR_Y = 34, BAR_H = 9;
-static const int ICON = 3;
 #endif
 static LGFX_Sprite canvas(&lcd);
+
+/* De indeling is die van de oude 128x64 OLED (ESPHome), in dezelfde
+ * coördinaten, geschaald naar de breedte van het display.  Daaronder
+ * (vanaf y = 64) de meetwaarden die de OLED niet had. */
+static const float S = DW/128.f;
+
+#ifdef HAVE_COURIER
+#define FONT		font_courier
+#define FONT_SMALL	font_courier_small
+#elif defined(BOARD_LCD)
+#define FONT		fonts::FreeMonoBold9pt7b	/* zonder Courier New */
+#define FONT_SMALL	fonts::FreeMono9pt7b
+#else
+#define FONT		fonts::FreeMonoBold12pt7b
+#define FONT_SMALL	fonts::FreeMono9pt7b
+#endif
 
 #if USE_OLED
 class LGFX_OLED : public lgfx::LGFX_Device {
@@ -210,122 +218,127 @@ void display_begin()
 #endif
 }
 
-static void draw_wifi(int x, int y)
+/* tekst of pictogram op oude OLED-coördinaten */
+static void put(const lgfx::IFont &f, textdatum_t d, float x, float y,
+		const char *str)
 {
-	int bars, i;
-
-	/* afmetingen in stappen van ICON pixels: AMOLED 3, LCD 2 */
-	const int u = ICON;
-
-	if (!st.wifi_ok) {
-		canvas.drawLine(x, y, x + 10*u, y + 8*u, TFT_RED);
-		canvas.drawLine(x, y + 8*u, x + 10*u, y, TFT_RED);
-		return;
-	}
-	if (st.wifi_rssi > -67) bars = 4;
-	else if (st.wifi_rssi > -70) bars = 3;
-	else if (st.wifi_rssi > -80) bars = 2;
-	else bars = 1;
-	for (i = 0; i < 4; i++) {
-		int h = 2*u + 2*u*i;
-		if (i < bars)
-			canvas.fillRect(x + 8*u/3*i, y + 8*u - h, 2*u, h, TFT_WHITE);
-		else
-			canvas.drawRect(x + 8*u/3*i, y + 8*u - h, 2*u, h, TFT_DARKGREY);
-	}
-	if (!st.mqtt_ok) canvas.fillCircle(x - 3*u, y + 6*u, u + 1, TFT_ORANGE);
+	canvas.setFont(&f);
+	canvas.setTextDatum(d);
+	canvas.drawString(str, (int)(x*S + .5f), (int)(y*S + .5f));
 }
 
-static void draw_battery(int x, int y, float p)
+static void hline(float x0, float x1, float y)
 {
-	const int u = ICON, w = 50*u/3, h = 8*u;
+	canvas.drawFastHLine((int)(x0*S + .5f), (int)(y*S + .5f),
+			(int)((x1 - x0 + 1)*S + .5f), TFT_WHITE);
+}
 
-	canvas.drawRect(x, y, w, h, TFT_WHITE);
-	canvas.fillRect(x + w, y + 2*u, 4*u/3, 4*u, TFT_WHITE);
-	canvas.fillRect(x + u, y + u, (int)((w - 2*u)*p/100), h - 2*u,
-			p > 20 ? TFT_GREEN : TFT_RED);
+static const char *bat_icon(float p)
+{
+	static const char *ic[] = { IC_BAT_10, IC_BAT_20, IC_BAT_30, IC_BAT_40,
+		IC_BAT_50, IC_BAT_60, IC_BAT_70, IC_BAT_80, IC_BAT_90 };
+
+	if (p <= 0) return IC_BAT_0;
+	if (p > 90) return IC_BAT_100;
+	return ic[((int)ceilf(p/10)) - 1];
+}
+
+static const char *wifi_icon()
+{
+	if (!st.wifi_ok) return IC_WIFI_OFF;
+	if (st.wifi_rssi > -67) return IC_WIFI_4;
+	if (st.wifi_rssi > -70) return IC_WIFI_3;
+	if (st.wifi_rssi > -80) return IC_WIFI_2;
+	return IC_WIFI_1;
 }
 
 void display_update()
 {
-	char a[16], b[16], line[48];
+	char a[16], b[16], line[32];
+
+	(void)b;			/* alleen voor de OLED */
 	float p5 = perc(st.sysv, 6, 29), p21 = perc(st.sysv, 21, 29);
 	int minutes = (st.seconds/60)%100, secs = st.seconds%60;
-	float trip = NAN, tot = NAN;
-	const int dy = DY;
-	int y = Y0;
-
-	if (st.start_energy_init) {
-		trip = (st.ongrid.energy - st.start_energy)*1000;
-		tot = st.ongrid.energy*1000 + TOTAL_OFFSET_WH;
-	}
+	const textdatum_t TL = textdatum_t::top_left, TR = textdatum_t::top_right;
+	const textdatum_t BL = textdatum_t::baseline_left;
+	const textdatum_t BR = textdatum_t::baseline_right;
 
 	canvas.fillScreen(TFT_BLACK);
+	canvas.setTextColor(TFT_WHITE);
 
-	/* kop */
-	canvas.setTextDatum(textdatum_t::top_left);
-	canvas.setFont(&FONT_TITLE);
-	canvas.setTextColor(TFT_YELLOW, TFT_BLACK);
-	canvas.drawString("Fa(hr)rad", 2, 2);
-	draw_battery(DW - 37*ICON, 2*ICON, p5);
-	draw_wifi(DW - 13*ICON, 2*ICON);
+	/* ---- de oude OLED, regel voor regel als in de ESPHome-lambda ---- */
+	put(font_mdi, TR, 127, st.wifi_ok ? -1 : 0, wifi_icon());
+	put(font_mdi, TR, 111, -1, bat_icon(p5));
+	put(font_mdi_larger, TL, 0, 0, IC_BICYCLE);
 
-	/* laadbalk 21..29 V, zoals de lijn onder de kop */
-	canvas.drawRect(0, BAR_Y, DW, BAR_H, TFT_DARKGREY);
-	if (p21 > 0) canvas.fillRect(1, BAR_Y + 1, (int)((DW - 2)*p21/100),
-			BAR_H - 2, TFT_GREEN);
+	/* laadbalk 21..29 V tussen de twee streepjes */
+	hline(0, 13, 14);
+	hline(114, 127, 14);
+	if (p21 > 0) {
+		hline(14, p21 + 13, 13);
+		hline(14, p21 + 13, 14);
+		hline(14, p21 + 13, 15);
+	}
 
-	/* één kolom, regels van hoogstens 15 tekens */
-	canvas.setFont(&FONT_LINE);
-	canvas.setTextColor(TFT_WHITE, TFT_BLACK);
-	snprintf(line, sizeof(line), "U  %sV", fmt(a, 5, 1, st.sysv));
-	canvas.drawString(line, 2, y);
-	y += dy;
-	snprintf(line, sizeof(line), "n  %srpm", fmt(a, 4, 0, st.rpm));
-	canvas.drawString(line, 2, y);
-	y += dy;
+	put(FONT, BL, 16, 9, "Fa(hr)rad");
+	put(font_mdi, BL, 0, 26, IC_CAR_BATTERY);
+	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.sysv));
+	put(FONT, BL, 16, 25, line);
 
-	canvas.setTextColor(st.timer_active ? TFT_WHITE : TFT_DARKGREY, TFT_BLACK);
-	snprintf(line, sizeof(line), "t %2d:%02d %s", minutes, secs,
-			st.relay_on ? "[R]" : "");
-	canvas.drawString(line, 2, y);
-	y += dy;
-	canvas.setTextColor(TFT_WHITE, TFT_BLACK);
-	snprintf(line, sizeof(line), "pot %3u %3.0fk", st.pot,
-			st.pot*POT_OHMS/256/1000);
-	canvas.drawString(line, 2, y);
-	y += dy;
+	put(font_mdi_super, BL, 0, 63, IC_METER);
+	if (st.start_energy_init) {
+		snprintf(line, sizeof(line), "trip%5.0fWh",
+				(st.ongrid.energy - st.start_energy)*1000);
+		put(FONT, BR, 128, 49, line);
+		snprintf(line, sizeof(line), "tot%6.0fWh",
+				st.ongrid.energy*1000 + TOTAL_OFFSET_WH);
+		put(FONT, BR, 128, 61, line);
+	} else {
+		put(FONT, BR, 128, 49, "trip    0Wh");
+		put(FONT, BR, 128, 61, "tot------Wh");
+	}
 
-	canvas.setTextColor(TFT_CYAN, TFT_BLACK);
-	snprintf(line, sizeof(line), "on  %sW", fmt(a, 4, 0, st.ongrid.power));
-	canvas.drawString(line, 2, y);
-	y += dy;
-	snprintf(line, sizeof(line), "off %sW", fmt(a, 4, 0, st.offgrid.power));
-	canvas.drawString(line, 2, y);
-	y += dy;
+	put(font_mdi, BL, 0, 38, IC_TIMER);
+	snprintf(line, sizeof(line), "%2d:%02d", minutes, secs);
+	put(FONT, BL, 16, 37, line);
+	put(font_mdi, BL, 64, 26, IC_SPEEDOMETER);
+	put(FONT, BL, 84, 25, fmt(a, 3, 0, st.rpm));
+	put(FONT_SMALL, BR, 128, 25, "rpm");
 
-	canvas.setTextColor(TFT_ORANGE, TFT_BLACK);
-	snprintf(line, sizeof(line), "gen %sV", fmt(a, 5, 1, st.gen_v));
-	canvas.drawString(line, 2, y);
-	y += dy;
-	snprintf(line, sizeof(line), "  %sA %sW",
-			fmt(a, 6, 2, st.gen_i), fmt(b, 4, 0, st.gen_p));
-	canvas.drawString(line, 2, y);
-	y += dy;
-	snprintf(line, sizeof(line), "cap %sV", fmt(a, 5, 1, st.cap_v));
-	canvas.drawString(line, 2, y);
-	y += dy;
-	snprintf(line, sizeof(line), "  %sA %sW",
-			fmt(a, 6, 2, st.cap_i), fmt(b, 4, 0, st.cap_p));
-	canvas.drawString(line, 2, y);
-	y += dy;
+	put(font_mdi, BL, 64, 38, IC_LIGHTNING);
+	snprintf(line, sizeof(line), " %sW", fmt(a, 3, 0, st.ongrid.power));
+	put(FONT, BR, 128, 37, line);
 
-	canvas.setTextColor(TFT_GREEN, TFT_BLACK);
-	snprintf(line, sizeof(line), "trip %sWh", fmt(a, 5, 0, trip));
-	canvas.drawString(line, 2, y);
-	y += dy;
-	snprintf(line, sizeof(line), "tot %sWh", fmt(a, 6, 0, tot));
-	canvas.drawString(line, 2, y);
+	/* ---- nieuw: de twee CS5460A's naast elkaar, gen links, cap rechts ---- */
+	hline(0, 127, 70);
+	put(font_mdi, BL, 0, 86, IC_GEN);
+	put(FONT, BL, 16, 85, "gen");
+	put(font_mdi, BL, 66, 86, IC_CAP);
+	put(FONT, BL, 82, 85, "cap");
+
+	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.gen_v));
+	put(FONT, BR, 60, 98, line);
+	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.cap_v));
+	put(FONT, BR, 128, 98, line);
+	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.gen_i));
+	put(FONT, BR, 60, 110, line);
+	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.cap_i));
+	put(FONT, BR, 128, 110, line);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.gen_p));
+	put(FONT, BR, 60, 122, line);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
+	put(FONT, BR, 128, 122, line);
+
+	/* off-grid (schakelaar = relais) en de potmeter */
+	hline(0, 127, 128);
+	put(font_mdi, BL, 0, 142, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.offgrid.power));
+	put(FONT, BR, 60, 141, line);
+	put(font_mdi, BL, 66, 142, IC_KNOB);
+	snprintf(line, sizeof(line), "%3u", st.pot);
+	put(FONT, BR, 128, 141, line);
+	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
+	put(FONT, BR, 128, 153, line);
 
 	canvas.pushSprite(0, 0);
 
@@ -341,9 +354,13 @@ void display_update()
 	snprintf(line, sizeof(line), "%2d:%02d   %sW", minutes, secs,
 			fmt(a, 4, 0, st.ongrid.power));
 	oled_canvas.drawString(line, 0, 24);
-	snprintf(line, sizeof(line), "trip %sWh", fmt(a, 6, 0, trip));
+	snprintf(line, sizeof(line), "trip %sWh", fmt(a, 6, 0,
+			st.start_energy_init ?
+			(st.ongrid.energy - st.start_energy)*1000 : NAN));
 	oled_canvas.drawString(line, 0, 40);
-	snprintf(line, sizeof(line), "tot  %sWh", fmt(a, 6, 0, tot));
+	snprintf(line, sizeof(line), "tot  %sWh", fmt(a, 6, 0,
+			st.start_energy_init ?
+			st.ongrid.energy*1000 + TOTAL_OFFSET_WH : NAN));
 	oled_canvas.drawString(line, 0, 52);
 	oled_canvas.pushSprite(0, 0);
 #endif

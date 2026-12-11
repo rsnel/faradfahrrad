@@ -51,3 +51,14 @@ Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST81
 ## Licentie
 
 GPLv3 of later; zie [LICENSE](LICENSE).
+
+## Lettertypes van het display
+
+Het display gebruikt de indeling van de oude OLED, met Courier New en Material Design Icons.
+`include/font_mdi.h` (Apache 2.0) staat in de repo. Courier New mag niet in de repo; maak
+`include/font_courier.h` zelf uit je eigen `Courier_New.ttf` (Pillow nodig):
+
+    python3 scripts/mkfont.py courier Courier_New.ttf > include/font_courier.h
+
+Zonder dat bestand valt de firmware terug op FreeMono. De pictogrammen opnieuw maken:
+`python3 scripts/mkfont.py mdi materialdesignicons-webfont.ttf > include/font_mdi.h`.

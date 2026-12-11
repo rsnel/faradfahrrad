@@ -52,13 +52,13 @@ public:
 };
 
 static LGFX_LCD lcd;
-static const int DW = 320, DH = 170;	/* liggend */
+static const int DW = 170, DH = 320;	/* staand */
 
-/* indeling: lettertypes, kolom 2, regelafstand, kop */
-#define FONT_TITLE	fonts::FreeSansBold12pt7b
+/* indeling: lettertypes, regelafstand, kop; regels max 15 tekens */
+#define FONT_TITLE	fonts::FreeSansBold9pt7b
 #define FONT_LINE	fonts::FreeMonoBold9pt7b
-static const int X2 = 166, DY = 22, Y0 = 38;
-static const int BAR_Y = 27, BAR_H = 7;
+static const int DY = 23, Y0 = 34;
+static const int BAR_Y = 24, BAR_H = 6;
 static const int ICON = 2;		/* schaal accu- en wifi-icoon */
 #else
 /* T-Display-S3 AMOLED Touch: RM67162 via QSPI, pinnen volgens LilyGO.
@@ -102,12 +102,12 @@ public:
 };
 
 static LGFX_AMOLED lcd;
-static const int DW = 536, DH = 240;	/* liggend */
+static const int DW = 240, DH = 536;	/* staand */
 
-#define FONT_TITLE	fonts::FreeSansBold18pt7b
+#define FONT_TITLE	fonts::FreeSansBold12pt7b
 #define FONT_LINE	fonts::FreeMonoBold12pt7b
-static const int X2 = 280, DY = 30, Y0 = 58;
-static const int BAR_Y = 40, BAR_H = 10;
+static const int DY = 38, Y0 = 50;
+static const int BAR_Y = 34, BAR_H = 9;
 static const int ICON = 3;
 #endif
 static LGFX_Sprite canvas(&lcd);
@@ -176,7 +176,8 @@ void display_begin()
 	delay(20);
 
 	if (!lcd.init()) Serial.println("display: init mislukt");
-	lcd.setRotation(1);		/* liggend */
+	/* staand; 2 = omgekeerd, USB-C boven zoals in de breadboard-tekening */
+	lcd.setRotation(DISP_ROTATION);
 #ifndef BOARD_LCD
 	lcd.setBrightness(160);		/* AMOLED: helderheid via commando 0x51 */
 #endif
@@ -247,11 +248,11 @@ static void draw_battery(int x, int y, float p)
 
 void display_update()
 {
-	char a[16], b[16], c[16], line[48];
+	char a[16], b[16], line[48];
 	float p5 = perc(st.sysv, 6, 29), p21 = perc(st.sysv, 21, 29);
 	int minutes = (st.seconds/60)%100, secs = st.seconds%60;
 	float trip = NAN, tot = NAN;
-	const int x2 = X2, dy = DY;
+	const int dy = DY;
 	int y = Y0;
 
 	if (st.start_energy_init) {
@@ -265,7 +266,7 @@ void display_update()
 	canvas.setTextDatum(textdatum_t::top_left);
 	canvas.setFont(&FONT_TITLE);
 	canvas.setTextColor(TFT_YELLOW, TFT_BLACK);
-	canvas.drawString("Fa(hr)rad", 6, 2);
+	canvas.drawString("Fa(hr)rad", 2, 2);
 	draw_battery(DW - 37*ICON, 2*ICON, p5);
 	draw_wifi(DW - 13*ICON, 2*ICON);
 
@@ -274,48 +275,57 @@ void display_update()
 	if (p21 > 0) canvas.fillRect(1, BAR_Y + 1, (int)((DW - 2)*p21/100),
 			BAR_H - 2, TFT_GREEN);
 
+	/* één kolom, regels van hoogstens 15 tekens */
 	canvas.setFont(&FONT_LINE);
 	canvas.setTextColor(TFT_WHITE, TFT_BLACK);
-
-	snprintf(line, sizeof(line), "U %sV", fmt(a, 5, 1, st.sysv));
-	canvas.drawString(line, 6, y);
-	snprintf(line, sizeof(line), "n %srpm", fmt(a, 4, 0, st.rpm));
-	canvas.drawString(line, x2, y);
+	snprintf(line, sizeof(line), "U  %sV", fmt(a, 5, 1, st.sysv));
+	canvas.drawString(line, 2, y);
+	y += dy;
+	snprintf(line, sizeof(line), "n  %srpm", fmt(a, 4, 0, st.rpm));
+	canvas.drawString(line, 2, y);
 	y += dy;
 
 	canvas.setTextColor(st.timer_active ? TFT_WHITE : TFT_DARKGREY, TFT_BLACK);
 	snprintf(line, sizeof(line), "t %2d:%02d %s", minutes, secs,
 			st.relay_on ? "[R]" : "");
-	canvas.drawString(line, 6, y);
+	canvas.drawString(line, 2, y);
+	y += dy;
 	canvas.setTextColor(TFT_WHITE, TFT_BLACK);
 	snprintf(line, sizeof(line), "pot %3u %3.0fk", st.pot,
 			st.pot*POT_OHMS/256/1000);
-	canvas.drawString(line, x2, y);
+	canvas.drawString(line, 2, y);
 	y += dy;
 
 	canvas.setTextColor(TFT_CYAN, TFT_BLACK);
-	snprintf(line, sizeof(line), "AC on %sW", fmt(a, 4, 0, st.ongrid.power));
-	canvas.drawString(line, 6, y);
+	snprintf(line, sizeof(line), "on  %sW", fmt(a, 4, 0, st.ongrid.power));
+	canvas.drawString(line, 2, y);
+	y += dy;
 	snprintf(line, sizeof(line), "off %sW", fmt(a, 4, 0, st.offgrid.power));
-	canvas.drawString(line, x2, y);
+	canvas.drawString(line, 2, y);
 	y += dy;
 
 	canvas.setTextColor(TFT_ORANGE, TFT_BLACK);
-	snprintf(line, sizeof(line), "gen %sV %sA %sW",
-			fmt(a, 5, 1, st.gen_v), fmt(b, 6, 2, st.gen_i),
-			fmt(c, 4, 0, st.gen_p));
-	canvas.drawString(line, 6, y);
+	snprintf(line, sizeof(line), "gen %sV", fmt(a, 5, 1, st.gen_v));
+	canvas.drawString(line, 2, y);
 	y += dy;
-	snprintf(line, sizeof(line), "cap %sV %sA %sW",
-			fmt(a, 5, 1, st.cap_v), fmt(b, 6, 2, st.cap_i),
-			fmt(c, 4, 0, st.cap_p));
-	canvas.drawString(line, 6, y);
+	snprintf(line, sizeof(line), "  %sA %sW",
+			fmt(a, 6, 2, st.gen_i), fmt(b, 4, 0, st.gen_p));
+	canvas.drawString(line, 2, y);
+	y += dy;
+	snprintf(line, sizeof(line), "cap %sV", fmt(a, 5, 1, st.cap_v));
+	canvas.drawString(line, 2, y);
+	y += dy;
+	snprintf(line, sizeof(line), "  %sA %sW",
+			fmt(a, 6, 2, st.cap_i), fmt(b, 4, 0, st.cap_p));
+	canvas.drawString(line, 2, y);
 	y += dy;
 
 	canvas.setTextColor(TFT_GREEN, TFT_BLACK);
-	snprintf(line, sizeof(line), "trip %sWh  tot %sWh",
-			fmt(a, 5, 0, trip), fmt(b, 6, 0, tot));
-	canvas.drawString(line, 6, y);
+	snprintf(line, sizeof(line), "trip %sWh", fmt(a, 5, 0, trip));
+	canvas.drawString(line, 2, y);
+	y += dy;
+	snprintf(line, sizeof(line), "tot %sWh", fmt(a, 6, 0, tot));
+	canvas.drawString(line, 2, y);
 
 	canvas.pushSprite(0, 0);
 

@@ -117,6 +117,10 @@
 #define PIN_TOUCH_INT  21    /* CST816, nog niet gebruikt */
 #endif
 
+/* ---- display ---- */
+/* staand: 2 = USB-C boven (zoals in de breadboard-tekening), 0 = USB onder */
+#define DISP_ROTATION   2
+
 /* ---- netwerk ---- */
 #define NODE_NAME      "faradfahrrad"
 #define STATIC_IP      192, 168, 4, 7

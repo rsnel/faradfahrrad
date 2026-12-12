@@ -34,6 +34,9 @@ public:
 	float current;		/* A, irms met het teken van power */
 	uint32_t status;	/* laatst gelezen statusregister */
 	uint32_t cycles;	/* aantal ontvangen meetcycli */
+	uint32_t restarts;	/* herstarts omdat de meetcycli uitbleven */
+
+	void report();		/* status en config leesbaar op de console */
 
 private:
 	uint32_t read(uint8_t reg);
@@ -46,4 +49,5 @@ private:
 	float vgain, igain;
 	bool gain50;
 	float vmul, imul, pmul;
+	uint32_t t_cycle;	/* millis() van de laatste meetcyclus of start */
 };

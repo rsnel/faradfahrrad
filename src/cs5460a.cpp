@@ -28,13 +28,20 @@
 #define CFG_GI_50X	(1UL << 16)
 
 /* status-bits */
-#define ST_DRDY		(1UL << 23)
+#define ST_DRDY		(1UL << 23)	/* meetcyclus klaar */
+#define ST_CRDY		(1UL << 20)	/* conversie klaar */
+#define ST_LSD		(1UL << 2)	/* lage voeding (PFMON-pin) */
+#define ST_IC		(1UL << 0)	/* 0 = ongeldig commando ontvangen */
+
+/* zonder meetcyclus na deze tijd: chip opnieuw initialiseren; een cyclus
+ * duurt CS5460_CYCLE_COUNT/4000 s */
+#define CYCLE_TIMEOUT_MS	(3000UL + CS5460_CYCLE_COUNT/4UL)
 
 static const SPISettings cs_spi(1000000, MSBFIRST, SPI_MODE0);
 
 CS5460A::CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50)
 	: ok(false), valid(false), vrms(NAN), irms(NAN), power(NAN),
-	  current(NAN), status(0), cycles(0), spi(spi), cs(cs), vgain(vgain),
+	  current(NAN), status(0), cycles(0), restarts(0), spi(spi), cs(cs), vgain(vgain),
 	  igain(igain), gain50(gain50)
 {
 	float ifs = gain50 ? 0.10f : 0.25f;	/* zoals de ESPHome-component */
@@ -138,6 +145,7 @@ bool CS5460A::begin()
 
 	Serial.printf("cs5460a cs=%d: ok, versie %lu\n", cs,
 			(unsigned long)((read(REG_STATUS) >> 6) & 7));
+	t_cycle = millis();
 	ok = true;
 	return true;
 }
@@ -147,7 +155,24 @@ bool CS5460A::poll()
 	if (!ok) return false;
 
 	status = read(REG_STATUS);
-	if (!(status & ST_DRDY)) return false;
+	if (!(status & ST_DRDY)) {
+		/* Blijven de meetcycli uit, dan is de chip waarschijnlijk
+		 * gereset (zwevende RESET-pin, voedingsdip) en staat hij stil:
+		 * melden en opnieuw starten. */
+		if (millis() - t_cycle > CYCLE_TIMEOUT_MS) {
+			Serial.printf("cs5460a cs=%d: geen meetcyclus in %lu ms, "
+					"opnieuw starten\n", cs,
+					(unsigned long)(millis() - t_cycle));
+			report();
+			restarts++;
+			valid = false;
+			vrms = irms = power = current = NAN;
+			begin();
+			t_cycle = millis();
+		}
+		return false;
+	}
+	t_cycle = millis();
 
 	irms = read(REG_IRMS)*imul;
 	vrms = read(REG_VRMS)*vmul;
@@ -158,4 +183,22 @@ bool CS5460A::poll()
 
 	write(REG_STATUS, status);	/* gezette vlaggen wissen (write-1-to-clear) */
 	return true;
+}
+
+void CS5460A::report()
+{
+	uint32_t c = read(REG_CONFIG), n = read(REG_CYCLE_COUNT);
+	uint32_t s = read(REG_STATUS);
+
+	/* config moet K1 (+ GI) zijn en de cyclus CS5460_CYCLE_COUNT; staat
+	 * er 000001 / 000fa0, dan is de chip gereset */
+	Serial.printf("cs5460a cs=%d: status %06lx [%s%s%s%s] versie %lu, "
+			"config %06lx, cyclus %lu, cycli %lu, herstarts %lu\n",
+			cs, (unsigned long)s,
+			s & ST_DRDY ? "DRDY " : "", s & ST_CRDY ? "CRDY " : "",
+			s & ST_LSD ? "LSD(lage voeding) " : "",
+			s & ST_IC ? "" : "IC(ongeldig commando) ",
+			(unsigned long)((s >> 6) & 7), (unsigned long)c,
+			(unsigned long)n, (unsigned long)cycles,
+			(unsigned long)restarts);
 }

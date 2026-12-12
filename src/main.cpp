@@ -76,8 +76,12 @@ static float rpm_get()
 }
 
 /* ---- relais, actief laag (was D0 inverted) ---- */
+static void capest_save(const char *why);
+
 static void relay(bool on)
 {
+	/* relais gaat uit: moment om de condensatorschatting te bewaren */
+	if (st.relay_on && !on) capest_save("relais uit");
 	st.relay_on = on;
 	digitalWrite(PIN_RELAY, on ? LOW : HIGH);
 }
@@ -320,6 +324,7 @@ static void console_cmd(const char *c)
 		cal_save();
 	} else if (!strcmp(c, "cap wis")) {
 		prefs.remove("cap_farad");
+		prefs.remove("capest");
 		capest_begin(CAP_FARAD_INIT);
 		st.cap_farad = capest_farad();
 		logln("capest: bewaarde capaciteit gewist, schatting begint opnieuw");
@@ -389,13 +394,29 @@ static void add_wh(double *wh, float p, uint32_t *t, const char *name)
 	*t = now;
 }
 
+/* Toestand van de capaciteitsschatting in NVS bewaren, op het moment dat
+ * het relais uitgaat, maar hoogstens eens per CAPEST_SAVE_MS (sinds de
+ * start of de vorige keer): flash slijt. */
+#define CAPEST_SAVE_MS	(20*60*1000UL)
+
+static void capest_save(const char *why)
+{
+	static uint32_t t_last;			/* 0 = sinds de start */
+	struct capest_state cs;
+
+	if (millis() - t_last < CAPEST_SAVE_MS) return;
+	t_last = millis();
+	capest_get(&cs);
+	prefs.putBytes("capest", &cs, sizeof(cs));
+	logf("capest: toestand bewaard (%s), C = %.4f F (%d cycli)\n", why,
+			cs.farad, capest_samples());
+}
+
 /* Per meetcyclus van "cap": capaciteitsschatting bijwerken en de energie
  * t.o.v. CAP_ZERO_V uitrekenen.  Gemiddelde stroom = P/V (met teken), niet
  * de RMS-stroom. */
 static void cap_cycle()
 {
-	static uint32_t t_save;
-	static float saved = NAN;
 	float v = meter_cap.vrms, i;
 	float ic = meter_cap.vrms > 0 ? meter_cap.power/meter_cap.vrms : NAN;
 
@@ -420,16 +441,6 @@ static void cap_cycle()
 	st.cap_farad = capest_farad();
 	st.cap_e_wh = isnan(st.cap_farad) || isnan(st.sysv) ? NAN :
 		st.cap_farad/2*(st.sysv*st.sysv - CAP_ZERO_V*CAP_ZERO_V)/3600;
-
-	/* schatting af en toe bewaren (niet bij elke cyclus: flash slijt) */
-	if (!isnan(st.cap_farad) && millis() - t_save > 600000UL &&
-			!(fabsf(st.cap_farad - saved) < 0.01f*saved)) {
-		t_save = millis();
-		saved = st.cap_farad;
-		prefs.putFloat("cap_farad", saved);
-		logf("capest: C = %.4f F (%d cycli), bewaard\n", saved,
-				capest_samples());
-	}
 }
 
 /* wifi-wijzigingen meteen melden */
@@ -604,7 +615,15 @@ void setup()
 	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
 	meter_cap.voff = prefs.getUInt("cap_voff", 0);
 	meter_cap.ioff = prefs.getUInt("cap_ioff", 0);
-	capest_begin(prefs.getFloat("cap_farad", CAP_FARAD_INIT));
+	{
+		struct capest_state cs;
+
+		capest_begin(CAP_FARAD_INIT);
+		if (prefs.getBytes("capest", &cs, sizeof(cs)) == sizeof(cs) &&
+				capest_set(&cs))
+			logf("capest: toestand uit NVS, C = %.4f F (%d cycli)\n",
+					capest_farad(), capest_samples());
+	}
 	st.cap_farad = capest_farad();
 	st.cap_e_wh = NAN;
 	meter_gen.set_gain(prefs.getFloat("gen_vgain", GEN_VGAIN),

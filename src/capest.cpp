@@ -71,3 +71,31 @@ void capest_update(float i, float v, float t)
 	farad = 1./a;
 	(void)b;
 }
+
+void capest_get(struct capest_state *s)
+{
+	s->magic = CAPEST_MAGIC;
+	s->sign = sign;
+	s->farad = farad;
+	s->s1 = s1;
+	s->sq = sq;
+	s->sv = sv;
+	s->sqq = sqq;
+	s->sqv = sqv;
+}
+
+bool capest_set(const struct capest_state *s)
+{
+	if (s->magic != CAPEST_MAGIC || (s->sign != 1 && s->sign != -1) ||
+			isnan(s->s1) || s->s1 < 0)
+		return false;
+	sign = s->sign;
+	farad = s->farad;
+	s1 = s->s1;
+	sq = s->sq;
+	sv = s->sv;
+	sqq = s->sqq;
+	sqv = s->sqv;
+	i_prev = v_prev = NAN;		/* de spanning kan intussen veranderd zijn */
+	return true;
+}

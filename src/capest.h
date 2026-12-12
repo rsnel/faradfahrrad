@@ -15,11 +15,25 @@
  * gemeten wordt; dan wordt het teken omgedraaid, met een melding.
  */
 
+#include <stdint.h>
+
 #define CAPEST_MEMORY	600	/* cycli (~10 min) */
 #define CAPEST_DV_MIN	0.03f	/* V per cyclus: kleiner telt niet mee */
 #define CAPEST_N_MIN	30	/* zoveel bruikbare cycli voor een schatting */
 
 void capest_begin(float farad_init);
+
+/* volledige toestand, om in NVS te bewaren en na een herstart verder te
+ * gaan in plaats van opnieuw te leren */
+#define CAPEST_MAGIC	0x43415031	/* "CAP1" */
+struct capest_state {
+	uint32_t magic;
+	int32_t sign;
+	float farad;
+	double s1, sq, sv, sqq, sqv;
+};
+void capest_get(struct capest_state *s);
+bool capest_set(const struct capest_state *s);	/* false: ongeldig */
 /* één meetcyclus: gemiddelde stroom IN de condensator (A), gemiddelde
  * spanning (V), cyclusduur (s) */
 void capest_update(float i, float v, float t);

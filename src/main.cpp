@@ -423,6 +423,27 @@ void setup()
 	if (board_ok) {
 		pinMode(PIN_RELAY, OUTPUT);
 		relay(false);
+
+		/* SPI en potmeter zo vroeg mogelijk: de TPL0501 start zelf op
+		 * het midden (0x80) en moet daar zo kort mogelijk blijven.
+		 * Gemeld wordt pas als de console er is.  Eerst alle CS-lijnen
+		 * hoog voor de bus actief wordt. */
+		pinMode(PIN_CS_GEN, OUTPUT);
+		digitalWrite(PIN_CS_GEN, HIGH);
+		pinMode(PIN_CS_CAP, OUTPUT);
+		digitalWrite(PIN_CS_CAP, HIGH);
+		/* CS van de potmeter blijft laag tot pot.begin(), zie tpl0501.h */
+		digitalWrite(PIN_CS_POT, LOW);
+		pinMode(PIN_CS_POT, OUTPUT);
+#ifndef BOARD_LCD
+		/* het SCK-draadje H8-H10 van het LCD-bord mag hier niet zitten */
+		if (bridge_present())
+			st.warning = "brug H8-H10 weg!";
+#endif
+		spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
+
+		pot.begin(POT_BOOT_CODE);
+		st.pot = POT_BOOT_CODE;
 	}
 
 	Serial.begin(115200);
@@ -458,29 +479,11 @@ void setup()
 	st.rpm = 0;
 
 
-	/* alle CS-lijnen hoog voor de bus actief wordt */
-	pinMode(PIN_CS_GEN, OUTPUT);
-	digitalWrite(PIN_CS_GEN, HIGH);
-	pinMode(PIN_CS_CAP, OUTPUT);
-	digitalWrite(PIN_CS_CAP, HIGH);
-	/* CS van de potmeter blijft laag tot pot.begin(), zie tpl0501.h */
-	digitalWrite(PIN_CS_POT, LOW);
-	pinMode(PIN_CS_POT, OUTPUT);
-#ifndef BOARD_LCD
-	/* het SCK-draadje H8-H10 van het LCD-bord mag hier niet zitten */
-	if (bridge_present()) {
-		st.warning = "brug H8-H10 weg!";
+	logf("spi ok, pot: %u (opstartwaarde)\n", st.pot);
+	if (st.warning)
 		logln("LET OP: rij 8 en 10 (F-J) zijn doorverbonden; het "
 				"draadje H8-H10 hoort alleen bij het LCD-bord. GPIO12 "
 				"blijft ingang, maar haal het draadje weg.");
-	}
-#endif
-	spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
-	logln("spi ok");
-
-	pot.begin(POT_BOOT_CODE);
-	st.pot = POT_BOOT_CODE;
-	logf("pot: %u (opstartwaarde)\n", st.pot);
 	/* offsetkalibratie uit NVS; begin() schrijft hem in de chips */
 	prefs.begin("faradfahrrad", false);
 	meter_gen.voff = prefs.getUInt("gen_voff", 0);

@@ -185,10 +185,12 @@
 #define CS5460_CYCLE_COUNT 4000
 
 /* ---- TPL0501 ----
- * De chip start altijd op 0x80 (midden).  Bij boot schrijven we dit.
- * Code 0 = wiper bij L, 255 = wiper bij H.
+ * De chip start zelf altijd op 0x80 (midden); de firmware zet hem zo
+ * vroeg mogelijk in setup() op POT_BOOT_CODE.  Code 0 = wiper bij L:
+ * laagste weerstand tussen W en L (zo telt ook het display, code/256 x
+ * POT_OHMS), 255 = wiper bij H.
  */
-#define POT_BOOT_CODE  0x80
+#define POT_BOOT_CODE  0
 #define POT_OHMS       100000.0f
 
 /* ---- totaal-teller op het display (zoals oud: +947+2205 Wh) ---- */

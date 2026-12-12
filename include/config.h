@@ -201,6 +201,7 @@
  *   0 = de stroom die meter "cap" meet (shunt in de condensatortak)
  *   1 = gen - cap ("cap" meet wat er naar de omvormers gaat) */
 #define CAP_ZERO_V      21.0f
+#define CAP_FULL_V      29.0f	/* 100 % van de laadbalk; erboven rood */
 #define CAP_FARAD_INIT  0.0f
 #define CAP_CHARGE      0
 

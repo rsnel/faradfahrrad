@@ -295,7 +295,8 @@ void display_update()
 	char a[16], b[16], line[32];
 
 	(void)b;			/* alleen voor de OLED */
-	float p5 = perc(st.sysv, 6, 29), p21 = perc(st.sysv, 21, 29);
+	float p5 = perc(st.sysv, 6, 29);
+	float p21 = perc(st.sysv, CAP_ZERO_V, CAP_FULL_V);
 	int minutes = (st.seconds/60)%100, secs = st.seconds%60;
 	const textdatum_t D_TL = textdatum_t::top_left, D_TR = textdatum_t::top_right;
 	const textdatum_t D_BL = textdatum_t::baseline_left;
@@ -311,12 +312,25 @@ void display_update()
 	put(font_mdi, D_TR, 111, -1, bat_icon(p5));
 	put(font_mdi_larger, D_TL, 0, 0, IC_BICYCLE);
 
-	/* laadbalk 21..29 V tussen de twee streepjes */
+	/* laadbalk tussen de twee streepjes: energie in de condensator,
+	 * 0 % bij CAP_ZERO_V, 100 % bij CAP_FULL_V (met de geschatte C; zonder
+	 * schatting dezelfde verhouding uit V^2, C valt er toch uit) */
 	hline(0, 13, 14);
 	hline(114, 127, 14);
+	if (!isnan(st.cap_farad) && !isnan(st.cap_e_wh)) {
+		float full = st.cap_farad/2*(CAP_FULL_V*CAP_FULL_V -
+				CAP_ZERO_V*CAP_ZERO_V)/3600;
+
+		p21 = 100*st.cap_e_wh/full;
+		if (p21 < 0) p21 = 0;
+		if (p21 > 100) p21 = 100;
+	}
 	/* op de OLED drie lijnen van 1 px onder elkaar (y 13-15) = een dicht
-	 * blok; geschaald zouden er gaten tussen vallen, dus als blok */
+	 * blok; geschaald zouden er gaten tussen vallen, dus als blok.
+	 * Boven CAP_FULL_V rood. */
+	if (st.sysv > CAP_FULL_V) fg = TFT_RED;
 	if (p21 > 0) block(14, p21 + 13, 13, 15);
+	fg = COL_HEAD;
 
 	put(FONT, D_BL, 16, 9, "Fa(hr)rad");
 
@@ -375,27 +389,40 @@ void display_update()
 	put(FONT, D_BR, 128, 122, fmt_wh(line, sizeof(line), st.cap_e_wh, true));
 
 	/* off-grid (schakelaar = relais) en de potmeter */
+	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
 	hline(0, 127, 128);
-	put(font_mdi, D_BL, 0, 142, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
-	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.offgrid.power));
-	put(FONT, D_BR, 60, 141, line);
-	put(font_mdi, D_BL, 66, 142, IC_KNOB);
-	snprintf(line, sizeof(line), "%3u", st.pot);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_gen));
+	put(FONT, D_BL, 0, 141, "opgewekt");
 	put(FONT, D_BR, 128, 141, line);
-	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_stored));
+	put(FONT, D_BL, 0, 153, "opslag");
 	put(FONT, D_BR, 128, 153, line);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_used));
+	put(FONT, D_BL, 0, 165, "verbruik");
+	put(FONT, D_BR, 128, 165, line);
+
+	/* off-grid (schakelaar = relais), potmeter en capaciteit */
+	hline(0, 127, 171);
+	put(font_mdi, D_BL, 0, 185, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.offgrid.power));
+	put(FONT, D_BR, 60, 184, line);
+	put(font_mdi, D_BL, 66, 185, IC_KNOB);
+	snprintf(line, sizeof(line), "%3u", st.pot);
+	put(FONT, D_BR, 128, 184, line);
+	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
+	put(FONT, D_BR, 128, 196, line);
 	/* geschatte capaciteit */
 	if (isnan(st.cap_farad))
 		snprintf(line, sizeof(line), "C ?F");
 	else
-		snprintf(line, sizeof(line), "C%.*fF",
+		snprintf(line, sizeof(line), "C %.*fF",
 				st.cap_farad < 10 ? 2 : st.cap_farad < 100 ? 1 : 0,
 				st.cap_farad);
-	put(FONT, D_BL, 0, 153, line);
+	put(FONT, D_BL, 0, 196, line);
 
 	/* meldingen onder elkaar */
 	{
-		float y = 171;
+		float y = 214;
 
 		if (scan_status()) {
 			fg = TFT_YELLOW;

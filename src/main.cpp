@@ -408,6 +408,15 @@ static void cap_cycle()
 	i = ic;
 #endif
 	capest_update(i, v, CYCLE_S);
+
+	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
+	st.p_gen = meter_gen.valid ? meter_gen.power : NAN;
+#if CAP_CHARGE == 1
+	st.p_stored = st.p_gen - meter_cap.power;
+#else
+	st.p_stored = meter_cap.power;
+#endif
+	st.p_used = st.p_gen - st.p_stored;
 	st.cap_farad = capest_farad();
 	st.cap_e_wh = isnan(st.cap_farad) || isnan(st.sysv) ? NAN :
 		st.cap_farad/2*(st.sysv*st.sysv - CAP_ZERO_V*CAP_ZERO_V)/3600;
@@ -580,6 +589,7 @@ void setup()
 	nan_pzem(&st.offgrid);
 	st.gen_v = st.gen_i = st.gen_p = NAN;
 	st.cap_v = st.cap_i = st.cap_p = NAN;
+	st.p_gen = st.p_stored = st.p_used = NAN;
 	st.rpm = 0;
 
 

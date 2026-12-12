@@ -31,6 +31,8 @@ struct state {
 	bool vdiff_bad;			/* gen en cap verschillen te veel */
 	float cap_farad;		/* geschatte capaciteit, NAN = onbekend */
 	float cap_e_wh;			/* energie t.o.v. CAP_ZERO_V, NAN = onbekend */
+	float p_gen, p_stored, p_used;	/* W: opgewekt, naar de condensator
+					 * (negatief = ontladen), verbruikt */
 
 	uint8_t pot;		/* TPL0501 code 0..255 */
 };

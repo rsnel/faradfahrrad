@@ -199,6 +199,10 @@ static void cal_save()
 	prefs.putUInt("gen_ioff", meter_gen.ioff);
 	prefs.putUInt("cap_voff", meter_cap.voff);
 	prefs.putUInt("cap_ioff", meter_cap.ioff);
+	prefs.putFloat("gen_vgain", meter_gen.vgain);
+	prefs.putFloat("gen_igain", meter_gen.igain);
+	prefs.putFloat("cap_vgain", meter_cap.vgain);
+	prefs.putFloat("cap_igain", meter_cap.igain);
 }
 
 static void cal_show()
@@ -208,6 +212,43 @@ static void cal_show()
 			CS5460A::off_frac(meter_gen.ioff),
 			CS5460A::off_frac(meter_cap.voff),
 			CS5460A::off_frac(meter_cap.ioff));
+	logf("schaal: gen VGAIN %.6f IGAIN %.6f, cap VGAIN %.6f IGAIN %.6f\n",
+			meter_gen.vgain, meter_gen.igain,
+			meter_cap.vgain, meter_cap.igain);
+}
+
+/* "cal vschaal gen 24.31": de meting nu moet 24.31 V zijn */
+static void cal_scale(char what, const char *which, float actual)
+{
+	CS5460A *m = !strcmp(which, "gen") ? &meter_gen :
+		!strcmp(which, "cap") ? &meter_cap : NULL;
+	float meas;
+
+	if (!m || !(actual > 0)) {
+		logln("gebruik: cal vschaal gen|cap <volt> of "
+				"cal ischaal gen|cap <ampère>");
+		return;
+	}
+	if (!m->valid) {
+		logf("%s heeft nog geen meting\n", which);
+		return;
+	}
+	meas = what == 'v' ? m->vrms : m->irms;
+	if (!(meas > 0)) {
+		logf("%s meet nu 0, kan de schaal niet bepalen\n", which);
+		return;
+	}
+	if (what == 'v') {
+		m->set_gain(m->vgain*meas/actual, m->igain);
+		logf("%s: %.3f V gemeten, %.3f V echt -> VGAIN %.6f\n",
+				which, meas, actual, m->vgain);
+	} else {
+		m->set_gain(m->vgain, m->igain*meas/actual);
+		logf("%s: %.3f A gemeten, %.3f A echt -> IGAIN %.6f\n",
+				which, meas, actual, m->igain);
+	}
+	m->valid = false;
+	cal_save();
 }
 
 static void console_cmd(const char *c)
@@ -223,18 +264,28 @@ static void console_cmd(const char *c)
 		meter_cap.calibrate_offset(v, !v);
 		cal_save();
 		cal_show();
+	} else if (!strncmp(c, "cal vschaal ", 12) ||
+			!strncmp(c, "cal ischaal ", 12)) {
+		char which[8] = "";
+		float actual = NAN;
+
+		sscanf(c + 12, "%7s %f", which, &actual);
+		cal_scale(c[4], which, actual);
 	} else if (!strcmp(c, "cal toon")) {
 		cal_show();
 	} else if (!strcmp(c, "cal wis")) {
 		meter_gen.voff = meter_gen.ioff = 0;
 		meter_cap.voff = meter_cap.ioff = 0;
+		meter_gen.set_gain(GEN_VGAIN, GEN_IGAIN);
+		meter_cap.set_gain(CAP_VGAIN, CAP_IGAIN);
 		cal_save();
 		meter_gen.begin();
 		meter_cap.begin();
 		cal_show();
 	} else if (c[0]) {
-		logf("onbekend commando '%s'; ken: cal v, cal i, cal toon, "
-				"cal wis\n", c);
+		logf("onbekend commando '%s'; ken: cal v, cal i, "
+				"cal vschaal gen|cap <V>, cal ischaal gen|cap <A>, "
+				"cal toon, cal wis\n", c);
 	}
 }
 
@@ -402,6 +453,10 @@ void setup()
 	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
 	meter_cap.voff = prefs.getUInt("cap_voff", 0);
 	meter_cap.ioff = prefs.getUInt("cap_ioff", 0);
+	meter_gen.set_gain(prefs.getFloat("gen_vgain", GEN_VGAIN),
+			prefs.getFloat("gen_igain", GEN_IGAIN));
+	meter_cap.set_gain(prefs.getFloat("cap_vgain", CAP_VGAIN),
+			prefs.getFloat("cap_igain", CAP_IGAIN));
 	logf("offsets uit NVS: gen V %.5f I %.5f, cap V %.5f I %.5f (FS)\n",
 			CS5460A::off_frac(meter_gen.voff),
 			CS5460A::off_frac(meter_gen.ioff),
@@ -424,7 +479,8 @@ void setup()
 	wifi_begin();
 	ota_begin();
 	ha_begin(pot_set);
-	logln("setup klaar; console: 'cal v', 'cal i', 'cal toon', 'cal wis'");
+	logln("setup klaar; console: 'cal v', 'cal i', 'cal vschaal gen|cap <V>', "
+			"'cal ischaal gen|cap <A>', 'cal toon', 'cal wis'");
 }
 
 void loop()

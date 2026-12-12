@@ -9,7 +9,13 @@
 #define CMD_SYNC1	0xFF
 #define CMD_START_CONT	0xE8
 #define CMD_POWER_UP	0xA0	/* staat hij aan, dan stopt hij de metingen */
-#define CMD_CAL_DCOFF	0xC8	/* | 1 = stroom, | 2 = spanning */
+/* kalibratie: 110 CAL4..CAL0; CAL4/CAL3 = spanning/stroom, CAL2 = AC,
+ * CAL1 = versterking, CAL0 = offset (zoals de CS5461A-tabel; de eerdere
+ * 0xCA was een DC-versterkingskalibratie van de stroom) */
+#define CMD_CAL		0xC0
+#define CAL_V		0x10
+#define CAL_I		0x08
+#define CAL_OFFSET	0x01
 #define CMD_READ	0x00
 #define CMD_WRITE	0x40
 
@@ -44,12 +50,20 @@ static const SPISettings cs_spi(1000000, MSBFIRST, SPI_MODE0);
 
 CS5460A::CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50)
 	: ok(false), valid(false), vrms(NAN), irms(NAN), power(NAN),
-	  current(NAN), status(0), cycles(0), restarts(0), spi(spi), cs(cs), vgain(vgain),
-	  igain(igain), gain50(gain50)
+	  current(NAN), status(0), cycles(0), restarts(0), spi(spi), cs(cs),
+	  gain50(gain50)
+{
+	set_gain(vgain, igain);
+}
+
+/* schaal: spanning resp. stroom op de ingang per volt resp. ampère */
+void CS5460A::set_gain(float vg, float ig)
 {
 	float ifs = gain50 ? 0.10f : 0.25f;	/* zoals de ESPHome-component */
 	float vfs = 0.25f;
 
+	vgain = vg;
+	igain = ig;
 	vmul = vfs/(vgain*16777216.f);
 	imul = ifs/(fabsf(igain)*16777216.f);
 	pmul = ifs*vfs*4096.f/(igain*vgain*CS5460_CYCLE_COUNT*8388608.f);
@@ -222,12 +236,16 @@ bool CS5460A::calibrate_offset(bool v, bool i)
 		return false;
 	}
 
+	/* eerst een schone chip (software-reset, opgeslagen offsets terug):
+	 * zet ook een door een fout commando veranderd versterkingsregister
+	 * weer op 1 */
+	if (!begin()) return false;
 	cmd(CMD_POWER_UP);		/* stoppen */
 	delay(10);
 	if (v) write(REG_VDCOFF, 0);
 	if (i) write(REG_IDCOFF, 0);
 	write(REG_STATUS, 0xFFFFFF);
-	cmd(CMD_CAL_DCOFF | (v ? 2 : 0) | (i ? 1 : 0));
+	cmd(CMD_CAL | (v ? CAL_V : 0) | (i ? CAL_I : 0) | CAL_OFFSET);
 
 	t0 = millis();
 	while (!(read(REG_STATUS) & ST_DRDY)) {

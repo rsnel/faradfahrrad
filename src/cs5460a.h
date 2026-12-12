@@ -31,6 +31,10 @@ public:
 	uint32_t voff = 0, ioff = 0;
 	bool calibrate_offset(bool v, bool i);
 	static float off_frac(uint32_t r) { return sext24(r)/8388608.f; }
+
+	/* schaal (deler, shunt): ingangsspanning per V en per A */
+	void set_gain(float vg, float ig);
+	float vgain, igain;
 	bool poll();		/* true als er een nieuwe meetcyclus binnen is */
 
 	bool ok;		/* chip gevonden en geïnitialiseerd */
@@ -53,7 +57,6 @@ private:
 
 	SPIClass &spi;
 	int cs;
-	float vgain, igain;
 	bool gain50;
 	float vmul, imul, pmul;
 	uint32_t t_cycle;	/* millis() van de laatste meetcyclus of start */

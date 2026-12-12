@@ -374,9 +374,10 @@ void display_update()
 	/* kop: titelregel en laadbalk, geel */
 	fg = COL_HEAD;
 	yoff = 0;
-	/* twee regels: grote fiets, Farad boven Fahrrad, wifi boven accu */
-	put(font_mdi, D_TR, 127, st.wifi_ok ? -1 : 0, wifi_icon());
-	put(font_mdi, D_TR, 127, 12, bat_icon(p5));
+	/* twee regels: grote fiets, Farad boven Fahrrad met wifi boven de
+	 * laatste d, rechts een grote accu */
+	put(font_mdi, D_BL, 88, 12, wifi_icon());
+	put(font_mdi_super, D_BR, 128, 25, bat_icon(p5));
 	put(font_mdi_super, D_BL, 0, 25, IC_BICYCLE);
 
 	/* laadbalk tussen de twee streepjes: energie in de condensator,

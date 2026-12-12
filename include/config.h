@@ -215,7 +215,7 @@
  * af als de spanning CV_BEEP_DV van het instelpunt af zit en de omvormer
  * al op zijn maximum (te hoog) of op 0 (te laag) staat, en blijft dan
  * minstens CV_BEEP_HOLD_S seconden aan. */
-#define CV_SETPOINT     26.0f
+#define CV_SETPOINT     28.0f
 #define CV_KP_REL       0.3f
 #define CV_KI_REL       0.15f
 #define CV_C_DEFAULT    1.0f

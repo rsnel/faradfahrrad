@@ -116,7 +116,7 @@ Verder: `cap wis` (capaciteitsschatting opnieuw), `scan …` (zie onder).
 
 - `modus vrij` (standaard): de fietser, Home Assistant of een scan bepaalt de potmeter; de fietser
   let zelf op de spanning.
-- `modus cv [V]`: constante spanning (standaard 26.0 V). Boven het instelpunt gaat de on-grid
+- `modus cv [V]`: constante spanning (standaard 28.0 V). Boven het instelpunt gaat de on-grid
   omvormer omhoog, eronder omlaag. Een PI-regelaar berekent het gewenste vermogen; de
   omvormertabel zet dat om in een potmetercode. De versterking schaalt met de geschatte capaciteit
   (`CV_KP_REL`, `CV_KI_REL` in `config.h`). Kan alleen met een bruikbare tabel; HA en `scan`

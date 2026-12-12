@@ -1362,17 +1362,22 @@
 <path d='M 486 798 C 348.0 798 348.0 810.0 210 810.0' fill='none' stroke='#333' stroke-width='2.5' stroke-dasharray='6 3'/>
 <rect x='482' y='794' width='8' height='8' fill='#222'/>
 <text x='204.0' y='814.0' font-size='11' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>PZEM TX (beide meters)</text>
+<rect x='648' y='792' width='12' height='12' rx='2' fill='#1565c0' stroke='#000' stroke-width='1'/>
+<line x1='661' y1='798' x2='814' y2='798' stroke='#1565c0' stroke-width='1.5' stroke-dasharray='3 2'/>
+<text x='820.0' y='802.0' font-size='11' text-anchor='start' font-weight='bold' fill='#1565c0' font-family='DejaVu Sans, Arial, sans-serif'>gen_V−</text>
+<rect x='648' y='816' width='12' height='12' rx='2' fill='#c62828' stroke='#000' stroke-width='1'/>
+<line x1='661' y1='822' x2='814' y2='822' stroke='#c62828' stroke-width='1.5' stroke-dasharray='3 2'/>
+<text x='820.0' y='826.0' font-size='11' text-anchor='start' font-weight='bold' fill='#c62828' font-family='DejaVu Sans, Arial, sans-serif'>gen_V+</text>
+<rect x='648' y='1152' width='12' height='12' rx='2' fill='#1565c0' stroke='#000' stroke-width='1'/>
+<line x1='661' y1='1158' x2='814' y2='1158' stroke='#1565c0' stroke-width='1.5' stroke-dasharray='3 2'/>
+<text x='820.0' y='1162.0' font-size='11' text-anchor='start' font-weight='bold' fill='#1565c0' font-family='DejaVu Sans, Arial, sans-serif'>cap_V−</text>
+<rect x='648' y='1176' width='12' height='12' rx='2' fill='#c62828' stroke='#000' stroke-width='1'/>
+<line x1='661' y1='1182' x2='814' y2='1182' stroke='#c62828' stroke-width='1.5' stroke-dasharray='3 2'/>
+<text x='820.0' y='1186.0' font-size='11' text-anchor='start' font-weight='bold' fill='#c62828' font-family='DejaVu Sans, Arial, sans-serif'>cap_V+</text>
 <rect x='548' y='621' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
 <circle cx='654' cy='630' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='630' cy='630' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='606' cy='630' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<rect x='548' y='789' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
-<circle cx='654' cy='798' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='630' cy='798' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='606' cy='798' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<rect x='548' y='813' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
-<circle cx='654' cy='822' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='630' cy='822' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <rect x='548' y='837' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
 <circle cx='654' cy='846' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='630' cy='846' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
@@ -1388,21 +1393,12 @@
 <rect x='548' y='1125' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
 <circle cx='654' cy='1134' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='630' cy='1134' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<rect x='548' y='1149' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
-<circle cx='654' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='630' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='606' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='582' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='558' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <rect x='380' y='1149' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
 <circle cx='486' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='462' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='438' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='414' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='390' cy='1158' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<rect x='548' y='1173' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
-<circle cx='654' cy='1182' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
-<circle cx='630' cy='1182' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <rect x='548' y='1221' width='116' height='18' rx='9' fill='#43a047' fill-opacity='0.18' stroke='#2e7d32' stroke-width='1.4'/>
 <circle cx='654' cy='1230' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
 <circle cx='630' cy='1230' r='6' fill='none' stroke='#1b5e20' stroke-width='1.8'/>
@@ -1464,10 +1460,11 @@
 <text x='1034.0' y='696.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>GPIO43 (CS pot) is U0TXD: tijdens het opstarten kan de wiper even</text>
 <text x='1034.0' y='714.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>verspringen, de firmware zet hem direct daarna goed.</text>
 <text x='1034.0' y='732.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Rij 3-4 zijn hier leeg (header is 12 pinnen). Kanaal 1/2 vrij.</text>
-<text x='1034.0' y='750.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een</text>
-<text x='1034.0' y='768.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>module (gaatjes onder een draadlijf zie je aan de draad erover).</text>
-<text x='1034.0' y='786.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.</text>
-<text x='1034.0' y='804.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>I18 ligt vlak naast de rand van het display (omtrek geschat): past</text>
-<text x='1034.0' y='822.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>de dupontstekker niet, buig de pin of gebruik een haakse stekker.</text>
+<text x='1034.0' y='750.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>A26/A27 en A41/A42: aansluitpunten spanningsmeting gen en cap (V−/V+).</text>
+<text x='1034.0' y='768.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een</text>
+<text x='1034.0' y='786.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>module (gaatjes onder een draadlijf zie je aan de draad erover).</text>
+<text x='1034.0' y='804.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.</text>
+<text x='1034.0' y='822.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>I18 ligt vlak naast de rand van het display (omtrek geschat): past</text>
+<text x='1034.0' y='840.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>de dupontstekker niet, buig de pin of gebruik een haakse stekker.</text>
 <text x='40.0' y='1880.0' font-size='10' text-anchor='start' font-weight='normal' fill='#999' font-family='DejaVu Sans, Arial, sans-serif'>gegenereerd door scripts/breadboard.py · GPLv3 of later</text>
 </svg>

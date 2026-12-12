@@ -454,6 +454,23 @@ dupont("RI", 21, L, Y(21), "PZEM GND")
 dupont("RO", 25, L, Y(24.5), "PZEM 5V", "#c0392b")
 dupont("F", 26, L, Y(26.5), "PZEM TX (beide meters)")
 
+# aansluitpunten van de spanningsmeting (van de gebruiker): een rij is
+# hiermee bezet, dus geen "vrije groep" meer
+def tap(c, r, label, color):
+	leg(c, r, label)
+	x, y = X(c), Y(r)
+	e(f"<rect x='{x - 6}' y='{y - 6}' width='12' height='12' rx='2' "
+	  f"fill='{color}' stroke='#000' stroke-width='1'/>")
+	e(f"<line x1='{x + 7}' y1='{y}' x2='{X("LO") + 40}' y2='{y}' "
+	  f"stroke='{color}' stroke-width='1.5' stroke-dasharray='3 2'/>")
+	text(X("LO") + 46, y + 4, label, 11, "start", "bold", color)
+
+
+tap("A", 26, "gen_V−", "#1565c0")
+tap("A", 27, "gen_V+", "#c62828")
+tap("A", 41, "cap_V−", "#1565c0")
+tap("A", 42, "cap_V+", "#c62828")
+
 # ------------------------------------------------------------------ vrije groepen
 # Groepen van 5 (een halve rij, A-E of F-J) zonder enige poot en niet onder
 # een module: daar kan iets nieuws in, zoals de spanningsdelers.  Draden
@@ -606,6 +623,7 @@ else:
 		"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
 	]
 notes += [
+	"A26/A27 en A41/A42: aansluitpunten spanningsmeting gen en cap (V−/V+).",
 	"Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een",
 	"module (gaatjes onder een draadlijf zie je aan de draad erover).",
 	"Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.",

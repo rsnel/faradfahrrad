@@ -77,9 +77,9 @@ uit elkaar: P5 in kolom B, P6 in kolom I (de modules zitten in D en I).
 | 8   | 14 (SCK)       | **38 = display-voeding: vrijlaten** |
 | 9   | 13 (MISO)      | 40 |
 | 10  | 12             | 41 |
-| 11  | 11 (CS #1)     | 42 |
+| 11  | 11 (CS #1 cap) | 42 |
 | 12  | 10 (MOSI)      | 43 |
-| 13  | 3 (touch SDA)  | 44 (CS #2) |
+| 13  | 3 (touch SDA)  | 44 (CS #2 gen) |
 | 14  | 2 (touch SCL)  | 45 (CS pot) |
 | 15  | 1              | 46 |
 | 16  | 3V3            | GND |
@@ -87,8 +87,8 @@ uit elkaar: P5 in kolom B, P6 in kolom I (de modules zitten in D en I).
 | module | rijen | pinnen op F-J | pinnen op A-E |
 |--------|-------|---------------|---------------|
 | levelshifter | 20-25 | HV4 HV3 GND HV HV2 HV1 | LV4 LV3 GND LV LV2 LV1 |
-| CS5460A #1 | 30-37 | RST CS SDI SDO SLK INT GND VA+ | ULK MDE PON EUT EIR GND GND VD+ |
-| CS5460A #2 | 45-52 | idem | idem |
+| CS5460A #1 'cap' (bij de condensator) | 30-37 | RST CS SDI SDO SLK INT GND VA+ | ULK MDE PON EUT EIR GND GND VD+ |
+| CS5460A #2 'gen' (bij de generator) | 45-52 | idem | idem |
 | TPL0501 | 59-61 | CS DIN SCLK | L W H |
 
 De SPI-bus (wijzigingen t.o.v. de foto's: SCK en MISO verhuizen van GPIO2/3 naar 14/13,
@@ -99,8 +99,8 @@ want 2/3 zijn de I2C-bus van de touch):
 | SCK  | 14 | rij 8 → 28 (rood 2", nieuw) → 34 (blauw 0,6", nieuw) (#1) → 40 → 49 (#2) → 54 → 61 (pot) |
 | MOSI | 10 | rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60 (pot) |
 | MISO | 13 | rij 9 → 19 (bruin 1", nieuw) → 27 → 33 (#1) → 39 → 48 (#2) |
-| CS #1 | 11 | rij 11 → 31 |
-| CS #2 | 44 | rij 13 (A-E) → 43 → 46 (F-J) |
+| CS #1 (cap) | 11 | rij 11 → 31 |
+| CS #2 (gen) | 44 | rij 13 (A-E) → 43 → 46 (F-J) |
 | CS pot | 45 | rij 14 (A-E) → 54 (geel 4" C14→C54, was B14: dat is een displaypin) → 55 → 59 (F-J) |
 
 Weg: rood G14→G34 (oude SCK), blauw J13→J19 (oude MISO) en de rode flexibele draad G15→B2.

@@ -171,8 +171,8 @@ esp = {
 	"14": (260, "GPIO14", "P6 r8", "SPI SCK"),
 	"10": (290, "GPIO10", "P6 r12", "SPI MOSI"),
 	"13": (320, "GPIO13", "P6 r9", "SPI MISO"),
-	"11": (370, "GPIO11", "P6 r11", "CS CS5460A #1"),
-	"44": (400, "GPIO44", "P5 r13", "CS CS5460A #2"),
+	"11": (370, "GPIO11", "P6 r11", "CS CS5460A #1 cap"),
+	"44": (400, "GPIO44", "P5 r13", "CS CS5460A #2 gen"),
 	"45": (430, "GPIO45", "P5 r14", "CS TPL0501 (geen pull-up)"),
 	"43": (1345, "GPIO43", "P5 r12", "PZEM TX (U0TXD)"),
 	"42": (1375, "GPIO42", "P5 r11", "PZEM RX"),
@@ -213,8 +213,8 @@ mp = {"SCLK": 1090, "DIN": 1115, "CS": 1140, "VCC": 1175, "GND": 1200}
 PWRC = {"3V3": C["pwr3"], "5V": C["pwr5"], "GND": C["gnd"]}
 
 for top, pins, title, sub, rows in (
-		(M1, m1, "CS5460A #1  ‘gen’", "direct na de bruggelijkrichter", "rij 30-37"),
-		(M2, m2, "CS5460A #2  ‘cap’", "bij de condensator", "rij 45-52")):
+		(M1, m1, "CS5460A #1  ‘cap’", "bij de condensator", "rij 30-37"),
+		(M2, m2, "CS5460A #2  ‘gen’", "direct na de bruggelijkrichter", "rij 45-52")):
 	box(MX, top, MW, 250, title, sub)
 	text(MX + MW - 8, top + 244, rows, 11, "end", color="#777")
 	for n, y in pins.items():

@@ -415,10 +415,10 @@ for r, n in ((13, "SDA"), (14, "SCL")):
 	     11, "end", "bold", I2C_COL)
 # niet aansluiten: VBAT (rij 4) en GPIO38 = display-voeding (rij 8), A-E
 
-module(7.2, 16.3, 26.8, 40.3, "CS5460A #1")
+module(7.2, 16.3, 26.8, 40.3, "CS5460A #1 cap")
 pins("I", range(30, 38), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
 pins("D", range(30, 38), ["ULK", "MDE", "PON", "EUT", "EIR", "GND", "GND", "VD+"], "in-l")
-module(7.2, 16.3, 41.8, 55.2, "CS5460A #2")
+module(7.2, 16.3, 41.8, 55.2, "CS5460A #2 gen")
 pins("I", range(45, 53), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
 pins("D", range(45, 53), ["ULK", "MDE", "PON", "EUT", "EIR", "GND", "GND", "VD+"], "in-l")
 module(7.6, 12.4, 19.3, 25.7, "", "#1e4fa8", 0.45)
@@ -470,14 +470,14 @@ def tap(c, r, label, color):
 	text(xt, y + 4, label, 11, anchor, "bold", color)
 
 
-tap("A", 26, "gen_V−", "#1565c0")
-tap("A", 27, "gen_V+", "#c62828")
-tap("A", 41, "cap_V−", "#1565c0")
-tap("A", 42, "cap_V+", "#c62828")
-tap("J", 41, "gen_I−", "#1565c0")
-tap("J", 42, "gen_I+", "#c62828")
-tap("J", 55, "cap_I−", "#1565c0")
-tap("J", 56, "cap_I+", "#c62828")
+tap("A", 26, "cap_V−", "#1565c0")
+tap("A", 27, "cap_V+", "#c62828")
+tap("A", 41, "gen_V−", "#1565c0")
+tap("A", 42, "gen_V+", "#c62828")
+tap("J", 41, "cap_I−", "#1565c0")
+tap("J", 42, "cap_I+", "#c62828")
+tap("J", 55, "gen_I−", "#1565c0")
+tap("J", 56, "gen_I+", "#c62828")
 
 # ------------------------------------------------------------------ vrije groepen
 # Groepen van 5 (een halve rij, A-E of F-J) zonder enige poot en niet onder
@@ -549,7 +549,7 @@ rows = [
 	"rood 2\"    G8→G28   GPIO14 = SCK",
 	"blauw 0,6\"  F28→G34  SCK naar rij 34 (schuin)",
 	"bruin 1\"   F9→F19   GPIO13 = MISO",
-	"oranje 3\"  C13→C43  blijft: GPIO44 = CS #2",
+	"oranje 3\"  C13→C43  blijft: GPIO44 = CS #2 (gen)",
 	"geel 4\"    B14→B54  → C14→C54 (B14 is een displaypin)",
 	"grijs 0,8\"  A12→A20  GPIO43 → LV4",
 	"bruin 1\"   E11→E21  GPIO42 → LV3",
@@ -631,8 +631,8 @@ else:
 		"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
 	]
 notes += [
-	"A26/A27 en A41/A42: aansluitpunten spanningsmeting gen en cap (V−/V+);",
-	"J41/J42 en J55/J56: aansluitpunten stroommeting gen en cap (I−/I+).",
+	"A26/A27 en A41/A42: aansluitpunten spanningsmeting cap en gen (V−/V+);",
+	"J41/J42 en J55/J56: aansluitpunten stroommeting cap en gen (I−/I+).",
 	"Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een",
 	"module (gaatjes onder een draadlijf zie je aan de draad erover).",
 	"Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.",

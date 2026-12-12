@@ -81,11 +81,13 @@
 #endif
 #define PIN_SPI_MOSI   10    /* rij 12 -> SDI rij 32, 47, DIN 60 */
 #define PIN_SPI_MISO   13    /* rij 9 -> bruin F9-F19 -> SDO rij 33, 48 */
-#define PIN_CS_GEN     11    /* rij 11 -> CS5460A #1 (rij 31); wissel met
-                                PIN_CS_CAP als #1 bij de condensator zit */
+#define PIN_CS_CAP     11    /* rij 11 -> CS5460A #1 'cap' (rij 31), de
+                                bovenste module, het dichtst bij de
+                                condensator; wissel met PIN_CS_GEN als dat
+                                andersom is */
 #if defined(BOARD_LCD)
 /* gewone T-Display-S3 (LCD): zelfde rijen */
-#define PIN_CS_CAP     44    /* rij 13 (A-E), U0RXD */
+#define PIN_CS_GEN     44    /* rij 13 (A-E) -> CS5460A #2 'gen'; U0RXD */
 #define PIN_CS_POT     43    /* rij 14 (A-E).  U0TXD: de ROM-bootloader
                                 schrijft hier tijdens het opstarten op, dus
                                 de wiper kan dan even verspringen; de
@@ -95,8 +97,9 @@
 #define PIN_PZEM_TX    18    /* rij 12 -> LV4 */
 #define PIN_PZEM_RX    17    /* rij 11 -> LV3 */
 #elif !defined(BOARD_NOTOUCH) && !defined(BOARD_AMOLED_TS)
-#define PIN_CS_CAP     44    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
-                                (rij 46).  U0RXD, alleen ingang tijdens boot */
+#define PIN_CS_GEN     44    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
+                                'gen' (rij 46).  U0RXD, alleen ingang tijdens
+                                boot */
 #define PIN_CS_POT     45    /* rij 14 (A-E) -> geel C14-C54 -> TPL0501
                                 (rij 59).  Strapping (flashspanning): mag bij
                                 reset niet hoog zijn, dus GEEN pull-up.  De
@@ -115,7 +118,8 @@
 #else
 /* oud bord zonder touch, en de AMOLED met touchscreen erop: zelfde rijen,
  * GPIO's een nummer hoger */
-#define PIN_CS_CAP     45    /* rij 13; strapping, CS-module mag geen pull-up
+#define PIN_CS_GEN     45    /* rij 13 -> #2 'gen'; strapping, CS-module mag
+                                geen pull-up
                                 hebben (anders start de flash op 1.8 V) */
 #define PIN_CS_POT     46    /* rij 14; strapping, alleen van belang in
                                 downloadmodus */
@@ -141,7 +145,7 @@
 #endif
 
 /* ---- proef: CS5460A als Ah-teller (docs/CS5460A_Ah_counter.md) ----
- * 0 = uit, 1 = gen (CS5460A #1), 2 = cap (#2).  Kortsluit VIN+ en VIN-
+ * 0 = uit, 1 = gen (CS5460A #2), 2 = cap (#1).  Kortsluit VIN+ en VIN-
  * van die module en verbind ze met GND; de spanning wordt dan digitaal
  * op AH_TEST_VFORCE x volle schaal gezet en de console laat per cyclus
  * V, Irms, P, P/V en de opgetelde Ah zien.  Neem gen: cap levert de

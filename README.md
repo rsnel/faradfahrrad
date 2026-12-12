@@ -29,7 +29,8 @@ Lukt uploaden niet, houd dan BOOT ingedrukt, druk op RST en laat BOOT los.
 Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST816). Zie
 [docs/hardware.md](docs/hardware.md) en `include/config.h`. In het kort:
 
-* SPI: SCK 14, MOSI 10, MISO 13; CS 11 (CS5460A #1), 44 (CS5460A #2), 45 (TPL0501, geen pull-up)
+* SPI: SCK 14, MOSI 10, MISO 13; CS 11 (CS5460A #1 "cap", bovenste module, bij de condensator),
+  44 (CS5460A #2 "gen", onderste module, bij de generator), 45 (TPL0501, geen pull-up)
 * toerental 40, relais 41, PZEM TX 43 / RX 42 (via de levelshifter, PZEM's op 5V)
 * OLED (optioneel) op de I2C-bus van de touch: SDA 3, SCL 2, via JST-connector CN2
 * niet gebruiken: GPIO38 (display-voeding, rij 8 A-E), rij 4 A-E (VBAT), GPIO9 (TE van het display)
@@ -217,5 +218,5 @@ Zonder dat bestand valt de firmware terug op FreeMono. De pictogrammen opnieuw m
 
 Plan voor een Ah-teller in een aftakking van de thuisaccu: [`docs/CS5460A_Ah_counter.md`](docs/CS5460A_Ah_counter.md).
 De firmware heeft een proefstand om de methode te testen: zet in `include/config.h`
-`AH_TEST` op 1 (CS5460A #1, "gen"), kortsluit VIN+ en VIN- van die module naar GND en kijk op
+`AH_TEST` op 1 (CS5460A #2, "gen"), kortsluit VIN+ en VIN- van die module naar GND en kijk op
 de console naar de regels `ah-test:`.

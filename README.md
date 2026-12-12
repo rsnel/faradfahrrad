@@ -50,12 +50,12 @@ DC− (= GND) ────┴───────── VIN−
 
 | onderdeel | waarde | waarom |
 |---|---|---|
-| R1 | 1,5 MΩ (bijv. 1 MΩ + 470 kΩ + 33 kΩ in serie) | beperkt de stroom tot ~20 µA; een kortgesloten R1 is dan nog geen ramp als hij uit meerdere stuks bestaat |
-| R2 | 10 kΩ | deelverhouding (R1+R2)/R2 = 151 : 1 |
+| R1 | 1,5 MΩ (E6/E12/E24), 1 % metaalfilm | beperkt de stroom tot ~20 µA |
+| R2 | 10 kΩ (E6/E12/E24), 1 % metaalfilm | deelverhouding (R1+R2)/R2 = 151 : 1 |
 | C | 100 nF over R2 | onderdrukt pieken en brom; voor een DC-meting kost het niets |
 
 * **Schaal:** 30 V geeft 0,199 V op VIN+; volle schaal (250 mV) zit bij ±37,7 V. Komt de bus
-  hoger, neem dan een grotere R1 (2,2 MΩ geeft 0,25 V pas bij 55 V).
+  hoger, neem dan R1 = 2,2 MΩ (ook standaardreeks): 0,25 V pas bij 55 V, VGAIN 0.00452.
 * **In de firmware:** `GEN_VGAIN` en `CAP_VGAIN` in `include/config.h` zijn R2/(R1+R2) =
   10k / 1M51 = **0.00662**. Andere weerstanden: die verhouding invullen en daarna ijken tegen een
   multimeter.

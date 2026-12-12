@@ -330,6 +330,41 @@ static void meter_cmd(const char *c)
 	}
 }
 
+/* pin <gpio> 0|1: een headerpin vast hoog of laag zetten, om met een
+ * multimeter te zien op welke breadboardrij hij zit.  Alleen pinnen op de
+ * header (geen display- of strappingpinnen); daarna resetten, want de pin
+ * is dan zijn gewone functie kwijt. */
+static void pin_cmd(const char *a)
+{
+	static const int ok[] = { 1, 2, 3, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+		21, 40, 41, 42, 43, 44, 45, 46 };
+	char *end;
+	long g = strtol(a, &end, 10);
+	long v = strtol(end, &end, 10);
+	unsigned i;
+
+	for (i = 0; i < sizeof(ok)/sizeof(ok[0]) && ok[i] != g; i++);
+	if (*end || (v != 0 && v != 1) || i == sizeof(ok)/sizeof(ok[0])) {
+		logln("gebruik: pin <gpio> 0|1 (alleen headerpinnen; "
+				"daarna resetten)");
+		return;
+	}
+#ifdef BOARD_LCD
+	if (g == 15) {
+		logln("pin 15: LCD-voeding, niet aanraken");
+		return;
+	}
+#else
+	if (g == 17 || g == 18 || g == 21) {
+		logf("pin %ld: intern (display/touch) op dit bord\n", g);
+		return;
+	}
+#endif
+	pinMode(g, OUTPUT);
+	digitalWrite(g, v);
+	logf("pin %ld: %ld (vast; reset om terug te gaan)\n", g, v);
+}
+
 static void console_cmd(const char *c)
 {
 	if (!strcmp(c, "cal v") || !strcmp(c, "cal i")) {
@@ -394,6 +429,8 @@ static void console_cmd(const char *c)
 		logln("capest: bewaarde capaciteit gewist, schatting begint opnieuw");
 	} else if (!strcmp(c, "scan stop")) {
 		scan_stop("commando");
+	} else if (!strncmp(c, "pin ", 4)) {
+		pin_cmd(c + 4);
 	} else if (mode_cmd(c)) {
 		/* modus en tabel: mode.cpp */
 	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ') &&

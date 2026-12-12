@@ -351,21 +351,26 @@ void display_update()
 	put(FONT, D_BR, 60, 122, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
 	put(FONT, D_BR, 128, 122, line);
+	/* energie sinds de start */
+	snprintf(line, sizeof(line), "%4.0fWh", st.gen_wh);
+	put(FONT, D_BR, 60, 134, line);
+	snprintf(line, sizeof(line), "%4.0fWh", st.cap_wh);
+	put(FONT, D_BR, 128, 134, line);
 
 	/* off-grid (schakelaar = relais) en de potmeter */
-	hline(0, 127, 128);
-	put(font_mdi, D_BL, 0, 142, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
+	hline(0, 127, 140);
+	put(font_mdi, D_BL, 0, 154, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.offgrid.power));
-	put(FONT, D_BR, 60, 141, line);
-	put(font_mdi, D_BL, 66, 142, IC_KNOB);
+	put(FONT, D_BR, 60, 153, line);
+	put(font_mdi, D_BL, 66, 154, IC_KNOB);
 	snprintf(line, sizeof(line), "%3u", st.pot);
-	put(FONT, D_BR, 128, 141, line);
-	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
 	put(FONT, D_BR, 128, 153, line);
+	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
+	put(FONT, D_BR, 128, 165, line);
 
 	if (st.warning) {
 		fg = TFT_RED;
-		put(FONT, D_BL, 0, 175, st.warning);
+		put(FONT, D_BL, 0, 187, st.warning);
 	}
 
 	canvas.pushSprite(0, 0);

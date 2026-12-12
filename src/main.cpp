@@ -340,6 +340,19 @@ static void console_poll()
 	}
 }
 
+/* energie optellen uit het gemiddelde vermogen van de meetcyclus; na een
+ * gat (herstart van de chip, kalibratie) het eerste stuk overslaan */
+static uint32_t t_gen_wh, t_cap_wh;
+
+static void add_wh(double *wh, float p, uint32_t *t)
+{
+	uint32_t now = millis();
+
+	if (*t && now - *t < 5000 && !isnan(p))
+		*wh += (double)p*(now - *t)/3600000.;
+	*t = now;
+}
+
 /* wifi-wijzigingen meteen melden */
 static void wifi_watch()
 {
@@ -551,6 +564,7 @@ void loop()
 		st.gen_v = meter_gen.vrms;
 		st.gen_i = meter_gen.current;
 		st.gen_p = meter_gen.power;
+		add_wh(&st.gen_wh, st.gen_p, &t_gen_wh);
 #if AH_TEST == 1
 		ah_test(meter_gen);
 #endif
@@ -559,6 +573,7 @@ void loop()
 		st.cap_v = meter_cap.vrms;
 		st.cap_i = meter_cap.current;
 		st.cap_p = meter_cap.power;
+		add_wh(&st.cap_wh, st.cap_p, &t_cap_wh);
 #if AH_TEST == 2
 		ah_test(meter_cap);
 #endif

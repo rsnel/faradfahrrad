@@ -38,8 +38,16 @@
  * Dezelfde bedrading werkt dan met andere GPIO-nummers (zie onder).
  *
  * BOARD_AMOLED_TS (env t-display-s3-amoled-ts): een gewone AMOLED met een
- * touchscreen erop.  Pinnen als BOARD_NOTOUCH (A-E één rij verschoven);
- * de touchcontroller zit op I2C 3/2 en wordt niet gebruikt.
+ * touchscreen erop ("T-AMOLED-1.91 Inch" op de print).  Pinnen als
+ * BOARD_NOTOUCH, volgens de opdruk op de print (foto 12-12-2026):
+ *
+ *   helft F-J: 3:16 4:5V 5:5V 6:GND 7:15 8:14 9:13 10:12 11:11 12:10
+ *              13:3 14:2 15:1 16:3V3
+ *   helft A-E: 3:39 4:VBAT 5:3V3 6:GND 7:GND 8:40 9:41 10:42 11:43 12:44
+ *              13:45 14:46 15:GND 16:GND
+ *
+ * Let op: rij 4 A-E is hier VBAT, niet 3V3.  GPIO38 zit niet op de
+ * header.  De touchcontroller zit op I2C 3/2 en wordt niet gebruikt.
  *
  * BOARD_LCD (env t-display-s3-lcd): de gewone T-Display-S3 met ST7789-LCD
  * (170x320, 8-bit parallel).  Twee headers van 12 pinnen, in rij 5-16:

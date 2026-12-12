@@ -461,15 +461,23 @@ def tap(c, r, label, color):
 	x, y = X(c), Y(r)
 	e(f"<rect x='{x - 6}' y='{y - 6}' width='12' height='12' rx='2' "
 	  f"fill='{color}' stroke='#000' stroke-width='1'/>")
-	e(f"<line x1='{x + 7}' y1='{y}' x2='{X("LO") + 40}' y2='{y}' "
+	if c in "ABCDE":	# label rechts van het bord
+		xe, xt, anchor = X("LO") + 40, X("LO") + 46, "start"
+	else:			# label links van het bord
+		xe, xt, anchor = X("RO") - P*1.6, X("RO") - P*1.9, "end"
+	e(f"<line x1='{x + (7 if xe > x else -7)}' y1='{y}' x2='{xe}' y2='{y}' "
 	  f"stroke='{color}' stroke-width='1.5' stroke-dasharray='3 2'/>")
-	text(X("LO") + 46, y + 4, label, 11, "start", "bold", color)
+	text(xt, y + 4, label, 11, anchor, "bold", color)
 
 
 tap("A", 26, "gen_V−", "#1565c0")
 tap("A", 27, "gen_V+", "#c62828")
 tap("A", 41, "cap_V−", "#1565c0")
 tap("A", 42, "cap_V+", "#c62828")
+tap("J", 41, "gen_I−", "#1565c0")
+tap("J", 42, "gen_I+", "#c62828")
+tap("J", 55, "cap_I−", "#1565c0")
+tap("J", 56, "cap_I+", "#c62828")
 
 # ------------------------------------------------------------------ vrije groepen
 # Groepen van 5 (een halve rij, A-E of F-J) zonder enige poot en niet onder
@@ -623,7 +631,8 @@ else:
 		"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
 	]
 notes += [
-	"A26/A27 en A41/A42: aansluitpunten spanningsmeting gen en cap (V−/V+).",
+	"A26/A27 en A41/A42: aansluitpunten spanningsmeting gen en cap (V−/V+);",
+	"J41/J42 en J55/J56: aansluitpunten stroommeting gen en cap (I−/I+).",
 	"Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een",
 	"module (gaatjes onder een draadlijf zie je aan de draad erover).",
 	"Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.",

@@ -12,6 +12,8 @@
 #define TOPIC_AVAIL	TOPIC_BASE "/status"
 #define TOPIC_POT_CMD	TOPIC_BASE "/number/pot/command"
 #define TOPIC_POT_STATE	TOPIC_BASE "/number/pot/state"
+#define TOPIC_BRIGHT_CMD	TOPIC_BASE "/number/brightness/command"
+#define TOPIC_BRIGHT_STATE	TOPIC_BASE "/number/brightness/state"
 #define TOPIC_HA_STATUS	"homeassistant/status"
 #define TOPIC_CON_IN	TOPIC_BASE "/console/in"
 #define TOPIC_CON_OUT	TOPIC_BASE "/console/out"
@@ -20,6 +22,7 @@ static WiFiClient net;
 static PubSubClient mqtt(net);
 static pot_cb_t pot_cb;
 static cmd_cb_t cmd_cb;
+static bright_cb_t bright_cb;
 static uint32_t last_attempt;
 static bool need_discovery;
 
@@ -109,6 +112,17 @@ static void publish_discovery()
 			"\"ic\":\"mdi:knob\",%s}", dev_json);
 	mqtt.publish("homeassistant/number/" NODE_NAME "/pot/config",
 			payload, true);
+
+	snprintf(payload, sizeof(payload),
+			"{\"name\":\"Display brightness\","
+			"\"uniq_id\":\"" NODE_NAME "_brightness\","
+			"\"cmd_t\":\"" TOPIC_BRIGHT_CMD "\","
+			"\"stat_t\":\"" TOPIC_BRIGHT_STATE "\","
+			"\"min\":0,\"max\":255,\"step\":1,\"mode\":\"slider\","
+			"\"ent_cat\":\"config\","
+			"\"ic\":\"mdi:brightness-6\",%s}", dev_json);
+	mqtt.publish("homeassistant/number/" NODE_NAME "/brightness/config",
+			payload, true);
 }
 
 static void on_message(char *topic, uint8_t *payload, unsigned int len)
@@ -133,15 +147,21 @@ static void on_message(char *topic, uint8_t *payload, unsigned int len)
 		if (v < 0) v = 0;
 		if (v > 255) v = 255;
 		if (pot_cb) pot_cb((uint8_t)v);
+	} else if (!strcmp(topic, TOPIC_BRIGHT_CMD)) {
+		v = lroundf(atof(buf));
+		if (v < 0) v = 0;
+		if (v > 255) v = 255;
+		if (bright_cb) bright_cb((uint8_t)v);
 	} else if (!strcmp(topic, TOPIC_HA_STATUS) && !strcmp(buf, "online")) {
 		need_discovery = true;	/* HA is herstart */
 	}
 }
 
-void ha_begin(pot_cb_t cb, cmd_cb_t cmd)
+void ha_begin(pot_cb_t cb, cmd_cb_t cmd, bright_cb_t bright)
 {
 	pot_cb = cb;
 	cmd_cb = cmd;
+	bright_cb = bright;
 	mqtt.setServer(MQTT_BROKER, MQTT_PORT);
 	mqtt.setBufferSize(768);
 	mqtt.setCallback(on_message);
@@ -168,6 +188,7 @@ void ha_loop()
 		logln("mqtt: verbonden");
 		mqtt.publish(TOPIC_AVAIL, "online", true);
 		mqtt.subscribe(TOPIC_POT_CMD);
+		mqtt.subscribe(TOPIC_BRIGHT_CMD);
 		mqtt.subscribe(TOPIC_HA_STATUS);
 		mqtt.subscribe(TOPIC_CON_IN);
 		need_discovery = true;
@@ -177,6 +198,7 @@ void ha_loop()
 		need_discovery = false;
 		publish_discovery();
 		ha_publish_pot();
+		ha_publish_brightness();
 	}
 	mqtt.loop();
 
@@ -219,4 +241,13 @@ void ha_publish_pot()
 	if (!mqtt.connected()) return;
 	snprintf(val, sizeof(val), "%u", st.pot);
 	mqtt.publish(TOPIC_POT_STATE, val, true);
+}
+
+void ha_publish_brightness()
+{
+	char val[8];
+
+	if (!mqtt.connected()) return;
+	snprintf(val, sizeof(val), "%u", st.brightness);
+	mqtt.publish(TOPIC_BRIGHT_STATE, val, true);
 }

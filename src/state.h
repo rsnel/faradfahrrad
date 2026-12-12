@@ -41,6 +41,7 @@ struct state {
 					 * (negatief = ontladen), verbruikt */
 
 	uint8_t pot;		/* TPL0501 code 0..255 */
+	uint8_t brightness;	/* display 0..255 */
 };
 
 extern struct state st;

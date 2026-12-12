@@ -164,6 +164,8 @@
 #define AH_TEST_VFORCE  0.5f
 
 /* ---- display ---- */
+/* helderheid 0..255 zolang er niets in NVS staat ('helder', HA-slider) */
+#define DISP_BRIGHTNESS 160
 /* staand: 2 = USB-C boven (zoals in de breadboard-tekening), 0 = USB onder */
 #define DISP_ROTATION   2
 

@@ -19,6 +19,7 @@
 class LGFX_LCD : public lgfx::LGFX_Device {
 	lgfx::Panel_ST7789 panel;
 	lgfx::Bus_Parallel8 bus;
+	lgfx::Light_PWM light;
 public:
 	LGFX_LCD()
 	{
@@ -54,6 +55,16 @@ public:
 			cfg.dlen_16bit = false;
 			cfg.bus_shared = false;
 			panel.config(cfg);
+		}
+		{
+			/* backlight GPIO38 met PWM, voor setBrightness() */
+			auto cfg = light.config();
+			cfg.pin_bl = PIN_DISP_EN;
+			cfg.invert = false;
+			cfg.freq = 12000;
+			cfg.pwm_channel = 7;
+			light.config(cfg);
+			panel.setLight(&light);
 		}
 		setPanel(&panel);
 	}
@@ -189,9 +200,8 @@ void display_begin()
 	if (!lcd.init()) logln("display: init mislukt");
 	/* staand; 2 = omgekeerd, USB-C boven zoals in de breadboard-tekening */
 	lcd.setRotation(DISP_ROTATION);
-#ifndef BOARD_LCD
-	lcd.setBrightness(160);		/* AMOLED: helderheid via commando 0x51 */
-#endif
+	/* AMOLED: commando 0x51; LCD: PWM op de backlight */
+	lcd.setBrightness(st.brightness);
 	logf("display: %dx%d\n", lcd.width(), lcd.height());
 
 	lcd.fillScreen(TFT_BLACK);
@@ -323,6 +333,12 @@ static const char *wifi_icon()
 	if (st.wifi_rssi > -70) return IC_WIFI_3;
 	if (st.wifi_rssi > -80) return IC_WIFI_2;
 	return IC_WIFI_1;
+}
+
+void display_brightness(uint8_t level)
+{
+	st.brightness = level;
+	lcd.setBrightness(level);
 }
 
 /* opstartscherm: grote fiets, titel en een statusregel onderaan; blijft

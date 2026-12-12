@@ -111,7 +111,8 @@ ook over een herstart van de ESP heen.
   (on-grid: handschakelaar uit, dan heeft hij geen voeding), dan wordt zijn vermogen `----` en
   blijven trip en tot op de laatst bekende meterstand staan.
 
-Verder: `cap wis` (capaciteitsschatting opnieuw), `scan …` (zie onder).
+Verder: `cap wis` (capaciteitsschatting opnieuw), `helder <0-255>` (helderheid van het display, ook als
+slider "Display brightness" in Home Assistant, bewaard in NVS), `scan …` (zie onder).
 
 ### Modus: vrij of constante spanning (cv)
 

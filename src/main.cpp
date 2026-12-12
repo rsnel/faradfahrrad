@@ -102,6 +102,17 @@ static void pot_set(uint8_t code)
 	pot_write(code, true);
 }
 
+/* helderheid van het display, vanuit HA of de console; in NVS */
+static void brightness_set(uint8_t level)
+{
+	display_brightness(level);
+	/* alleen schrijven als hij verandert (default anders dan level) */
+	if (prefs.getUChar("helder", level ^ 1) != level)
+		prefs.putUChar("helder", level);
+	ha_publish_brightness();
+	logf("helderheid: %u\n", level);
+}
+
 /* potmeter vanuit Home Assistant: een lopende scan gaat dan voor */
 static void pot_from_ha(uint8_t code)
 {
@@ -437,6 +448,14 @@ static void console_cmd(const char *c)
 		logln("capest: bewaarde capaciteit gewist, schatting begint opnieuw");
 	} else if (!strcmp(c, "scan stop")) {
 		scan_stop("commando");
+	} else if (!strncmp(c, "helder ", 7)) {
+		char *end;
+		long v = strtol(c + 7, &end, 10);
+
+		if (end == c + 7 || *end || v < 0 || v > 255)
+			logln("gebruik: helder <0-255>");
+		else
+			brightness_set(v);
 	} else if (!strncmp(c, "pin ", 4)) {
 		pin_cmd(c + 4);
 	} else if (mode_cmd(c)) {
@@ -467,7 +486,8 @@ static void console_cmd(const char *c)
 				"cal vschaal gen|cap <V>, cal ischaal gen|cap <A>, "
 				"cal shunt gen|cap <mV> <mOhm>, cal rshunt gen|cap "
 				"<mOhm>, cal toon, cal wis, trip wis [on|off], tot wis "
-				"[on|off], tot zet on|off <Wh>, cap wis, modus [vrij|cv "
+				"[on|off], tot zet on|off <Wh>, cap wis, helder <0-255>, "
+				"modus [vrij|cv "
 				"[V]], tabel [toon|wis|neem|zet <code> <W>], "
 				"scan [van tot stap nul_s "
 				"wacht_s meet_s], scan stop\n", c);
@@ -716,6 +736,9 @@ void setup()
 	/* display meteen aan (opstartscherm), niet pas na het wachten op de
 	 * monitor hieronder: zonder pc duurt dat wachten de volle 3 s */
 	if (board_ok) {
+		/* NVS al hier: de helderheid is nodig voor display_begin() */
+		prefs.begin("faradfahrrad", false);
+		st.brightness = prefs.getUChar("helder", DISP_BRIGHTNESS);
 		display_begin();
 		display_splash("opstarten");
 	}
@@ -748,7 +771,6 @@ void setup()
 				"draadje H8-H10 hoort alleen bij het LCD-bord. GPIO12 "
 				"blijft ingang, maar haal het draadje weg.");
 	/* offsetkalibratie uit NVS; begin() schrijft hem in de chips */
-	prefs.begin("faradfahrrad", false);
 	/* totaaltellers: zonder bewaarde stand on-grid zoals de oude
 	 * firmware (meterstand + TOTAL_OFFSET_WH), off-grid de meterstand */
 	st.on.tot0 = prefs.getInt("on_tot0", -(int32_t)TOTAL_OFFSET_WH);
@@ -798,7 +820,7 @@ void setup()
 	wifi_begin();
 	ota_begin();
 	scan_begin(pot_set);
-	ha_begin(pot_from_ha, console_cmd);
+	ha_begin(pot_from_ha, console_cmd, brightness_set);
 	logln("setup klaar; console: 'cal v', 'cal i', 'cal vschaal gen|cap <V>', "
 			"'cal ischaal gen|cap <A>', 'cal shunt gen|cap <mV> <mOhm>', "
 			"'cal rshunt gen|cap <mOhm>', 'cal toon', 'cal wis'");

@@ -339,10 +339,12 @@ void display_splash(const char *msg)
 	yoff = 0;
 	fg = COL_HEAD;
 	put(font_mdi_splash, D_BC, 64, c - 6, IC_BICYCLE);
-	put(FONT, D_BC, 64, c + 14, "Fa(hr)rad");
-	hline(30, 97, c + 19);
+	put(FONT, D_BC, 64, c + 14, "Farad");
+	put(FONT, D_BC, 64, c + 27, "Fahrrad");
+	hline(30, 97, c + 32);
 	fg = COL_REST;
-	put(FONT_SMALL, D_BC, 64, c + 32, "dynamo-hometrainer");
+	put(FONT, D_BC, 64, c + 47, "netstroom-");
+	put(FONT, D_BC, 64, c + 60, "hometrainer");
 	if (msg) put(FONT_SMALL, D_BC, 64, h - 22, msg);
 	fg = lgfx::color565(0x60, 0x60, 0x60);
 	put(FONT_SMALL, D_BC, 64, h - 8, "bord " BOARD_ID ", GPLv3");

@@ -179,6 +179,7 @@ uit `include/secrets.h`), ook in de veilige stand. Per bord een eigen env:
     pio run -e ota-lcd -t upload        # gewone T-Display-S3 (LCD)
     pio run -e ota -t upload            # AMOLED Touch
     pio run -e ota-notouch -t upload    # oude AMOLED zonder touch
+    pio run -e ota-amoled-ts -t upload  # gewone AMOLED met touchscreen erop
 
 `upload_port` in `platformio.ini` is `faradfahrrad.iot.snel.it`; pas dat aan of gebruik het
 IP-adres (`--upload-port 192.168.4.7`). Het bord moet wel met de wifi verbonden zijn.

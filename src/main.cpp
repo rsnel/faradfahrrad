@@ -149,50 +149,58 @@ static void ah_test(CS5460A &m)
 #ifndef MAC_NOTOUCH
 #define MAC_NOTOUCH	""
 #endif
+#ifndef MAC_AMOLED_TS
+#define MAC_AMOLED_TS	""
+#endif
 #ifndef MAC_LCD
 #define MAC_LCD		""
 #endif
 
 static bool board_ok;
 static char board_mac[18];
-static const char *board_found = "";
+static int board_found = -1;	/* index in boards[], -1 = onbekend */
+
+static const struct {
+	const char *id, *env, *macname, *mac;
+} boards[] = {
+	{ "touch", "t-display-s3", "TOUCH", MAC_TOUCH },
+	{ "notouch", "t-display-s3-notouch", "NOTOUCH", MAC_NOTOUCH },
+	{ "amoled-ts", "t-display-s3-amoled-ts", "AMOLED_TS", MAC_AMOLED_TS },
+	{ "lcd", "t-display-s3-lcd", "LCD", MAC_LCD },
+};
+#define N_BOARDS	(int)(sizeof(boards)/sizeof(boards[0]))
 
 /* MAC uit de eFuses vergelijken met de bekende borden; raakt geen pin aan */
 static bool board_check()
 {
-	static const struct { const char *id, *mac; } known[] = {
-		{ "touch", MAC_TOUCH },
-		{ "notouch", MAC_NOTOUCH },
-		{ "lcd", MAC_LCD },
-	};
 	uint8_t m[6];
-	unsigned i;
+	int i;
 
 	esp_efuse_mac_get_default(m);
 	snprintf(board_mac, sizeof(board_mac), "%02x:%02x:%02x:%02x:%02x:%02x",
 			m[0], m[1], m[2], m[3], m[4], m[5]);
-	for (i = 0; i < sizeof(known)/sizeof(known[0]); i++)
-		if (known[i].mac[0] && !strcasecmp(known[i].mac, board_mac))
-			board_found = known[i].id;
-	return !strcmp(board_found, BOARD_ID);
+	for (i = 0; i < N_BOARDS; i++)
+		if (boards[i].mac[0] && !strcasecmp(boards[i].mac, board_mac))
+			board_found = i;
+	return board_found >= 0 && !strcmp(boards[board_found].id, BOARD_ID);
 }
 
 static void safe_mode_msg()
 {
-	if (board_found[0])
+	int i;
+
+	if (board_found >= 0) {
 		logf("VEILIGE STAND: dit is het bord '%s', maar deze build "
 				"is voor '%s'. Flash: pio run -e %s -t upload\n",
-				board_found, BOARD_ID,
-				!strcmp(board_found, "lcd") ? "t-display-s3-lcd" :
-				!strcmp(board_found, "notouch") ?
-				"t-display-s3-notouch" : "t-display-s3");
-	else
-		logf("VEILIGE STAND: onbekend bord (MAC %s). Is dit het "
-				"bord '%s', zet dan in include/secrets.h:\n"
-				"  #define MAC_%s \"%s\"\n", board_mac, BOARD_ID,
-				!strcmp(BOARD_ID, "lcd") ? "LCD" :
-				!strcmp(BOARD_ID, "notouch") ? "NOTOUCH" : "TOUCH",
-				board_mac);
+				boards[board_found].id, BOARD_ID,
+				boards[board_found].env);
+		return;
+	}
+	for (i = 0; i < N_BOARDS && strcmp(boards[i].id, BOARD_ID); i++);
+	logf("VEILIGE STAND: onbekend bord (MAC %s). Is dit het bord '%s', "
+			"zet dan in include/secrets.h:\n  #define MAC_%s \"%s\"\n",
+			board_mac, BOARD_ID, i < N_BOARDS ? boards[i].macname : "?",
+			board_mac);
 }
 
 #ifndef BOARD_LCD
@@ -718,7 +726,7 @@ void setup()
 	delay(200);
 	logf("Fa(hr)rad start, reset reason %d\n", (int)esp_reset_reason());
 	logf("build %s, bord %s (MAC %s)\n", BOARD_ID,
-			board_found[0] ? board_found : "onbekend", board_mac);
+			board_found >= 0 ? boards[board_found].id : "onbekend", board_mac);
 	if (!board_ok) {
 		safe_mode_msg();
 		wifi_begin();

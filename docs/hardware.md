@@ -223,7 +223,8 @@ CN2; de touch-controller zit op 0x15, dus er is geen adresconflict.
 
 Het bord zonder touch heeft op helft A-E een andere pinvolgorde dan de Touch-versie (rij 3-16):
 39, 3V3, 3V3, GND, GND, 40, 41, 42, 43, 44, 45, 46, GND, GND. GPIO40 t/m 46 zitten daar één rij
-dichter bij de USB. De bedrading blijft hetzelfde; flash dan `pio run -e t-display-s3-notouch -t upload`.
+dichter bij de USB. De bedrading blijft hetzelfde; flash dan `pio run -e t-display-s3-notouch -t upload`. Een gewone AMOLED met een touchscreen erop heeft dezelfde
+pinvolgorde: `pio run -e t-display-s3-amoled-ts -t upload` (MAC in `MAC_AMOLED_TS`).
 Die build gebruikt voor dezelfde rijen: toerental 41, relais 42, PZEM RX 43, PZEM TX 44,
 CS CS5460A #2 45, CS potmeter 46. Rij 4 en 8 (A-E) zijn op dat bord 3V3 en GPIO40; daar zit niets op.
 
@@ -257,7 +258,7 @@ potmeter kan dan even verspringen; de firmware zet hem direct daarna goed.
 
 Een build voor het verkeerde bord kan het display kapotmaken (de LCD-build stuurt bijvoorbeeld
 GPIO8/9 aan, op de AMOLED uitgangen van het display). Daarom vergelijkt de firmware bij het
-opstarten, voordat hij ook maar één pin aanraakt, het MAC-adres met `MAC_TOUCH`, `MAC_NOTOUCH` en
+opstarten, voordat hij ook maar één pin aanraakt, het MAC-adres met `MAC_TOUCH`, `MAC_NOTOUCH`, `MAC_AMOLED_TS` en
 `MAC_LCD` in `include/secrets.h`:
 
 * hoort het MAC bij het bord van deze build: normaal opstarten;

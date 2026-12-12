@@ -37,6 +37,10 @@
  *
  * Dezelfde bedrading werkt dan met andere GPIO-nummers (zie onder).
  *
+ * BOARD_AMOLED_TS (env t-display-s3-amoled-ts): een gewone AMOLED met een
+ * touchscreen erop.  Pinnen als BOARD_NOTOUCH (A-E één rij verschoven);
+ * de touchcontroller zit op I2C 3/2 en wordt niet gebruikt.
+ *
  * BOARD_LCD (env t-display-s3-lcd): de gewone T-Display-S3 met ST7789-LCD
  * (170x320, 8-bit parallel).  Twee headers van 12 pinnen, in rij 5-16:
  *
@@ -54,7 +58,7 @@
 
 /* ---- bordherkenning ----
  * Elke build hoort bij één bord.  Bij het opstarten vergelijkt de firmware
- * het MAC-adres (eFuse) met MAC_TOUCH, MAC_NOTOUCH en MAC_LCD uit
+ * het MAC-adres (eFuse) met MAC_TOUCH, MAC_NOTOUCH, MAC_AMOLED_TS en MAC_LCD uit
  * include/secrets.h.  Hoort het MAC bij een ander bord, of bij geen enkel
  * bord, dan raakt de firmware geen display- of headerpin aan: alleen wifi
  * en OTA, zodat je de goede firmware kunt flashen ("veilige stand"). */
@@ -62,6 +66,8 @@
 #define BOARD_ID        "lcd"
 #elif defined(BOARD_NOTOUCH)
 #define BOARD_ID        "notouch"
+#elif defined(BOARD_AMOLED_TS)
+#define BOARD_ID        "amoled-ts"
 #else
 #define BOARD_ID        "touch"
 #endif
@@ -88,7 +94,7 @@
 #define PIN_RELAY      21    /* rij 10 */
 #define PIN_PZEM_TX    18    /* rij 12 -> LV4 */
 #define PIN_PZEM_RX    17    /* rij 11 -> LV3 */
-#elif !defined(BOARD_NOTOUCH)
+#elif !defined(BOARD_NOTOUCH) && !defined(BOARD_AMOLED_TS)
 #define PIN_CS_CAP     44    /* rij 13 (A-E) -> oranje C13-C43 -> CS5460A #2
                                 (rij 46).  U0RXD, alleen ingang tijdens boot */
 #define PIN_CS_POT     45    /* rij 14 (A-E) -> geel C14-C54 -> TPL0501
@@ -107,7 +113,8 @@
 #define PIN_PZEM_RX    42    /* rij 11 A-E -> bruin E11-E21 -> LV3; HV3 ->
                                 groen I21-I26 -> dupont F26 <- TX van de PZEM's */
 #else
-/* oud bord zonder touch: zelfde rijen, GPIO's een nummer hoger */
+/* oud bord zonder touch, en de AMOLED met touchscreen erop: zelfde rijen,
+ * GPIO's een nummer hoger */
 #define PIN_CS_CAP     45    /* rij 13; strapping, CS-module mag geen pull-up
                                 hebben (anders start de flash op 1.8 V) */
 #define PIN_CS_POT     46    /* rij 14; strapping, alleen van belang in

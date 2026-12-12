@@ -30,6 +30,7 @@
 #include "display.h"
 #include "ha_mqtt.h"
 #include "scan.h"
+#include "capest.h"
 
 struct state st;
 
@@ -317,6 +318,11 @@ static void console_cmd(const char *c)
 		m->valid = false;
 		logf("%s: IGAIN %.6f (shunt %.4f mOhm)\n", which, m->igain, mohm);
 		cal_save();
+	} else if (!strcmp(c, "cap wis")) {
+		prefs.remove("cap_farad");
+		capest_begin(CAP_FARAD_INIT);
+		st.cap_farad = capest_farad();
+		logln("capest: bewaarde capaciteit gewist, schatting begint opnieuw");
 	} else if (!strcmp(c, "scan stop")) {
 		scan_stop("commando");
 	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ')) {
@@ -383,6 +389,40 @@ static void add_wh(double *wh, float p, uint32_t *t, const char *name)
 	*t = now;
 }
 
+/* Per meetcyclus van "cap": capaciteitsschatting bijwerken en de energie
+ * t.o.v. CAP_ZERO_V uitrekenen.  Gemiddelde stroom = P/V (met teken), niet
+ * de RMS-stroom. */
+static void cap_cycle()
+{
+	static uint32_t t_save;
+	static float saved = NAN;
+	float v = meter_cap.vrms, i;
+	float ic = meter_cap.vrms > 0 ? meter_cap.power/meter_cap.vrms : NAN;
+
+#if CAP_CHARGE == 1
+	float ig = meter_gen.valid && meter_gen.vrms > 0 ?
+		meter_gen.power/meter_gen.vrms : NAN;
+
+	i = ig - ic;
+#else
+	i = ic;
+#endif
+	capest_update(i, v, CYCLE_S);
+	st.cap_farad = capest_farad();
+	st.cap_e_wh = isnan(st.cap_farad) || isnan(st.sysv) ? NAN :
+		st.cap_farad/2*(st.sysv*st.sysv - CAP_ZERO_V*CAP_ZERO_V)/3600;
+
+	/* schatting af en toe bewaren (niet bij elke cyclus: flash slijt) */
+	if (!isnan(st.cap_farad) && millis() - t_save > 600000UL &&
+			!(fabsf(st.cap_farad - saved) < 0.01f*saved)) {
+		t_save = millis();
+		saved = st.cap_farad;
+		prefs.putFloat("cap_farad", saved);
+		logf("capest: C = %.4f F (%d cycli), bewaard\n", saved,
+				capest_samples());
+	}
+}
+
 /* wifi-wijzigingen meteen melden */
 static void wifi_watch()
 {
@@ -412,6 +452,8 @@ static void print_status()
 			MQTT_BROKER, MQTT_PORT, st.mqtt_ok ? "ok" : "--",
 			st.pot, st.gen_ok ? "ok" : "--", st.cap_ok ? "ok" : "--",
 			st.sysv);
+	logf("        condensator: C %.4f F (%d cycli), E %+.2f Wh t.o.v. %.1f V\n",
+			st.cap_farad, capest_samples(), st.cap_e_wh, CAP_ZERO_V);
 	if (meter_gen.ok) meter_gen.report();
 	if (meter_cap.ok) meter_cap.report();
 }
@@ -552,6 +594,9 @@ void setup()
 	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
 	meter_cap.voff = prefs.getUInt("cap_voff", 0);
 	meter_cap.ioff = prefs.getUInt("cap_ioff", 0);
+	capest_begin(prefs.getFloat("cap_farad", CAP_FARAD_INIT));
+	st.cap_farad = capest_farad();
+	st.cap_e_wh = NAN;
 	meter_gen.set_gain(prefs.getFloat("gen_vgain", GEN_VGAIN),
 			prefs.getFloat("gen_igain", GEN_IGAIN));
 	meter_cap.set_gain(prefs.getFloat("cap_vgain", CAP_VGAIN),
@@ -625,6 +670,7 @@ void loop()
 		st.cap_i = meter_cap.current;
 		st.cap_p = meter_cap.power;
 		add_wh(&st.cap_wh, st.cap_p, &t_cap_wh, "cap");
+		cap_cycle();
 #if AH_TEST == 2
 		ah_test(meter_cap);
 #endif

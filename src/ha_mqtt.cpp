@@ -61,6 +61,8 @@ static const struct ha_sensor sensors[] = {
 	{ "dc_cap_voltage", "DC Capacitor Voltage", "V", "voltage", "measurement", 2, &st.cap_v },
 	{ "dc_cap_current", "DC Capacitor Current", "A", "current", "measurement", 3, &st.cap_i },
 	{ "dc_cap_power", "DC Capacitor Power", "W", "power", "measurement", 1, &st.cap_p },
+	{ "cap_energy", "Capacitor Energy", "Wh", "energy", "measurement", 2, &st.cap_e_wh },
+	{ "cap_farad", "Capacitor Capacitance", "F", NULL, "measurement", 3, &st.cap_farad },
 };
 #define N_SENSORS (sizeof(sensors)/sizeof(sensors[0]))
 

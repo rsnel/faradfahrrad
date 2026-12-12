@@ -191,6 +191,19 @@
 #define VDIFF_MAX_V     0.5f
 #define VDIFF_MAX_REL   0.03f
 
+/* ---- energie in de condensator ----
+ * Op het display staat bij "cap" de energie in de condensator ten opzichte
+ * van CAP_ZERO_V (het 0%-punt van de oude laadbalk): E = C/2 (V^2 - V0^2),
+ * negatief eronder, positief erboven.  C schat de firmware zelf (capest.h);
+ * CAP_FARAD_INIT is de beginwaarde zolang er nog geen schatting in NVS
+ * staat (0 = onbekend).
+ * CAP_CHARGE: welke stroom gaat de condensator in?
+ *   0 = de stroom die meter "cap" meet (shunt in de condensatortak)
+ *   1 = gen - cap ("cap" meet wat er naar de omvormers gaat) */
+#define CAP_ZERO_V      21.0f
+#define CAP_FARAD_INIT  0.0f
+#define CAP_CHARGE      0
+
 /* ---- TPL0501 ----
  * De chip start zelf altijd op 0x80 (midden); de firmware zet hem zo
  * vroeg mogelijk in setup() op POT_BOOT_CODE.  Code 0 = wiper bij L:

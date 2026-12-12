@@ -254,16 +254,20 @@ static void block(float x0, float x1, float y0, float y1)
 }
 
 /* Wh met zoveel decimalen als in de kolom past (6 tekens incl. "Wh"):
- * 1.23Wh, 12.3Wh, 123Wh */
-static const char *fmt_wh(char *buf, size_t n, double wh)
+ * 1.23Wh, 12.3Wh, 123Wh; met plus: altijd een teken (+1.2Wh, -12Wh) */
+static const char *fmt_wh(char *buf, size_t n, double wh, bool plus = false)
 {
 	int d;
 
+	if (isnan(wh)) {
+		snprintf(buf, n, "?Wh");
+		return buf;
+	}
 	for (d = 2; d > 0; d--) {
-		snprintf(buf, n, "%.*fWh", d, wh);
+		snprintf(buf, n, plus ? "%+.*fWh" : "%.*fWh", d, wh);
 		if (strlen(buf) <= 6) return buf;
 	}
-	snprintf(buf, n, "%.0fWh", wh);
+	snprintf(buf, n, plus ? "%+.0fWh" : "%.0fWh", wh);
 	return buf;
 }
 
@@ -367,7 +371,8 @@ void display_update()
 	put(FONT, D_BR, 128, 110, line);
 	/* energie sinds de start */
 	put(FONT, D_BR, 60, 122, fmt_wh(line, sizeof(line), st.gen_wh));
-	put(FONT, D_BR, 128, 122, fmt_wh(line, sizeof(line), st.cap_wh));
+	/* cap: energie in de condensator t.o.v. CAP_ZERO_V (0% van de balk) */
+	put(FONT, D_BR, 128, 122, fmt_wh(line, sizeof(line), st.cap_e_wh, true));
 
 	/* off-grid (schakelaar = relais) en de potmeter */
 	hline(0, 127, 128);
@@ -379,6 +384,14 @@ void display_update()
 	put(FONT, D_BR, 128, 141, line);
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
 	put(FONT, D_BR, 128, 153, line);
+	/* geschatte capaciteit */
+	if (isnan(st.cap_farad))
+		snprintf(line, sizeof(line), "C ?F");
+	else
+		snprintf(line, sizeof(line), "C%.*fF",
+				st.cap_farad < 10 ? 2 : st.cap_farad < 100 ? 1 : 0,
+				st.cap_farad);
+	put(FONT, D_BL, 0, 153, line);
 
 	/* meldingen onder elkaar */
 	{

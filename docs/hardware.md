@@ -281,7 +281,7 @@ voeding) steeds aan. Daarom:
 |---|---|---|---|---|
 | RESET (F-J) | rij 30 | rij 45 | VD+ (3V3) van dezelfde module | grijs 0,8" G30→E37, G45→E52, schuin onder de module door |
 | MODE (A-E) | rij 31 | rij 46 | GND-pinrij van de module | groen 0,5" B31→B36, B46→B51 |
-| PFMON (A-E) | rij 32 | rij 47 | 3V3-rail | geel 0,4" A32→LI32, A47→LI47 |
+| PFMON (A-E) | rij 32 | rij 47 | 3V3-rail | geel 0,4" A32→LI33, A47→LI47 |
 
 RESET niet naar de 5V-rail: die pin hoort bij het VD+-domein (3,3 V). De grijze draden moeten erin
 voordat de modules erop gaan; G45 zit onder het lijf van de witte G38→G47.

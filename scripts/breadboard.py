@@ -122,6 +122,14 @@ def board():
 
 # ------------------------------------------------------------------ draden
 VSEG = []	# getekende verticale draden: (x, ymin, ymax)
+LEGS = {}	# bezette gaatjes: (kolom, rij) -> wat erin zit
+
+
+def leg(c, r, what):
+	"""één poot per gaatje: bij een dubbele melding op stderr"""
+	if (c, r) in LEGS:
+		sys.stderr.write(f"LET OP: {c}{r} dubbel: {LEGS[(c, r)]} en {what}\n")
+	LEGS[(c, r)] = what
 
 
 def wire(c1, r1, c2, r2, color, status="bestaand", flex=None, label=None):
@@ -130,6 +138,9 @@ def wire(c1, r1, c2, r2, color, status="bestaand", flex=None, label=None):
 		if status == "weg":
 			return
 		status = "bestaand"
+	if status != "weg" and not flex:
+		leg(c1, r1, f"{color} {c1}{r1}-{c2}{r2}")
+		leg(c2, r2, f"{color} {c1}{r1}-{c2}{r2}")
 	x1, y1, x2, y2 = X(c1), Y(r1), X(c2), Y(r2)
 	col = WIRE.get(color, color)
 	op = " stroke-opacity='0.3'" if status == "weg" else ""
@@ -213,6 +224,7 @@ def capacitor(c1, r1, c2, r2, label, at=0.5):
 
 def dupont(c, r, tx, ty, label, color="#333"):
 	"""losse draad van de breadboard af, naar een label"""
+	leg(c, r, f"dupont {label}")
 	x, y = X(c), Y(r)
 	e(f"<path d='M {x} {y} C {(x + tx) / 2} {y} {(x + tx) / 2} {ty} {tx} {ty}' "
 	  f"fill='none' stroke='{color}' stroke-width='2.5' stroke-dasharray='6 3'/>")
@@ -234,6 +246,7 @@ def module(c0, c1, r0, r1, title, fill="#1d1d1d", op=0.55, tcol="#fff"):
 
 def pins(c, rows, names, side, tcol="#fff"):
 	for r, n in zip(rows, names):
+		leg(c, r, f"pin {n}")
 		x, y = X(c), Y(r)
 		if DRADEN:	# alleen aangeven waar later een pin komt
 			e(f"<rect x='{x - 5.5}' y='{y - 5.5}' width='11' height='11' fill='none' "
@@ -354,7 +367,8 @@ wire("G", 45, "E", 52, "grijs", "nieuw")
 wire("B", 31, "B", 36, "groen", "nieuw")
 wire("B", 46, "B", 51, "groen", "nieuw")
 # PFMON hoog (anders staat LSD, lage voeding, steeds aan): naar 3V3
-wire("A", 32, "LI", 32, "geel", "nieuw")
+# LI32 is bezet door het oranje railbrugje 29-32: schuin naar LI33
+wire("A", 32, "LI", 33, "geel", "nieuw")
 wire("A", 47, "LI", 47, "geel", "nieuw")
 
 # --- modules
@@ -487,7 +501,7 @@ rows = [
 	"grijs 0,8\"  G30→E37, G45→E52  RESET → VD+ (3V3), schuin",
 	"I2C         rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J: blauwe rondjes",
 	"groen 0,5\"  B31→B36, B46→B51  MODE → GND",
-	"geel 0,4\"   A32→LI32, A47→LI47  PFMON → 3V3",
+	"geel 0,4\"   A32→LI33, A47→LI47  PFMON → 3V3",
 	"dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)",
 	"dupont      5V/GND-rails → PZEM's en potmeter",
 	"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
@@ -507,7 +521,7 @@ if LCD:
 		"voeding   J5 5V, J6 GND, A5 3V3, A7 GND: klopt zo",
 		"I2C       rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J (blauwe rondjes)",
 		"CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,",
-		"          B46-B51), PFMON hoog (A32-LI32, A47-LI47)",
+		"          B46-B51), PFMON hoog (A32-LI33, A47-LI47)",
 		"firmware: pio run -e t-display-s3-lcd -t upload",
 		"H8-H10 weghalen als de Touch-versie erin gaat",
 	]
@@ -527,7 +541,7 @@ elif NIEUW:
 		"voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V",
 		"I2C       rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J (blauwe rondjes)",
 		"CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,",
-		"          B46-B51), PFMON hoog (A32-LI32, A47-LI47)",
+		"          B46-B51), PFMON hoog (A32-LI33, A47-LI47)",
 		"          PZEM's 5V/GND en potmeter VCC/GND via dupont",
 		"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
 	]

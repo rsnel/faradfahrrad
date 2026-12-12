@@ -13,6 +13,7 @@
 
 /* registers */
 #define REG_CONFIG	0x00
+#define REG_VDCOFF	0x03	/* DC-offset spanning, 2-complement, -1..1 */
 #define REG_CYCLE_COUNT	0x05
 #define REG_E		0x0A
 #define REG_IRMS	0x0B
@@ -33,7 +34,7 @@ static const SPISettings cs_spi(1000000, MSBFIRST, SPI_MODE0);
 
 CS5460A::CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50)
 	: ok(false), valid(false), vrms(NAN), irms(NAN), power(NAN),
-	  current(NAN), status(0), spi(spi), cs(cs), vgain(vgain),
+	  current(NAN), status(0), vforce(NAN), spi(spi), cs(cs), vgain(vgain),
 	  igain(igain), gain50(gain50)
 {
 	float ifs = gain50 ? 0.10f : 0.25f;	/* zoals de ESPHome-component */
@@ -121,6 +122,17 @@ bool CS5460A::begin()
 	write(REG_CONFIG, CFG_K1 | (gain50 ? CFG_GI_50X : 0));
 	write(REG_CYCLE_COUNT, CS5460_CYCLE_COUNT);
 	write(REG_STATUS, 0xFFFFFF);	/* alle vlaggen wissen */
+	if (!isnan(vforce)) {
+		int32_t off = (int32_t)(vforce*8388608.f);
+
+		if (off > 0x7FFFFF) off = 0x7FFFFF;
+		if (off < -0x800000) off = -0x800000;
+		write(REG_VDCOFF, (uint32_t)off & 0xFFFFFF);
+		Serial.printf("cs5460a cs=%d: spanning geforceerd op %.3f FS "
+				"(VDCoff schrijven %06lx, terug %06lx)\n", cs, vforce,
+				(unsigned long)((uint32_t)off & 0xFFFFFF),
+				(unsigned long)read(REG_VDCOFF));
+	}
 	cmd(CMD_POWER_UP);
 	cmd(CMD_START_CONT);
 

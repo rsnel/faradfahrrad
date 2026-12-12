@@ -17,6 +17,13 @@ public:
 	CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50);
 
 	bool begin();		/* true als de chip antwoordt */
+
+	/* Ah-teller-proef (docs/CS5460A_Ah_counter.md): spanningsingang op
+	 * 0 V, vaste spanning via het DC-offsetregister, als fractie van de
+	 * volle schaal (-1..1).  Aanroepen vóór begin(); begin() schrijft hem
+	 * na elke reset opnieuw.  NAN = uit. */
+	void force_voltage(float frac) { vforce = frac; }
+	float vforce;
 	bool poll();		/* true als er een nieuwe meetcyclus binnen is */
 
 	bool ok;		/* chip gevonden en geïnitialiseerd */

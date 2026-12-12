@@ -94,6 +94,23 @@ static void wifi_begin()
 	WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 }
 
+#if AH_TEST
+/* Ah-teller-proef: met een vaste (geforceerde) spanning is P/V de
+ * gemiddelde stroom over de cyclus, met teken; die tellen we op */
+static void ah_test(CS5460A &m)
+{
+	static uint32_t prev;
+	static double ah;
+	uint32_t now = millis();
+	float iavg = m.vrms > 0 ? m.power/m.vrms : NAN;
+
+	if (prev && !isnan(iavg)) ah += (double)iavg*(now - prev)/3600000.;
+	prev = now;
+	Serial.printf("ah-test: V %.4f  Irms %.4f A  P %.4f W  P/V %.4f A  "
+			"%.6f Ah\n", m.vrms, m.irms, m.power, iavg, ah);
+}
+#endif
+
 /* wifi-wijzigingen meteen melden */
 static void wifi_watch()
 {
@@ -202,6 +219,11 @@ void setup()
 	pot.begin(POT_BOOT_CODE);
 	st.pot = POT_BOOT_CODE;
 	Serial.printf("pot: %u (opstartwaarde)\n", st.pot);
+#if AH_TEST == 1
+	meter_gen.force_voltage(AH_TEST_VFORCE);
+#elif AH_TEST == 2
+	meter_cap.force_voltage(AH_TEST_VFORCE);
+#endif
 	st.gen_ok = meter_gen.begin();
 	st.cap_ok = meter_cap.begin();
 
@@ -235,11 +257,17 @@ void loop()
 		st.gen_v = meter_gen.vrms;
 		st.gen_i = meter_gen.current;
 		st.gen_p = meter_gen.power;
+#if AH_TEST == 1
+		ah_test(meter_gen);
+#endif
 	}
 	if (meter_cap.poll()) {
 		st.cap_v = meter_cap.vrms;
 		st.cap_i = meter_cap.current;
 		st.cap_p = meter_cap.power;
+#if AH_TEST == 2
+		ah_test(meter_cap);
+#endif
 	}
 	/* niet gevonden bij opstarten (bijv. 5V-kant nog niet gevoed)? later opnieuw */
 	if (now - t_retry >= 10000) {

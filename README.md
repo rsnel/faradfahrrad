@@ -62,3 +62,10 @@ Het display gebruikt de indeling van de oude OLED, met Courier New en Material D
 
 Zonder dat bestand valt de firmware terug op FreeMono. De pictogrammen opnieuw maken:
 `python3 scripts/mkfont.py mdi materialdesignicons-webfont.ttf > include/font_mdi.h`.
+
+## Zijproject: CS5460A als Ah-teller
+
+Plan voor een Ah-teller in een aftakking van de thuisaccu: [`docs/CS5460A_Ah_counter.md`](docs/CS5460A_Ah_counter.md).
+De firmware heeft een proefstand om de methode te testen: zet in `include/config.h`
+`AH_TEST` op 1 (CS5460A #1, "gen"), kortsluit VIN+ en VIN- van die module naar GND en kijk op
+de console naar de regels `ah-test:`.

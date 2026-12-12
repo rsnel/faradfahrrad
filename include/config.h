@@ -117,6 +117,17 @@
 #define PIN_TOUCH_INT  21    /* CST816, nog niet gebruikt */
 #endif
 
+/* ---- proef: CS5460A als Ah-teller (docs/CS5460A_Ah_counter.md) ----
+ * 0 = uit, 1 = gen (CS5460A #1), 2 = cap (#2).  Kortsluit VIN+ en VIN-
+ * van die module en verbind ze met GND; de spanning wordt dan digitaal
+ * op AH_TEST_VFORCE x volle schaal gezet en de console laat per cyclus
+ * V, Irms, P, P/V en de opgetelde Ah zien.  Neem gen: cap levert de
+ * systeemspanning voor het relais. */
+#ifndef AH_TEST
+#define AH_TEST         0
+#endif
+#define AH_TEST_VFORCE  0.5f
+
 /* ---- display ---- */
 /* staand: 2 = USB-C boven (zoals in de breadboard-tekening), 0 = USB onder */
 #define DISP_ROTATION   2

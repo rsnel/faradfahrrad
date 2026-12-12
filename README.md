@@ -34,6 +34,46 @@ Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST81
 * OLED (optioneel) op de I2C-bus van de touch: SDA 3, SCL 2, via JST-connector CN2
 * niet gebruiken: GPIO38 (display-voeding, rij 8 A-E), rij 4 A-E (VBAT), GPIO9 (TE van het display)
 
+## Spanningsdeler voor de CS5460A's
+
+De spanningsingang van de CS5460A (VIN+ tegen VIN−) kan maximaal ±250 mV aan en moet dicht bij
+de GND van de module blijven. Elke module ("gen" direct na de brugcel, "cap" bij de condensator)
+krijgt daarom een eigen deler:
+
+```
+DC+ ──[R1 1M5]──┬───────── VIN+
+                │
+             [R2 10k]  ‖ C 100 nF
+                │
+DC− (= GND) ────┴───────── VIN−
+```
+
+| onderdeel | waarde | waarom |
+|---|---|---|
+| R1 | 1,5 MΩ (bijv. 1 MΩ + 470 kΩ + 33 kΩ in serie) | beperkt de stroom tot ~20 µA; een kortgesloten R1 is dan nog geen ramp als hij uit meerdere stuks bestaat |
+| R2 | 10 kΩ | deelverhouding (R1+R2)/R2 = 151 : 1 |
+| C | 100 nF over R2 | onderdrukt pieken en brom; voor een DC-meting kost het niets |
+
+* **Schaal:** 30 V geeft 0,199 V op VIN+; volle schaal (250 mV) zit bij ±37,7 V. Komt de bus
+  hoger, neem dan een grotere R1 (2,2 MΩ geeft 0,25 V pas bij 55 V).
+* **In de firmware:** `GEN_VGAIN` en `CAP_VGAIN` in `include/config.h` zijn R2/(R1+R2) =
+  10k / 1M51 = **0.00662**. Andere weerstanden: die verhouding invullen en daarna ijken tegen een
+  multimeter.
+* **Plaats:** bij de schroefklemmen van de module (VIN+/VIN−) of bij de DC-bus, met krimpkous of
+  op een stukje gaatjesprint. Dan loopt er alleen een paar honderd mV door de draad naar de
+  module. Op de breadboard is weinig ruimte (zie de groene balken in de tekening: rij 41 en de
+  kolommen A/B).
+* **Gemeenschappelijke min:** VIN− en de bus-min moeten hetzelfde punt zijn als de GND van de
+  controller (0 Ω tussen bus-min en de GND-rail). Zit de stroomshunt in de min, verbind dan GND
+  aan de kant van de bus-min van de shunt en IIN− aan de GND-kant.
+* **Veiligheid:** niet elke on-grid omvormer scheidt zijn DC-ingang van het net. Meet één keer
+  met draaiende omvormer de AC-spanning tussen bus-min en randaarde: dat moet hooguit een paar
+  volt zijn. Tot dat zeker is geen laptop via USB aansluiten terwijl de omvormer op het net
+  staat; gebruik OTA en de console via het netwerk.
+* **Zonder deler** zweeft de ingang: kortgesloten maar niet aan GND gaf ~1,7 V op het display,
+  en een vinger op de pads ~33 V (50 Hz-brom via je lichaam). Dat is normaal en verdwijnt zodra
+  R2 erover zit. Wat dan overblijft is de offset van de omzetter; een offsetkalibratie volgt nog.
+
 ## Te ijken
 
 * `GEN_/CAP_VGAIN` (deler; `CAP_VGAIN` bepaalt ook de systeemspanning en dus het relais) en `GEN_/CAP_IGAIN` (shunt in ohm; negatief maken als het teken

@@ -168,8 +168,9 @@
 #define RPM_MULTIPLY      3.25f
 
 /* ---- CS5460A ijking ----
- * VGAIN: spanning op VIN+/VIN- per volt busspanning (deler), bijv.
- *        10k / (10k + 1M5) = 0.00662 --> 30 V geeft 0.199 V (max ±0.25 V)
+ * VGAIN: spanning op VIN+/VIN- per volt busspanning (deler, zie README
+ *        "Spanningsdeler"): 10k / (10k + 1M5) = 0.00662 --> 30 V geeft
+ *        0.199 V (max ±0.25 V)
  * IGAIN: spanning op IIN+/IIN- per ampère = shuntweerstand in ohm.
  *        Negatief maken als de stroom de verkeerde kant op telt.
  * GAIN50: 1 = PGA 50x (±50 mV ingang), 0 = 10x (±250 mV).

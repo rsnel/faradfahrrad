@@ -219,19 +219,28 @@ void display_begin()
 #endif
 }
 
+/* kleur en extra verschuiving (in pixels) voor put() en hline():
+ * de kop (titelregel en laadbalk) geel, de rest lichtblauw en 4 px lager */
+static uint16_t fg = TFT_WHITE;
+static int yoff;
+#define COL_HEAD	TFT_YELLOW
+#define COL_REST	lgfx::color565(0x87, 0xCE, 0xFA)	/* lichtblauw */
+#define YOFF_REST	4
+
 /* tekst of pictogram op oude OLED-coördinaten */
 static void put(const lgfx::IFont &f, textdatum_t d, float x, float y,
 		const char *str)
 {
 	canvas.setFont(&f);
 	canvas.setTextDatum(d);
-	canvas.drawString(str, (int)(x*S + .5f), (int)(y*S + .5f));
+	canvas.setTextColor(fg);
+	canvas.drawString(str, (int)(x*S + .5f), (int)(y*S + .5f) + yoff);
 }
 
 static void hline(float x0, float x1, float y)
 {
-	canvas.drawFastHLine((int)(x0*S + .5f), (int)(y*S + .5f),
-			(int)((x1 - x0 + 1)*S + .5f), TFT_WHITE);
+	canvas.drawFastHLine((int)(x0*S + .5f), (int)(y*S + .5f) + yoff,
+			(int)((x1 - x0 + 1)*S + .5f), fg);
 }
 
 static const char *bat_icon(float p)
@@ -265,9 +274,11 @@ void display_update()
 	const textdatum_t D_BR = textdatum_t::baseline_right;
 
 	canvas.fillScreen(TFT_BLACK);
-	canvas.setTextColor(TFT_WHITE);
 
 	/* ---- de oude OLED, regel voor regel als in de ESPHome-lambda ---- */
+	/* kop: titelregel en laadbalk, geel */
+	fg = COL_HEAD;
+	yoff = 0;
 	put(font_mdi, D_TR, 127, st.wifi_ok ? -1 : 0, wifi_icon());
 	put(font_mdi, D_TR, 111, -1, bat_icon(p5));
 	put(font_mdi_larger, D_TL, 0, 0, IC_BICYCLE);
@@ -282,6 +293,10 @@ void display_update()
 	}
 
 	put(FONT, D_BL, 16, 9, "Fa(hr)rad");
+
+	/* de rest: lichtblauw, 4 pixels lager */
+	fg = COL_REST;
+	yoff = YOFF_REST;
 	put(font_mdi, D_BL, 0, 26, IC_CAR_BATTERY);
 	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.sysv));
 	put(FONT, D_BL, 16, 25, line);
@@ -342,9 +357,8 @@ void display_update()
 	put(FONT, D_BR, 128, 153, line);
 
 	if (st.warning) {
-		canvas.setTextColor(TFT_RED);
+		fg = TFT_RED;
 		put(FONT, D_BL, 0, 175, st.warning);
-		canvas.setTextColor(TFT_WHITE);
 	}
 
 	canvas.pushSprite(0, 0);

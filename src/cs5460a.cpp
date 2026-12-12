@@ -8,12 +8,14 @@
 #define CMD_SYNC0	0xFE
 #define CMD_SYNC1	0xFF
 #define CMD_START_CONT	0xE8
-#define CMD_POWER_UP	0xA0
+#define CMD_POWER_UP	0xA0	/* staat hij aan, dan stopt hij de metingen */
+#define CMD_CAL_DCOFF	0xC8	/* | 1 = stroom, | 2 = spanning */
 #define CMD_READ	0x00
 #define CMD_WRITE	0x40
 
 /* registers */
 #define REG_CONFIG	0x00
+#define REG_IDCOFF	0x01	/* DC-offset stroom, 2-complement, -1..1 */
 #define REG_VDCOFF	0x03	/* DC-offset spanning, 2-complement, -1..1 */
 #define REG_CYCLE_COUNT	0x05
 #define REG_E		0x0A
@@ -130,7 +132,9 @@ bool CS5460A::begin()
 	write(REG_CONFIG, CFG_K1 | (gain50 ? CFG_GI_50X : 0));
 	write(REG_CYCLE_COUNT, CS5460_CYCLE_COUNT);
 	write(REG_STATUS, 0xFFFFFF);	/* alle vlaggen wissen */
-	if (!isnan(vforce)) {
+	write(REG_IDCOFF, ioff & 0xFFFFFF);
+	if (isnan(vforce)) write(REG_VDCOFF, voff & 0xFFFFFF);
+	else {
 		int32_t off = (int32_t)(vforce*8388608.f);
 
 		if (off > 0x7FFFFF) off = 0x7FFFFF;
@@ -202,4 +206,50 @@ void CS5460A::report()
 			(unsigned long)((s >> 6) & 7), (unsigned long)c,
 			(unsigned long)n, (unsigned long)cycles,
 			(unsigned long)restarts);
+}
+
+/* DC-offsetkalibratie volgens de datasheet: metingen stoppen, het
+ * offsetregister op 0, het kalibratiecommando, wachten op DRDY (één
+ * meetcyclus), het resultaat uitlezen en weer starten. */
+bool CS5460A::calibrate_offset(bool v, bool i)
+{
+	uint32_t t0;
+
+	if (!ok || (!v && !i)) return false;
+	if (v && !isnan(vforce)) {
+		logf("cs5460a cs=%d: spanning is geforceerd (AH_TEST), niet "
+				"kalibreren\n", cs);
+		return false;
+	}
+
+	cmd(CMD_POWER_UP);		/* stoppen */
+	delay(10);
+	if (v) write(REG_VDCOFF, 0);
+	if (i) write(REG_IDCOFF, 0);
+	write(REG_STATUS, 0xFFFFFF);
+	cmd(CMD_CAL_DCOFF | (v ? 2 : 0) | (i ? 1 : 0));
+
+	t0 = millis();
+	while (!(read(REG_STATUS) & ST_DRDY)) {
+		if (millis() - t0 > CYCLE_TIMEOUT_MS) {
+			logf("cs5460a cs=%d: kalibratie niet klaar binnen %lu ms\n",
+					cs, (unsigned long)CYCLE_TIMEOUT_MS);
+			cmd(CMD_START_CONT);
+			t_cycle = millis();
+			return false;
+		}
+		delay(20);
+	}
+	if (v) voff = read(REG_VDCOFF);
+	if (i) ioff = read(REG_IDCOFF);
+	if (v) logf("cs5460a cs=%d: offset spanning %.5f FS (%06lx)\n", cs,
+			off_frac(voff), (unsigned long)voff);
+	if (i) logf("cs5460a cs=%d: offset stroom %.5f FS (%06lx)\n", cs,
+			off_frac(ioff), (unsigned long)ioff);
+
+	write(REG_STATUS, 0xFFFFFF);
+	cmd(CMD_START_CONT);
+	t_cycle = millis();
+	valid = false;			/* oude waarden niet meer gebruiken */
+	return true;
 }

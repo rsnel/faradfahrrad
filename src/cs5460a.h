@@ -24,6 +24,13 @@ public:
 	 * na elke reset opnieuw.  NAN = uit. */
 	void force_voltage(float frac) { vforce = frac; }
 	float vforce = NAN;
+
+	/* DC-offsetregisters (24 bit, 2-complement); begin() schrijft ze na
+	 * elke reset.  Bepalen met calibrate_offset() terwijl de ingang op
+	 * 0 staat (spanning: deler-ingang aan GND; stroom: geen stroom). */
+	uint32_t voff = 0, ioff = 0;
+	bool calibrate_offset(bool v, bool i);
+	static float off_frac(uint32_t r) { return sext24(r)/8388608.f; }
 	bool poll();		/* true als er een nieuwe meetcyclus binnen is */
 
 	bool ok;		/* chip gevonden en geïnitialiseerd */

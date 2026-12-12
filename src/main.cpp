@@ -19,6 +19,7 @@
 #include <WiFi.h>
 #include <SPI.h>
 #include <ArduinoOTA.h>
+#include <Preferences.h>
 #include "log.h"
 #include "config.h"
 #include "secrets.h"
@@ -34,6 +35,7 @@ struct state st;
 static SPIClass spi(HSPI);	/* SPI3; SPI2 is voor het AMOLED-display */
 static CS5460A meter_gen(spi, PIN_CS_GEN, GEN_VGAIN, GEN_IGAIN, GEN_GAIN50);
 static CS5460A meter_cap(spi, PIN_CS_CAP, CAP_VGAIN, CAP_IGAIN, CAP_GAIN50);
+static Preferences prefs;	/* NVS: offsetkalibratie */
 static TPL0501 pot(spi, PIN_CS_POT);
 
 /* ---- toerental, zoals ESPHome pulse_meter ---- */
@@ -190,6 +192,69 @@ static bool bridge_present()
 }
 #endif
 
+/* ---- console-commando's: offsetkalibratie van de CS5460A's ---- */
+static void cal_save()
+{
+	prefs.putUInt("gen_voff", meter_gen.voff);
+	prefs.putUInt("gen_ioff", meter_gen.ioff);
+	prefs.putUInt("cap_voff", meter_cap.voff);
+	prefs.putUInt("cap_ioff", meter_cap.ioff);
+}
+
+static void cal_show()
+{
+	logf("offsets: gen V %.5f I %.5f, cap V %.5f I %.5f (FS)\n",
+			CS5460A::off_frac(meter_gen.voff),
+			CS5460A::off_frac(meter_gen.ioff),
+			CS5460A::off_frac(meter_cap.voff),
+			CS5460A::off_frac(meter_cap.ioff));
+}
+
+static void console_cmd(const char *c)
+{
+	if (!strcmp(c, "cal v") || !strcmp(c, "cal i")) {
+		bool v = c[4] == 'v';
+
+		logf("offsetkalibratie %s: de %s moet nu 0 zijn\n",
+				v ? "spanning" : "stroom",
+				v ? "ingang van beide delers (DC+ aan GND)" :
+				"stroom door beide shunts");
+		meter_gen.calibrate_offset(v, !v);
+		meter_cap.calibrate_offset(v, !v);
+		cal_save();
+		cal_show();
+	} else if (!strcmp(c, "cal toon")) {
+		cal_show();
+	} else if (!strcmp(c, "cal wis")) {
+		meter_gen.voff = meter_gen.ioff = 0;
+		meter_cap.voff = meter_cap.ioff = 0;
+		cal_save();
+		meter_gen.begin();
+		meter_cap.begin();
+		cal_show();
+	} else if (c[0]) {
+		logf("onbekend commando '%s'; ken: cal v, cal i, cal toon, "
+				"cal wis\n", c);
+	}
+}
+
+static void console_poll()
+{
+	static char line[32];
+	static unsigned n;
+	int ch;
+
+	while ((ch = Serial.read()) >= 0) {
+		if (ch == '\r' || ch == '\n') {
+			line[n] = 0;
+			n = 0;
+			console_cmd(line);
+		} else if (n < sizeof(line) - 1) {
+			line[n++] = (char)ch;
+		}
+	}
+}
+
 /* wifi-wijzigingen meteen melden */
 static void wifi_watch()
 {
@@ -331,6 +396,17 @@ void setup()
 	pot.begin(POT_BOOT_CODE);
 	st.pot = POT_BOOT_CODE;
 	logf("pot: %u (opstartwaarde)\n", st.pot);
+	/* offsetkalibratie uit NVS; begin() schrijft hem in de chips */
+	prefs.begin("faradfahrrad", false);
+	meter_gen.voff = prefs.getUInt("gen_voff", 0);
+	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
+	meter_cap.voff = prefs.getUInt("cap_voff", 0);
+	meter_cap.ioff = prefs.getUInt("cap_ioff", 0);
+	logf("offsets uit NVS: gen V %.5f I %.5f, cap V %.5f I %.5f (FS)\n",
+			CS5460A::off_frac(meter_gen.voff),
+			CS5460A::off_frac(meter_gen.ioff),
+			CS5460A::off_frac(meter_cap.voff),
+			CS5460A::off_frac(meter_cap.ioff));
 #if AH_TEST == 1
 	meter_gen.force_voltage(AH_TEST_VFORCE);
 #elif AH_TEST == 2
@@ -348,7 +424,7 @@ void setup()
 	wifi_begin();
 	ota_begin();
 	ha_begin(pot_set);
-	logln("setup klaar");
+	logln("setup klaar; console: 'cal v', 'cal i', 'cal toon', 'cal wis'");
 }
 
 void loop()
@@ -371,6 +447,7 @@ void loop()
 	ArduinoOTA.handle();
 	ha_loop();
 
+	console_poll();
 	wifi_watch();
 	st.wifi_ok = WiFi.status() == WL_CONNECTED;
 	st.wifi_rssi = st.wifi_ok ? WiFi.RSSI() : 0;

@@ -169,16 +169,16 @@
 
 /* ---- CS5460A ijking ----
  * VGAIN: spanning op VIN+/VIN- per volt busspanning (deler, zie README
- *        "Spanningsdeler"): 10k / (10k + 1M5) = 0.00662 --> 30 V geeft
- *        0.199 V (max ±0.25 V)
+ *        "Spanningsdeler"): 6k8 / (6k8 + 1M) = 0.00675 --> 30 V geeft
+ *        0.203 V (max ±0.25 V, volle schaal 37.0 V)
  * IGAIN: spanning op IIN+/IIN- per ampère = shuntweerstand in ohm.
  *        Negatief maken als de stroom de verkeerde kant op telt.
  * GAIN50: 1 = PGA 50x (±50 mV ingang), 0 = 10x (±250 mV).
  */
-#define GEN_VGAIN   0.00662f
+#define GEN_VGAIN   0.00675f
 #define GEN_IGAIN   0.001f
 #define GEN_GAIN50  1
-#define CAP_VGAIN   0.00662f
+#define CAP_VGAIN   0.00675f
 #define CAP_IGAIN   0.001f
 #define CAP_GAIN50  1
 /* aantal samples per meetcyclus; bij 4.096 MHz kristal = 4000 per seconde */

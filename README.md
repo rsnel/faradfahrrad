@@ -38,31 +38,38 @@ Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST81
 
 De spanningsingang van de CS5460A (VIN+ tegen VIN−) kan maximaal ±250 mV aan en moet dicht bij
 de GND van de module blijven. Elke module ("gen" direct na de brugcel, "cap" bij de condensator)
-krijgt daarom een eigen deler:
+krijgt daarom een eigen deler van twee enkelvoudige weerstanden uit de standaardreeks:
 
 ```
-DC+ ──[R1 1M5]──┬───────── VIN+
-                │
-             [R2 10k]  ‖ C 100 nF
-                │
-DC− (= GND) ────┴───────── VIN−
+DC+ ──[R1 1M]──┬───────── VIN+
+               │
+           [R2 6k8]   (‖ C 100 nF, alleen als het nodig blijkt)
+               │
+DC− (= GND) ───┴───────── VIN−
 ```
 
 | onderdeel | waarde | waarom |
 |---|---|---|
-| R1 | 1,5 MΩ (E6/E12/E24), 1 % metaalfilm | beperkt de stroom tot ~20 µA |
-| R2 | 10 kΩ (E6/E12/E24), 1 % metaalfilm | deelverhouding (R1+R2)/R2 = 151 : 1 |
-| C | 100 nF over R2 | onderdrukt pieken en brom; voor een DC-meting kost het niets |
+| R1 | 1 MΩ (E6/E12/E24), 1 % metaalfilm | beperkt de stroom tot ~30 µA |
+| R2 | 6,8 kΩ (E6/E12/E24), 1 % metaalfilm | deelverhouding (R1+R2)/R2 = 148 : 1 |
+| C (optioneel) | 100 nF over R2 | alleen als de meting onrustig is, zie onder |
 
-* **Schaal:** 30 V geeft 0,199 V op VIN+; volle schaal (250 mV) zit bij ±37,7 V. Komt de bus
-  hoger, neem dan R1 = 2,2 MΩ (ook standaardreeks): 0,25 V pas bij 55 V, VGAIN 0.00452.
+* **Schaal:** 30 V geeft 0,203 V op VIN+; volle schaal (250 mV) zit bij **37,0 V**. Daarboven
+  klemt de meting (de chip zet dan zijn overbereikvlag); kapot gaat er pas iets bij een paar
+  honderd volt, omdat R1 de stroom beperkt. Meer marge nodig: R2 = 6,2 kΩ (E24) geeft 40,6 V,
+  5,6 kΩ geeft 44,9 V.
 * **In de firmware:** `GEN_VGAIN` en `CAP_VGAIN` in `include/config.h` zijn R2/(R1+R2) =
-  10k / 1M51 = **0.00662**. Andere weerstanden: die verhouding invullen en daarna ijken tegen een
-  multimeter.
-* **Plaats:** bij de schroefklemmen van de module (VIN+/VIN−) of bij de DC-bus, met krimpkous of
-  op een stukje gaatjesprint. Dan loopt er alleen een paar honderd mV door de draad naar de
-  module. Op de breadboard is weinig ruimte (zie de groene balken in de tekening: rij 41 en de
-  kolommen A/B).
+  6k8 / 1M0068 = **0.00675**. Andere weerstanden: die verhouding invullen en daarna ijken tegen
+  een multimeter.
+* **Condensator:** de grote condensator in het systeem vlakt rimpel en dips al af, en met het
+  hoogdoorlaatfilter uit meet de chip √(DC² + rimpel²): een paar honderd mV rimpel op 29 V is
+  verwaarloosbaar. Begin dus zonder. Springt een meting merkbaar (vooral "gen", direct na de
+  brugcel), zet dan 100 nF over R2 van die deler.
+* **Plaats:** bij de schroefklemmen van de module (VIN+/VIN−), met krimpkous of op een stukje
+  gaatjesprint. Dan loopt de busspanning door de lange draad en de gedeelde spanning
+  (impedantie 6,8 kΩ) alleen over de laatste centimeters, zodat er geen brom of schakelruis
+  van de omvormers op komt. Op de breadboard is weinig ruimte (zie de groene balken in de
+  tekening: rij 41 en de kolommen A/B).
 * **Gemeenschappelijke min:** VIN− en de bus-min moeten hetzelfde punt zijn als de GND van de
   controller (0 Ω tussen bus-min en de GND-rail). Zit de stroomshunt in de min, verbind dan GND
   aan de kant van de bus-min van de shunt en IIN− aan de GND-kant.

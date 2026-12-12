@@ -9,6 +9,7 @@ struct state {
 	float rpm;
 	uint32_t pulses;	/* totaal aantal pulsen */
 	int wifi_rssi;		/* dBm, 0 = niet verbonden */
+	const char *warning;	/* hardwarewaarschuwing voor het display, of NULL */
 	bool wifi_ok;
 	bool mqtt_ok;
 

@@ -340,6 +340,12 @@ void display_update()
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
 	put(FONT, BR, 128, 153, line);
 
+	if (st.warning) {
+		canvas.setTextColor(TFT_RED);
+		put(FONT, BL, 0, 175, st.warning);
+		canvas.setTextColor(TFT_WHITE);
+	}
+
 	canvas.pushSprite(0, 0);
 
 #if USE_OLED

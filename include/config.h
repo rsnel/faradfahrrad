@@ -52,6 +52,20 @@
  * Intern: LCD 5-9, 38 (backlight), 39-42, 45-48; GPIO15 LCD-voeding.
  */
 
+/* ---- bordherkenning ----
+ * Elke build hoort bij één bord.  Bij het opstarten vergelijkt de firmware
+ * het MAC-adres (eFuse) met MAC_TOUCH, MAC_NOTOUCH en MAC_LCD uit
+ * include/secrets.h.  Hoort het MAC bij een ander bord, of bij geen enkel
+ * bord, dan raakt de firmware geen display- of headerpin aan: alleen wifi
+ * en OTA, zodat je de goede firmware kunt flashen ("veilige stand"). */
+#if defined(BOARD_LCD)
+#define BOARD_ID        "lcd"
+#elif defined(BOARD_NOTOUCH)
+#define BOARD_ID        "notouch"
+#else
+#define BOARD_ID        "touch"
+#endif
+
 /* ---- SPI ---- */
 #ifdef BOARD_LCD
 #define PIN_SPI_SCK    12    /* rij 10 -> rood H10-H8 -> rij 8 -> zie onder */

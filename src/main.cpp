@@ -15,6 +15,7 @@
  */
 #include <Arduino.h>
 #include <esp_system.h>
+#include <esp_mac.h>
 #include <WiFi.h>
 #include <SPI.h>
 #include <ArduinoOTA.h>
@@ -111,6 +112,83 @@ static void ah_test(CS5460A &m)
 }
 #endif
 
+/* ---- bordherkenning, zie config.h ---- */
+#ifndef MAC_TOUCH
+#define MAC_TOUCH	""
+#endif
+#ifndef MAC_NOTOUCH
+#define MAC_NOTOUCH	""
+#endif
+#ifndef MAC_LCD
+#define MAC_LCD		""
+#endif
+
+static bool board_ok;
+static char board_mac[18];
+static const char *board_found = "";
+
+/* MAC uit de eFuses vergelijken met de bekende borden; raakt geen pin aan */
+static bool board_check()
+{
+	static const struct { const char *id, *mac; } known[] = {
+		{ "touch", MAC_TOUCH },
+		{ "notouch", MAC_NOTOUCH },
+		{ "lcd", MAC_LCD },
+	};
+	uint8_t m[6];
+	unsigned i;
+
+	esp_efuse_mac_get_default(m);
+	snprintf(board_mac, sizeof(board_mac), "%02x:%02x:%02x:%02x:%02x:%02x",
+			m[0], m[1], m[2], m[3], m[4], m[5]);
+	for (i = 0; i < sizeof(known)/sizeof(known[0]); i++)
+		if (known[i].mac[0] && !strcasecmp(known[i].mac, board_mac))
+			board_found = known[i].id;
+	return !strcmp(board_found, BOARD_ID);
+}
+
+static void safe_mode_msg()
+{
+	if (board_found[0])
+		Serial.printf("VEILIGE STAND: dit is het bord '%s', maar deze build "
+				"is voor '%s'. Flash: pio run -e %s -t upload\n",
+				board_found, BOARD_ID,
+				!strcmp(board_found, "lcd") ? "t-display-s3-lcd" :
+				!strcmp(board_found, "notouch") ?
+				"t-display-s3-notouch" : "t-display-s3");
+	else
+		Serial.printf("VEILIGE STAND: onbekend bord (MAC %s). Is dit het "
+				"bord '%s', zet dan in include/secrets.h:\n"
+				"  #define MAC_%s \"%s\"\n", board_mac, BOARD_ID,
+				!strcmp(BOARD_ID, "lcd") ? "LCD" :
+				!strcmp(BOARD_ID, "notouch") ? "NOTOUCH" : "TOUCH",
+				board_mac);
+}
+
+#ifndef BOARD_LCD
+/* Zit het SCK-draadje H8-H10 van het LCD-bord erin?  Op de AMOLED-borden
+ * verbindt dat GPIO14 (SCK, rij 8) met GPIO12 (rij 10).  GPIO14 even laag
+ * en hoog sturen (de CS-lijnen zijn dan al inactief) en kijken of GPIO12
+ * meegaat tegen zijn eigen pull-up/pull-down in. */
+static bool bridge_present()
+{
+	int lo, hi;
+
+	pinMode(12, INPUT_PULLUP);
+	pinMode(PIN_SPI_SCK, OUTPUT);
+	digitalWrite(PIN_SPI_SCK, LOW);
+	delayMicroseconds(100);
+	lo = digitalRead(12);
+	pinMode(12, INPUT_PULLDOWN);
+	digitalWrite(PIN_SPI_SCK, HIGH);
+	delayMicroseconds(100);
+	hi = digitalRead(12);
+	digitalWrite(PIN_SPI_SCK, LOW);
+	pinMode(12, INPUT);
+	return lo == LOW && hi == HIGH;
+}
+#endif
+
 /* wifi-wijzigingen meteen melden */
 static void wifi_watch()
 {
@@ -146,7 +224,8 @@ static void ota_begin()
 {
 	ArduinoOTA.setHostname(NODE_NAME);
 	ArduinoOTA.setPassword(OTA_PASSWORD);
-	ArduinoOTA.onStart([]() { relay(false); });
+	/* in de veilige stand geen enkele pin aanraken, ook het relais niet */
+	ArduinoOTA.onStart([]() { if (board_ok) relay(false); });
 	ArduinoOTA.begin();
 }
 
@@ -184,9 +263,14 @@ static void nan_pzem(struct pzem_values *v)
 
 void setup()
 {
-	/* relais eerst uit, voordat er iets anders gebeurt */
-	pinMode(PIN_RELAY, OUTPUT);
-	relay(false);
+	/* eerst kijken of deze build bij dit bord hoort: nog geen pin aanraken */
+	board_ok = board_check();
+
+	/* relais uit, voordat er iets anders gebeurt */
+	if (board_ok) {
+		pinMode(PIN_RELAY, OUTPUT);
+		relay(false);
+	}
 
 	Serial.begin(115200);
 	/* USB-CDC: even wachten tot er een monitor luistert, anders is de
@@ -194,6 +278,14 @@ void setup()
 	while (!Serial && millis() < 3000) delay(10);
 	delay(200);
 	Serial.printf("Fa(hr)rad start, reset reason %d\n", (int)esp_reset_reason());
+	Serial.printf("build %s, bord %s (MAC %s)\n", BOARD_ID,
+			board_found[0] ? board_found : "onbekend", board_mac);
+	if (!board_ok) {
+		safe_mode_msg();
+		wifi_begin();
+		ota_begin();
+		return;
+	}
 
 	nan_pzem(&st.ongrid);
 	nan_pzem(&st.offgrid);
@@ -213,6 +305,15 @@ void setup()
 	/* CS van de potmeter blijft laag tot pot.begin(), zie tpl0501.h */
 	digitalWrite(PIN_CS_POT, LOW);
 	pinMode(PIN_CS_POT, OUTPUT);
+#ifndef BOARD_LCD
+	/* het SCK-draadje H8-H10 van het LCD-bord mag hier niet zitten */
+	if (bridge_present()) {
+		st.warning = "brug H8-H10 weg!";
+		Serial.println("LET OP: rij 8 en 10 (F-J) zijn doorverbonden; het "
+				"draadje H8-H10 hoort alleen bij het LCD-bord. GPIO12 "
+				"blijft ingang, maar haal het draadje weg.");
+	}
+#endif
 	spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
 	Serial.println("spi ok");
 
@@ -244,6 +345,17 @@ void loop()
 	static uint32_t t_1s, t_pzem, t_publish, t_sysv, t_retry, t_status;
 	static bool pzem_toggle;
 	uint32_t now = millis();
+
+	if (!board_ok) {
+		/* veilige stand: alleen OTA, elke 5 s de melding */
+		ArduinoOTA.handle();
+		wifi_watch();
+		if (now - t_status >= 5000) {
+			t_status = now;
+			safe_mode_msg();
+		}
+		return;
+	}
 
 	ArduinoOTA.handle();
 	ha_loop();

@@ -249,3 +249,24 @@ Tekening: [`breadboard-lcd.svg`](breadboard-lcd.svg).
 
 GPIO43 is U0TXD: de ROM-bootloader schrijft er tijdens het opstarten op, dus de wiper van de
 potmeter kan dan even verspringen; de firmware zet hem direct daarna goed.
+
+## Bordherkenning en veilige stand
+
+Een build voor het verkeerde bord kan het display kapotmaken (de LCD-build stuurt bijvoorbeeld
+GPIO8/9 aan, op de AMOLED uitgangen van het display). Daarom vergelijkt de firmware bij het
+opstarten, voordat hij ook maar één pin aanraakt, het MAC-adres met `MAC_TOUCH`, `MAC_NOTOUCH` en
+`MAC_LCD` in `include/secrets.h`:
+
+* hoort het MAC bij het bord van deze build: normaal opstarten;
+* hoort het bij een ander bord, of bij geen enkel bord: **veilige stand**. Er wordt geen display-,
+  header- of relaispin aangeraakt; alleen wifi en OTA draaien. De console meldt elke 5 s welk bord
+  het is en welke build je moet flashen, of (bij een onbekend bord) de regel voor `secrets.h`.
+
+Bij een nieuw bord: eerst flashen, de MAC-regel uit de console in `secrets.h` zetten, opnieuw
+flashen.
+
+Op de AMOLED-borden controleert de firmware ook of het SCK-draadje H8-H10 van het LCD-bord er nog in
+zit (rij 8 en 10 doorverbonden). Is dat zo, dan blijft GPIO12 een ingang, maar meldt de console het
+en staat er in rood "brug H8-H10 weg!" op het display. Op het LCD-bord kan de firmware dat
+draadje niet zien (rij 8 is daar NC); antwoorden de CS5460A's daar niet, kijk dan eerst of het erin
+zit.

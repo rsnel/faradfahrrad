@@ -234,7 +234,11 @@ def dupont(c, r, tx, ty, label, color="#333"):
 
 
 # ------------------------------------------------------------------ modules
+MODS = []	# omtrek van de modules: (kolom0, kolom1, rij0, rij1) in pitch
+
+
 def module(c0, c1, r0, r1, title, fill="#1d1d1d", op=0.55, tcol="#fff"):
+	MODS.append((min(c0, c1), max(c0, c1), r0, r1))
 	if DRADEN:
 		return
 	x0, x1 = sorted((X(c0), X(c1)))
@@ -450,6 +454,37 @@ dupont("RI", 21, L, Y(21), "PZEM GND")
 dupont("RO", 25, L, Y(24.5), "PZEM 5V", "#c0392b")
 dupont("F", 26, L, Y(26.5), "PZEM TX (beide meters)")
 
+# ------------------------------------------------------------------ vrije groepen
+# Groepen van 5 (een halve rij, A-E of F-J) zonder enige poot en niet onder
+# een module: daar kan iets nieuws in, zoals de spanningsdelers.  Draden
+# die er alleen overheen lopen tellen niet mee (die zie je in de tekening).
+FREE = []
+
+
+def covered(c, r):
+	"""ligt gaatje c,r onder een module?"""
+	return any(m[0] - 0.5 < POS[c] < m[1] + 0.5 and m[2] - 0.5 < r < m[3] + 0.5
+		   for m in MODS)
+
+
+for r in range(1, RMAX + 1):
+	for half in ("ABCDE", "FGHIJ"):
+		if any((c, r) in LEGS for c in half):
+			continue
+		open_ = [c for c in half if not covered(c, r)]
+		if len(open_) < 2:	# minstens twee poten kwijt kunnen
+			continue
+		FREE.append((half, r, len(open_)))
+		xa, xb = sorted((X(half[0]), X(half[-1])))
+		e(f"<rect x='{xa - 10}' y='{Y(r) - 9}' width='{xb - xa + 20}' "
+		  f"height='18' rx='9' fill='#43a047' fill-opacity='0.18' "
+		  f"stroke='#2e7d32' stroke-width='1.4'/>")
+		for c in open_:		# bereikbare gaatjes extra aangeven
+			e(f"<circle cx='{X(c)}' cy='{Y(r)}' r='6' fill='none' "
+			  f"stroke='#1b5e20' stroke-width='1.8'/>")
+sys.stderr.write("vrije groepen: " + ", ".join(
+	f"{r}{'A-E' if h[0] == 'A' else 'F-J'}({n})" for h, r, n in FREE) + "\n")
+
 # ------------------------------------------------------------------ legenda en lijst
 LX = X("LO") + 260
 ly = 150
@@ -571,6 +606,8 @@ else:
 		"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
 	]
 notes += [
+	"Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een",
+	"module (gaatjes onder een draadlijf zie je aan de draad erover).",
 	"Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.",
 	"I18 ligt vlak naast de rand van het display (omtrek geschat): past",
 	"de dupontstekker niet, buig de pin of gebruik een haakse stekker.",

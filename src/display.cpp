@@ -358,26 +358,6 @@ void display_update()
 	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.sysv));
 	put(FONT, D_BL, 16, 25, line);
 
-	/* trip per omvormer (on-grid links, off-grid rechts), uit de laatste
-	 * bekende meterstand van elke PZEM: een PZEM zonder voeding antwoordt
-	 * niet, dan telt zijn trip niet verder.  Daaronder het totaal van de
-	 * on-grid teller, zoals op de oude OLED. */
-	put(font_mdi, D_BL, 0, 62, IC_TOWER);
-	put(FONT, D_BR, 50, 61, fmt4(line, sizeof(line), st.start_energy_init ?
-			(st.grid_kwh - st.start_energy)*1000 : NAN));
-	put(FONT_SMALL, D_BR, 62, 61, "Wh");
-	put(font_mdi, D_BL, 64, 62, IC_LIGHTNING);
-	put(FONT, D_BR, 116, 61, fmt4(line, sizeof(line), st.start_off_init ?
-			(st.off_kwh - st.start_off)*1000 : NAN));
-	put(FONT_SMALL, D_BR, 128, 61, "Wh");
-	put(font_mdi, D_BL, 0, 74, IC_METER);
-	if (st.start_energy_init)
-		snprintf(line, sizeof(line), "tot%6.0fWh",
-				st.grid_kwh*1000 + TOTAL_OFFSET_WH);
-	else
-		snprintf(line, sizeof(line), "tot------Wh");
-	put(FONT, D_BR, 128, 73, line);
-
 	put(font_mdi, D_BL, 0, 38, IC_TIMER);
 	snprintf(line, sizeof(line), "%2d:%02d", minutes, secs);
 	put(FONT, D_BL, 16, 37, line);
@@ -385,75 +365,91 @@ void display_update()
 	put(FONT, D_BL, 84, 25, fmt(a, 3, 0, st.rpm));
 	put(FONT_SMALL, D_BR, 128, 25, "rpm");
 
-	/* on-grid (mast): het relais zet hem aan; "uit" als het relais uit
-	 * staat, streepjes als hij met de schakelaar uit staat (PZEM zonder
-	 * voeding) */
-	put(font_mdi, D_BL, 64, 38, IC_TOWER);
-	if (!st.relay_on)
-		snprintf(line, sizeof(line), "uit");
-	else
-		snprintf(line, sizeof(line), " %sW", fmt(a, 3, 0,
-				st.ongrid.valid ? st.ongrid.power : NAN));
-	put(FONT, D_BR, 128, 37, line);
-	/* off-grid (bliksem) */
-	put(font_mdi, D_BL, 64, 50, IC_LIGHTNING);
-	snprintf(line, sizeof(line), " %sW", fmt(a, 3, 0,
-			st.offgrid.valid ? st.offgrid.power : NAN));
-	put(FONT, D_BR, 128, 49, line);
+	/* ---- de omvormers naast elkaar: on-grid (mast) links, off-grid
+	 * (bliksem) rechts; per omvormer vermogen, trip (sinds de start) en
+	 * totaal (sinds 'tot wis', bewaard in NVS) ---- */
+	put(font_mdi, D_BL, 0, 50, IC_TOWER);
+	put(FONT, D_BL, 16, 49, "on");
+	put(font_mdi, D_BL, 66, 50, IC_LIGHTNING);
+	put(FONT, D_BL, 82, 49, "off");
+	for (int k = 0; k < 2; k++) {
+		const struct state::grid_meter &g = k ? st.off : st.on;
+		const struct pzem_values &r = k ? st.offgrid : st.ongrid;
+		float x = k ? 128 : 60;
+
+		/* on-grid: "uit" als het relais uit staat; streepjes als de PZEM
+		 * niet antwoordt (on-grid: handschakelaar uit, PZEM zonder
+		 * voeding) */
+		if (!k && !st.relay_on)
+			snprintf(line, sizeof(line), "uit");
+		else
+			snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0,
+					r.valid ? r.power : NAN));
+		put(FONT, D_BR, x, 61, line);
+		put(FONT, D_BR, x - 12, 73, fmt4(line, sizeof(line),
+				g.init ? (g.kwh - g.trip0)*1000 : NAN));
+		put(FONT_SMALL, D_BR, x, 73, "Wh");
+		/* totaal: tot 9999 in Wh, daarboven in kWh */
+		double tot = g.init ? (g.kwh - g.tot0)*1000 : NAN;
+		bool kwh = !isnan(tot) && fabs(tot) >= 9999.5;
+		put(FONT, D_BR, x - (kwh ? 19 : 12), 85, fmt4(line, sizeof(line),
+				kwh ? tot/1000 : tot));
+		put(FONT_SMALL, D_BR, x, 85, kwh ? "kWh" : "Wh");
+	}
 
 	/* ---- nieuw: de twee CS5460A's naast elkaar, gen links, cap rechts ---- */
-	hline(0, 127, 82);
-	put(font_mdi, D_BL, 0, 98, IC_GEN);
-	put(FONT, D_BL, 16, 97, "gen");
-	put(font_mdi, D_BL, 66, 98, IC_CAP);
-	put(FONT, D_BL, 82, 97, "cap");
+	hline(0, 127, 94);
+	put(font_mdi, D_BL, 0, 110, IC_GEN);
+	put(FONT, D_BL, 16, 109, "gen");
+	put(font_mdi, D_BL, 66, 110, IC_CAP);
+	put(FONT, D_BL, 82, 109, "cap");
 
 	/* geen spanning per meter: gen en cap horen gelijk te zijn, hun
 	 * gemiddelde staat bovenaan als accuspanning; verschillen ze te veel,
 	 * dan een waarschuwing onderaan */
 	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.gen_i));
-	put(FONT, D_BR, 60, 110, line);
-	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.cap_i));
-	put(FONT, D_BR, 128, 110, line);
-	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.gen_p));
 	put(FONT, D_BR, 60, 122, line);
-	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
+	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.cap_i));
 	put(FONT, D_BR, 128, 122, line);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.gen_p));
+	put(FONT, D_BR, 60, 134, line);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
+	put(FONT, D_BR, 128, 134, line);
 	/* energie sinds de start */
-	put(FONT, D_BR, 60, 134, fmt_wh(line, sizeof(line), st.gen_wh));
+	put(FONT, D_BR, 60, 146, fmt_wh(line, sizeof(line), st.gen_wh));
 	/* cap: energie in de condensator t.o.v. CAP_ZERO_V (0% van de balk) */
-	put(FONT, D_BR, 128, 134, fmt_wh(line, sizeof(line), st.cap_e_wh, true));
+	put(FONT, D_BR, 128, 146, fmt_wh(line, sizeof(line), st.cap_e_wh, true));
 
 	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
-	hline(0, 127, 140);
+	hline(0, 127, 152);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_gen));
-	put(FONT, D_BL, 0, 153, "opgewekt");
-	put(FONT, D_BR, 128, 153, line);
-	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_stored));
-	put(FONT, D_BL, 0, 165, "opslag");
+	put(FONT, D_BL, 0, 165, "opgewekt");
 	put(FONT, D_BR, 128, 165, line);
-	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_used));
-	put(FONT, D_BL, 0, 177, "verbruik");
+	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_stored));
+	put(FONT, D_BL, 0, 177, "opslag");
 	put(FONT, D_BR, 128, 177, line);
+	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_used));
+	put(FONT, D_BL, 0, 189, "verbruik");
+	put(FONT, D_BR, 128, 189, line);
 
 	/* geschatte capaciteit en de potmeter */
-	hline(0, 127, 183);
+	hline(0, 127, 195);
 	if (isnan(st.cap_farad))
 		snprintf(line, sizeof(line), "C ?F");
 	else
 		snprintf(line, sizeof(line), "C %.*fF",
 				st.cap_farad < 10 ? 2 : st.cap_farad < 100 ? 1 : 0,
 				st.cap_farad);
-	put(FONT, D_BL, 0, 196, line);
-	put(font_mdi, D_BL, 66, 197, IC_KNOB);
+	put(FONT, D_BL, 0, 208, line);
+	put(font_mdi, D_BL, 66, 209, IC_KNOB);
 	snprintf(line, sizeof(line), "%3u", st.pot);
-	put(FONT, D_BR, 128, 196, line);
-	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
 	put(FONT, D_BR, 128, 208, line);
+	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
+	put(FONT, D_BR, 128, 220, line);
 
 	/* meldingen onder elkaar */
 	{
-		float y = 226;
+		float y = 232;
 
 		if (scan_status()) {
 			fg = TFT_YELLOW;
@@ -488,12 +484,10 @@ void display_update()
 			fmt(a, 4, 0, st.ongrid.power));
 	oled_canvas.drawString(line, 0, 24);
 	snprintf(line, sizeof(line), "trip %sWh", fmt(a, 6, 0,
-			st.start_energy_init ?
-			(st.grid_kwh - st.start_energy)*1000 : NAN));
+			st.on.init ? (st.on.kwh - st.on.trip0)*1000 : NAN));
 	oled_canvas.drawString(line, 0, 40);
 	snprintf(line, sizeof(line), "tot  %sWh", fmt(a, 6, 0,
-			st.start_energy_init ?
-			st.grid_kwh*1000 + TOTAL_OFFSET_WH : NAN));
+			st.on.init ? (st.on.kwh - st.on.tot0)*1000 : NAN));
 	oled_canvas.drawString(line, 0, 52);
 	oled_canvas.pushSprite(0, 0);
 #endif

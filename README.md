@@ -97,8 +97,18 @@ worden na elke start en elke chipreset teruggezet.
 | `cal toon` | | offsets en schalen laten zien |
 | `cal wis` | | alles terug naar `include/config.h` |
 
-Overige commando's: `trip wis` (beide trip-tellers op 0), `trip wis on` / `trip wis off` (alleen
-on-grid of off-grid), `cap wis` (capaciteitsschatting opnieuw), `scan …` (zie onder).
+Energietellers per omvormer (on/off-grid), uit de meterstand van de PZEM's. Die tellen zelf door,
+ook over een herstart van de ESP heen.
+
+- **trip** begint na elke herstart op 0 en wordt niet bewaard. `trip wis` zet beide op 0,
+  `trip wis on` of `trip wis off` één ervan.
+- **tot** loopt vanaf een beginstand die in NVS staat en dus een herstart overleeft. `tot wis [on|off]`
+  zet het totaal op 0, `tot zet on|off <Wh>` op een gekozen waarde. Zonder bewaarde beginstand is
+  on-grid tot = meterstand + `TOTAL_OFFSET_WH` (zoals de oude firmware) en off-grid tot = meterstand.
+- Staat een PZEM zonder voeding (on-grid: handschakelaar uit), dan blijven zijn trip en tot staan
+  op de laatst bekende meterstand.
+
+Verder: `cap wis` (capaciteitsschatting opnieuw), `scan …` (zie onder).
 
 Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
 seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.

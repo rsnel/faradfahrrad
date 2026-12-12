@@ -214,5 +214,6 @@
 #define POT_BOOT_CODE  0
 #define POT_OHMS       100000.0f
 
-/* ---- totaal-teller op het display (zoals oud: +947+2205 Wh) ---- */
+/* ---- on-grid totaal zolang er geen 'tot wis/zet on' in NVS staat
+ * (zoals oud: meterstand +947+2205 Wh) ---- */
 #define TOTAL_OFFSET_WH (947.0f + 2205.0f)

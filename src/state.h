@@ -18,13 +18,14 @@ struct state {
 	bool timer_active;	/* eens >= 28.7 V geweest: relaisregeling aan */
 	bool relay_on;
 
-	bool start_energy_init;
-	float start_energy;	/* kWh, stand van de on-grid PZEM bij start (of
-				 * bij 'trip wis') */
-	float grid_kwh;		/* laatste bekende stand van de on-grid PZEM */
-	bool start_off_init;
-	float start_off;	/* kWh, idem voor de off-grid PZEM */
-	float off_kwh;
+	/* energietellers per omvormer, uit de meterstand van zijn PZEM (die
+	 * telt zelf door, ook over een herstart van de ESP heen) */
+	struct grid_meter {
+		bool init;	/* al een meterstand gezien */
+		double kwh;	/* laatste bekende meterstand */
+		double trip0;	/* stand bij de start of 'trip wis'; niet bewaard */
+		double tot0;	/* stand bij 'tot wis'/'tot zet'; in NVS */
+	} on, off;
 
 	struct pzem_values ongrid;	/* PZEM adres 1, was "FF" */
 	struct pzem_values offgrid;	/* PZEM adres 2 */

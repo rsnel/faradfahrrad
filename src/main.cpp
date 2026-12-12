@@ -270,6 +270,57 @@ static void cal_scale(char what, const char *which, float actual)
 	cal_save();
 }
 
+/* trip wis [on|off], tot wis [on|off], tot zet on|off <Wh> */
+static void meter_cmd(const char *c)
+{
+	bool tot = c[1] == 'o', zet = !strncmp(c, "tot zet ", 8);
+	const char *w = c + (tot ? 7 : 8);
+	double wh = 0;
+	bool on = true, off = true;
+
+	while (*w == ' ') w++;
+	if (!strncmp(w, "on", 2) && (w[2] == 0 || w[2] == ' ')) {
+		off = false; w += 2;
+	} else if (!strncmp(w, "off", 3) && (w[3] == 0 || w[3] == ' ')) {
+		on = false; w += 3;
+	} else if (zet || *w) {
+		logln("gebruik: trip wis [on|off], tot wis [on|off], "
+				"tot zet on|off <Wh>");
+		return;
+	}
+	if (zet) {
+		char *end;
+
+		wh = strtod(w, &end);
+		if (end == w || *end) {
+			logln("gebruik: tot zet on|off <Wh>");
+			return;
+		}
+	} else if (*w) {
+		logln("gebruik: trip wis [on|off], tot wis [on|off]");
+		return;
+	}
+	for (int k = 0; k < 2; k++) {
+		struct state::grid_meter &g = k ? st.off : st.on;
+		const char *name = k ? "off" : "on";
+
+		if (!(k ? off : on)) continue;
+		if (!g.init) {
+			logf("%s: nog geen meterstand van de PZEM\n", name);
+			continue;
+		}
+		if (!tot) {
+			g.trip0 = g.kwh;
+			logf("trip %s op 0 (meterstand %.3f kWh)\n", name, g.kwh);
+			continue;
+		}
+		g.tot0 = g.kwh - wh/1000;
+		prefs.putDouble(k ? "off_tot0" : "on_tot0", g.tot0);
+		logf("tot %s op %.0f Wh (meterstand %.3f kWh), bewaard\n",
+				name, wh, g.kwh);
+	}
+}
+
 static void console_cmd(const char *c)
 {
 	if (!strcmp(c, "cal v") || !strcmp(c, "cal i")) {
@@ -323,27 +374,9 @@ static void console_cmd(const char *c)
 		m->valid = false;
 		logf("%s: IGAIN %.6f (shunt %.4f mOhm)\n", which, m->igain, mohm);
 		cal_save();
-	} else if (!strcmp(c, "trip wis") || !strcmp(c, "trip wis on") ||
-			!strcmp(c, "trip wis off")) {
-		/* trip-tellers op 0 vanaf de huidige meterstand: 'trip wis on'
-		 * of 'trip wis off' apart, 'trip wis' allebei */
-		bool on = strcmp(c, "trip wis off") != 0;
-		bool off = strcmp(c, "trip wis on") != 0;
-
-		if (on && st.start_energy_init) {
-			st.start_energy = st.grid_kwh;
-			logf("trip on-grid op 0 (meterstand %.3f kWh)\n",
-					st.grid_kwh);
-		} else if (on) {
-			logln("trip on-grid: nog geen meterstand");
-		}
-		if (off && st.start_off_init) {
-			st.start_off = st.off_kwh;
-			logf("trip off-grid op 0 (meterstand %.3f kWh)\n",
-					st.off_kwh);
-		} else if (off) {
-			logln("trip off-grid: nog geen meterstand");
-		}
+	} else if (!strncmp(c, "trip wis", 8) || !strncmp(c, "tot wis", 7) ||
+			!strncmp(c, "tot zet ", 8)) {
+		meter_cmd(c);
 	} else if (!strcmp(c, "cap wis")) {
 		prefs.remove("cap_farad");
 		prefs.remove("capest");
@@ -374,7 +407,9 @@ static void console_cmd(const char *c)
 		logf("onbekend commando '%s'; ken: cal v, cal i, "
 				"cal vschaal gen|cap <V>, cal ischaal gen|cap <A>, "
 				"cal shunt gen|cap <mV> <mOhm>, cal rshunt gen|cap "
-				"<mOhm>, cal toon, cal wis, scan [van tot stap nul_s "
+				"<mOhm>, cal toon, cal wis, trip wis [on|off], tot wis "
+				"[on|off], tot zet on|off <Wh>, cap wis, "
+				"scan [van tot stap nul_s "
 				"wacht_s meet_s], scan stop\n", c);
 	}
 }
@@ -540,19 +575,17 @@ static void tick_1s()
 	if (st.sysv >= 28.7f && !st.timer_active) st.timer_active = true;
 
 	/* laatste bekende meterstand: met de schakelaar uit heeft de on-grid
-	 * PZEM geen voeding en antwoordt hij niet */
-	if (st.ongrid.valid && !isnan(st.ongrid.energy)) {
-		st.grid_kwh = st.ongrid.energy;
-		if (!st.start_energy_init) {
-			st.start_energy_init = true;
-			st.start_energy = st.grid_kwh;
-		}
-	}
-	if (st.offgrid.valid && !isnan(st.offgrid.energy)) {
-		st.off_kwh = st.offgrid.energy;
-		if (!st.start_off_init) {
-			st.start_off_init = true;
-			st.start_off = st.off_kwh;
+	 * PZEM geen voeding en antwoordt hij niet; dan blijven trip en tot
+	 * staan */
+	for (int k = 0; k < 2; k++) {
+		struct state::grid_meter &g = k ? st.off : st.on;
+		const struct pzem_values &r = k ? st.offgrid : st.ongrid;
+
+		if (!r.valid || isnan(r.energy)) continue;
+		g.kwh = r.energy;
+		if (!g.init) {
+			g.init = true;
+			g.trip0 = g.kwh;	/* trip begint na een herstart op 0 */
 		}
 	}
 
@@ -649,6 +682,10 @@ void setup()
 				"blijft ingang, maar haal het draadje weg.");
 	/* offsetkalibratie uit NVS; begin() schrijft hem in de chips */
 	prefs.begin("faradfahrrad", false);
+	/* totaaltellers: zonder bewaarde stand on-grid zoals de oude
+	 * firmware (meterstand + TOTAL_OFFSET_WH), off-grid de meterstand */
+	st.on.tot0 = prefs.getDouble("on_tot0", -TOTAL_OFFSET_WH/1000);
+	st.off.tot0 = prefs.getDouble("off_tot0", 0);
 	meter_gen.voff = prefs.getUInt("gen_voff", 0);
 	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
 	meter_cap.voff = prefs.getUInt("cap_voff", 0);

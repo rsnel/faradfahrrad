@@ -252,6 +252,20 @@ static void block(float x0, float x1, float y0, float y1)
 	canvas.fillRect(px0, py0, px1 - px0, py1 - py0, fg);
 }
 
+/* Wh met zoveel decimalen als in de kolom past (6 tekens incl. "Wh"):
+ * 1.23Wh, 12.3Wh, 123Wh */
+static const char *fmt_wh(char *buf, size_t n, double wh)
+{
+	int d;
+
+	for (d = 2; d > 0; d--) {
+		snprintf(buf, n, "%.*fWh", d, wh);
+		if (strlen(buf) <= 6) return buf;
+	}
+	snprintf(buf, n, "%.0fWh", wh);
+	return buf;
+}
+
 static const char *bat_icon(float p)
 {
 	static const char *ic[] = { IC_BAT_10, IC_BAT_20, IC_BAT_30, IC_BAT_40,
@@ -352,10 +366,8 @@ void display_update()
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
 	put(FONT, D_BR, 128, 122, line);
 	/* energie sinds de start */
-	snprintf(line, sizeof(line), "%4.0fWh", st.gen_wh);
-	put(FONT, D_BR, 60, 134, line);
-	snprintf(line, sizeof(line), "%4.0fWh", st.cap_wh);
-	put(FONT, D_BR, 128, 134, line);
+	put(FONT, D_BR, 60, 134, fmt_wh(line, sizeof(line), st.gen_wh));
+	put(FONT, D_BR, 128, 134, fmt_wh(line, sizeof(line), st.cap_wh));
 
 	/* off-grid (schakelaar = relais) en de potmeter */
 	hline(0, 127, 140);

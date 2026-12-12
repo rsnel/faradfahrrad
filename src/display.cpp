@@ -481,7 +481,7 @@ void display_update()
 	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
 	hline(0, 127, 156);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_gen));
-	put(FONT, D_BL, 0, 169, "opgewekt");
+	put(FONT, D_BL, 0, 169, "opwek");
 	put(FONT, D_BR, 128, 169, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_stored));
 	put(FONT, D_BL, 0, 181, "opslag");

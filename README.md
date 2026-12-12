@@ -97,6 +97,9 @@ worden na elke start en elke chipreset teruggezet.
 | `cal toon` | | offsets en schalen laten zien |
 | `cal wis` | | alles terug naar `include/config.h` |
 
+Overige commando's: `trip wis` (beide trip-tellers op 0), `trip wis on` / `trip wis off` (alleen
+on-grid of off-grid), `cap wis` (capaciteitsschatting opnieuw), `scan …` (zie onder).
+
 Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
 seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.
 

@@ -5,7 +5,8 @@
  *
  * Functioneel gelijk aan de oude ESPHome-config op de ESP8266:
  *  - systeemspanning, toerental, wifi-sterkte, 2x PZEM-004T (on/off-grid)
- *  - trip-timer die start bij >= 28.7 V, off-grid relais met hysterese
+ *  - relais voor de on-grid omvormer met hysterese (regeling aan vanaf
+ *    28.7 V); trip-timer loopt zolang de on-grid omvormer draait
  *    24 V aan / 21.1 V uit zolang de timer loopt
  *  - trip- en totaalteller op basis van de on-grid PZEM
  * Nieuw:
@@ -322,6 +323,27 @@ static void console_cmd(const char *c)
 		m->valid = false;
 		logf("%s: IGAIN %.6f (shunt %.4f mOhm)\n", which, m->igain, mohm);
 		cal_save();
+	} else if (!strcmp(c, "trip wis") || !strcmp(c, "trip wis on") ||
+			!strcmp(c, "trip wis off")) {
+		/* trip-tellers op 0 vanaf de huidige meterstand: 'trip wis on'
+		 * of 'trip wis off' apart, 'trip wis' allebei */
+		bool on = strcmp(c, "trip wis off") != 0;
+		bool off = strcmp(c, "trip wis on") != 0;
+
+		if (on && st.start_energy_init) {
+			st.start_energy = st.grid_kwh;
+			logf("trip on-grid op 0 (meterstand %.3f kWh)\n",
+					st.grid_kwh);
+		} else if (on) {
+			logln("trip on-grid: nog geen meterstand");
+		}
+		if (off && st.start_off_init) {
+			st.start_off = st.off_kwh;
+			logf("trip off-grid op 0 (meterstand %.3f kWh)\n",
+					st.off_kwh);
+		} else if (off) {
+			logln("trip off-grid: nog geen meterstand");
+		}
 	} else if (!strcmp(c, "cap wis")) {
 		prefs.remove("cap_farad");
 		prefs.remove("capest");
@@ -517,18 +539,34 @@ static void tick_1s()
 {
 	if (st.sysv >= 28.7f && !st.timer_active) st.timer_active = true;
 
-	if (!st.start_energy_init && st.ongrid.valid && !isnan(st.ongrid.energy)) {
-		st.start_energy_init = true;
-		st.start_energy = st.ongrid.energy;
+	/* laatste bekende meterstand: met de schakelaar uit heeft de on-grid
+	 * PZEM geen voeding en antwoordt hij niet */
+	if (st.ongrid.valid && !isnan(st.ongrid.energy)) {
+		st.grid_kwh = st.ongrid.energy;
+		if (!st.start_energy_init) {
+			st.start_energy_init = true;
+			st.start_energy = st.grid_kwh;
+		}
+	}
+	if (st.offgrid.valid && !isnan(st.offgrid.energy)) {
+		st.off_kwh = st.offgrid.energy;
+		if (!st.start_off_init) {
+			st.start_off_init = true;
+			st.start_off = st.off_kwh;
+		}
 	}
 
 	if (st.timer_active) {
-		st.seconds++;
-		/* geen meting: off-grid omvormer veilig uit */
+		/* geen meting: on-grid omvormer veilig uit */
 		if (isnan(st.sysv)) relay(false);
 		else if (st.sysv > 24) relay(true);
 		else if (st.sysv < 21.1f) relay(false);
 	}
+
+	/* De klok loopt zolang de on-grid omvormer draait: het relais staat
+	 * aan en zijn PZEM antwoordt (staat de omvormer met de schakelaar
+	 * uit, dan heeft die PZEM geen voeding). */
+	if (st.relay_on && st.ongrid.valid) st.seconds++;
 }
 
 static void nan_pzem(struct pzem_values *v)

@@ -159,7 +159,7 @@
 
 /* ---- systeemspanning ----
  * Komt uit de CS5460A bij de condensator ('cap'); er is geen ADC-ingang
- * meer.  Zonder geldige meting gaat het relais (off-grid omvormer) uit.
+ * meer.  Zonder geldige meting gaat het relais (on-grid omvormer) uit.
  */
 
 /* ---- toerental: zoals pulse_meter met internal_filter 333 ms ---- */

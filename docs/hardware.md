@@ -10,8 +10,10 @@
         │
     grote condensator ── CS5460A "cap"  (stroom in/uit de condensator, bidirectioneel)
         │
-        ├── on-grid omvormer ── PZEM-004T adres 1 ("FF")       ← vermogen geregeld met TPL0501
-        ├── off-grid omvormer ── PZEM-004T adres 2 ("Off-grid") ← aan/uit via relais
+        ├── on-grid omvormer ── PZEM-004T adres 1 ("FF")       ← vermogen geregeld met TPL0501,
+        │                                                        aan/uit via relais en een handschakelaar
+        │                                                        (schakelaar uit: ook de PZEM zonder voeding)
+        ├── off-grid omvormer ── PZEM-004T adres 2 ("Off-grid")
         └── DC/DC 5 V en 12 V
 
 De CS5460A's meten de DC-kant en de PZEM's de AC-kant.
@@ -119,7 +121,7 @@ krijgen 5V/GND met dupontdraden uit de rails (RO25, RI21). Kanaal 1 en 2 blijven
 Het toerental zit op GPIO40 in plaats van 12: aan de F-J-kant zijn rij 18 en 26 de enige
 vrije uitgangen naast het display en de levelshifter, en die zijn nodig voor de PZEM-lijnen.
 Er is geen ADC-ingang meer: de systeemspanning komt uit de CS5460A bij de condensator
-('cap'). Zonder geldige meting van die chip gaat het relais van de off-grid omvormer uit.
+('cap'). Zonder geldige meting van die chip gaat het relais van de on-grid omvormer uit.
 
 ## Pintoewijzing
 
@@ -132,7 +134,7 @@ Alles staat in [`include/config.h`](../include/config.h).
 | CS TPL0501                       | 45   | bedraad; geen pull-up (strapping) |
 | systeemspanning                  | –    | uit CS5460A 'cap' |
 | toerental-puls                   | 40   | nieuw |
-| relais off-grid (actief laag)    | 41   | nieuw |
+| relais on-grid omvormer (actief laag) | 41 | nieuw |
 | PZEM TX → PZEM RX                | 43   | nieuw; via levelshifter, PZEM's op 5V |
 | PZEM RX ← PZEM TX                | 42   | nieuw; via levelshifter |
 | OLED SDA / SCL (optioneel)       | 3 / 2 | touch-I2C via JST CN2 |

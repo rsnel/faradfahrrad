@@ -172,6 +172,15 @@ de opstartlog van vóór de wifi (ringbuffer van 4 kB). Commando's gaan naar
 
 Zo kan een `scan` ook draaien zonder pc aan de USB.
 
+Of met de Python-client (`pip install paho-mqtt`); broker, poort, gebruiker en wachtwoord komen
+uit `include/config.h` en `include/secrets.h`:
+
+    python3 scripts/console.py                       # interactief, met geschiedenis (pijltjes)
+    python3 scripts/console.py -c "cal toon"         # één commando; -w 3 = 3 s uitvoer afwachten
+    python3 scripts/console.py | tee console.log     # alleen meelezen en bewaren
+
+`--host`, `--port`, `--user`, `--password` (of `FARADFAHRRAD_MQTT_PASSWORD`) en `--node` gaan voor.
+
 ## OTA-update
 
 De firmware luistert altijd naar ArduinoOTA (hostnaam `faradfahrrad`, wachtwoord `OTA_PASSWORD`

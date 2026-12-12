@@ -651,9 +651,12 @@ void setup()
 	 * gewoon verloren. */
 	Serial.setTxTimeoutMs(0);
 #endif
-	/* display meteen aan (kleurentest), niet pas na het wachten op de
+	/* display meteen aan (opstartscherm), niet pas na het wachten op de
 	 * monitor hieronder: zonder pc duurt dat wachten de volle 3 s */
-	if (board_ok) display_begin();
+	if (board_ok) {
+		display_begin();
+		display_splash("opstarten");
+	}
 
 	/* USB-CDC: even wachten tot er een monitor luistert, anders is de
 	 * opstartlog al voorbij voordat de pc de poort heeft geopend */
@@ -717,6 +720,7 @@ void setup()
 #elif AH_TEST == 2
 	meter_cap.force_voltage(AH_TEST_VFORCE);
 #endif
+	display_splash("meters");
 	st.gen_ok = meter_gen.begin();
 	st.cap_ok = meter_cap.begin();
 
@@ -726,6 +730,7 @@ void setup()
 	attachInterrupt(digitalPinToInterrupt(PIN_RPM), rpm_isr, RISING);
 
 	logln("pzem/rpm ok, wifi starten");
+	display_splash("wifi");
 	wifi_begin();
 	ota_begin();
 	scan_begin(pot_set);

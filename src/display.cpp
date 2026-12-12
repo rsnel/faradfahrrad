@@ -193,15 +193,7 @@ void display_begin()
 #endif
 	logf("display: %dx%d\n", lcd.width(), lcd.height());
 
-	/* kleurentest direct op het scherm (zonder sprite) */
-	lcd.fillScreen(TFT_RED);
-	delay(400);
-	lcd.fillScreen(TFT_GREEN);
-	delay(400);
-	lcd.fillScreen(TFT_BLUE);
-	delay(400);
 	lcd.fillScreen(TFT_BLACK);
-	logln("display: kleurentest klaar");
 
 	/* 16 bit in PSRAM (AMOLED 257 kB, LCD 109 kB); anders 8 bit intern */
 	canvas.setPsram(true);
@@ -332,11 +324,40 @@ static const char *wifi_icon()
 	return IC_WIFI_1;
 }
 
+/* opstartscherm: grote fiets, titel en een statusregel onderaan; blijft
+ * minstens SPLASH_MS staan, ook als setup() sneller klaar is */
+#define SPLASH_MS 2000
+static uint32_t splash_t;
+
+void display_splash(const char *msg)
+{
+	const textdatum_t D_BC = textdatum_t::baseline_center;
+	float h = DH/S, c = h/2;	/* hoogte en midden in eenheden */
+
+	if (!splash_t) splash_t = millis() | 1;
+	canvas.fillScreen(TFT_BLACK);
+	yoff = 0;
+	fg = COL_HEAD;
+	put(font_mdi_splash, D_BC, 64, c - 6, IC_BICYCLE);
+	put(FONT, D_BC, 64, c + 14, "Fa(hr)rad");
+	hline(30, 97, c + 19);
+	fg = COL_REST;
+	put(FONT_SMALL, D_BC, 64, c + 32, "dynamo-hometrainer");
+	if (msg) put(FONT_SMALL, D_BC, 64, h - 22, msg);
+	fg = lgfx::color565(0x60, 0x60, 0x60);
+	put(FONT_SMALL, D_BC, 64, h - 8, "bord " BOARD_ID ", GPLv3");
+	canvas.pushSprite(0, 0);
+}
+
 void display_update()
 {
 	char a[16], b[16], line[32];
 
 	(void)b;			/* alleen voor de OLED */
+	if (splash_t) {
+		if (millis() - splash_t < SPLASH_MS) return;
+		splash_t = 0;
+	}
 	float p5 = perc(st.sysv, 6, 29);
 	float p21 = perc(st.sysv, CAP_ZERO_V, CAP_FULL_V);
 	int minutes = (st.seconds/60)%100, secs = st.seconds%60;

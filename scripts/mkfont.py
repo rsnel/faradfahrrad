@@ -24,6 +24,8 @@ SCALES = (("LCD", 170/128), ("AMOLED", 240/128))
 # oude ESPHome-maten (pixels op de 128x64 OLED)
 COURIER = (("courier", 15), ("courier_small", 10))
 MDI = (("mdi", 13), ("mdi_larger", 14), ("mdi_super", 26))
+# los font met alleen de fiets, groot, voor het opstartscherm
+SPLASH = ("mdi_splash", 64, "BICYCLE")
 
 # pictogrammen: naam, code, alleen in deze maat (None = in alle maten)
 ICONS = (
@@ -113,6 +115,13 @@ def main():
 			gl = glyphs(font, chars)
 			asc, desc = font.getmetrics()
 			emit(f"font_{name}", gl, first, asc + desc)
+		if kind == "mdi":
+			name, size, icon = SPLASH
+			i = [n for n, _ in ICONS].index(icon)
+			font = ImageFont.truetype(ttf, int(round(size*s)))
+			asc, desc = font.getmetrics()
+			emit(f"font_{name}", glyphs(font, [chr(ICONS[i][1])]),
+					0x61 + i, asc + desc)
 		print("#endif\n")
 
 

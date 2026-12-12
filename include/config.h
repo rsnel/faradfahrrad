@@ -184,6 +184,13 @@
 /* aantal samples per meetcyclus; bij 4.096 MHz kristal = 4000 per seconde */
 #define CS5460_CYCLE_COUNT 4000
 
+/* ---- gen en cap: zelfde accuspanning ----
+ * Beide meters zitten op dezelfde bus; de systeemspanning is hun
+ * gemiddelde.  Verschillen ze meer dan VDIFF_MAX_V volt of VDIFF_MAX_REL
+ * (fractie) van de spanning, wat het grootst is, dan een melding. */
+#define VDIFF_MAX_V     0.5f
+#define VDIFF_MAX_REL   0.03f
+
 /* ---- TPL0501 ----
  * De chip start zelf altijd op 0x80 (midden); de firmware zet hem zo
  * vroeg mogelijk in setup() op POT_BOOT_CODE.  Code 0 = wiper bij L:

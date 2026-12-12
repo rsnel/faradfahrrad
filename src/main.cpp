@@ -428,7 +428,26 @@ static void ota_begin()
 /* systeemspanning = spanning die de CS5460A bij de condensator meet */
 static void read_sysv()
 {
-	st.sysv = meter_cap.ok && meter_cap.valid ? meter_cap.vrms : NAN;
+	float g = meter_gen.ok && meter_gen.valid ? meter_gen.vrms : NAN;
+	float c = meter_cap.ok && meter_cap.valid ? meter_cap.vrms : NAN;
+	bool bad = false;
+
+	if (!isnan(g) && !isnan(c)) {
+		float avg = (g + c)/2;
+		float lim = fmaxf(VDIFF_MAX_V, VDIFF_MAX_REL*avg);
+
+		st.sysv = avg;
+		bad = fabsf(g - c) > lim;
+	} else {
+		/* één meter: die dan maar */
+		st.sysv = isnan(c) ? g : c;
+	}
+	if (bad != st.vdiff_bad)
+		logf("spanning gen %.2f V, cap %.2f V: %s\n", g, c,
+				bad ? "TE VEEL VERSCHIL (deler of meter nakijken)" :
+				isnan(g) || isnan(c) ? "geen vergelijking meer" :
+				"weer gelijk");
+	st.vdiff_bad = bad;
 }
 
 /* elke seconde, zoals de display-lambda in de oude config */

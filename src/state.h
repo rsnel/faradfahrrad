@@ -28,6 +28,7 @@ struct state {
 	float gen_v, gen_i, gen_p;	/* na de bruggelijkrichter */
 	float cap_v, cap_i, cap_p;	/* bij de condensator */
 	double gen_wh, cap_wh;		/* energie sinds de start, uit P x t */
+	bool vdiff_bad;			/* gen en cap verschillen te veel */
 
 	uint8_t pot;		/* TPL0501 code 0..255 */
 };

@@ -354,40 +354,52 @@ void display_update()
 	put(font_mdi, D_BL, 66, 86, IC_CAP);
 	put(FONT, D_BL, 82, 85, "cap");
 
-	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.gen_v));
-	put(FONT, D_BR, 60, 98, line);
-	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.cap_v));
-	put(FONT, D_BR, 128, 98, line);
+	/* geen spanning per meter: gen en cap horen gelijk te zijn, hun
+	 * gemiddelde staat bovenaan als accuspanning; verschillen ze te veel,
+	 * dan een waarschuwing onderaan */
 	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.gen_i));
-	put(FONT, D_BR, 60, 110, line);
+	put(FONT, D_BR, 60, 98, line);
 	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.cap_i));
-	put(FONT, D_BR, 128, 110, line);
+	put(FONT, D_BR, 128, 98, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.gen_p));
-	put(FONT, D_BR, 60, 122, line);
+	put(FONT, D_BR, 60, 110, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
-	put(FONT, D_BR, 128, 122, line);
+	put(FONT, D_BR, 128, 110, line);
 	/* energie sinds de start */
-	put(FONT, D_BR, 60, 134, fmt_wh(line, sizeof(line), st.gen_wh));
-	put(FONT, D_BR, 128, 134, fmt_wh(line, sizeof(line), st.cap_wh));
+	put(FONT, D_BR, 60, 122, fmt_wh(line, sizeof(line), st.gen_wh));
+	put(FONT, D_BR, 128, 122, fmt_wh(line, sizeof(line), st.cap_wh));
 
 	/* off-grid (schakelaar = relais) en de potmeter */
-	hline(0, 127, 140);
-	put(font_mdi, D_BL, 0, 154, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
+	hline(0, 127, 128);
+	put(font_mdi, D_BL, 0, 142, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.offgrid.power));
-	put(FONT, D_BR, 60, 153, line);
-	put(font_mdi, D_BL, 66, 154, IC_KNOB);
+	put(FONT, D_BR, 60, 141, line);
+	put(font_mdi, D_BL, 66, 142, IC_KNOB);
 	snprintf(line, sizeof(line), "%3u", st.pot);
-	put(FONT, D_BR, 128, 153, line);
+	put(FONT, D_BR, 128, 141, line);
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
-	put(FONT, D_BR, 128, 165, line);
+	put(FONT, D_BR, 128, 153, line);
 
-	if (scan_status()) {
-		fg = TFT_YELLOW;
-		put(FONT, D_BL, 0, 175, scan_status());
-	}
-	if (st.warning) {
-		fg = TFT_RED;
-		put(FONT, D_BL, 0, 187, st.warning);
+	/* meldingen onder elkaar */
+	{
+		float y = 171;
+
+		if (scan_status()) {
+			fg = TFT_YELLOW;
+			put(FONT, D_BL, 0, y, scan_status());
+			y += 12;
+		}
+		if (st.vdiff_bad) {
+			fg = TFT_RED;
+			snprintf(line, sizeof(line), "gen-cap %sV!",
+					fmt(a, 4, 1, st.gen_v - st.cap_v));
+			put(FONT, D_BL, 0, y, line);
+			y += 12;
+		}
+		if (st.warning) {
+			fg = TFT_RED;
+			put(FONT, D_BL, 0, y, st.warning);
+		}
 	}
 
 	canvas.pushSprite(0, 0);

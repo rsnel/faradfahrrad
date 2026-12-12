@@ -597,10 +597,10 @@ static void tick_1s()
 		else if (st.sysv < 21.1f) relay(false);
 	}
 
-	/* De klok loopt zolang de on-grid omvormer draait: het relais staat
-	 * aan en zijn PZEM antwoordt (staat de omvormer met de schakelaar
-	 * uit, dan heeft die PZEM geen voeding). */
-	if (st.relay_on && st.ongrid.valid) st.seconds++;
+	/* De klok loopt zolang het relais aan staat, dus tussen de afgesproken
+	 * spanningen (aan boven 24 V, uit onder 21.1 V), ook als de on-grid
+	 * omvormer met de handschakelaar uit staat. */
+	if (st.relay_on) st.seconds++;
 }
 
 static void nan_pzem(struct pzem_values *v)

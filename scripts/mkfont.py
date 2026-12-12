@@ -39,7 +39,7 @@ ICONS = (
 	# nieuw: tweede deel van het scherm
 	("GEN", 0xF0BFD), ("CAP", 0xF0BF1),		# alpha-g/c-box-outline
 	("DC", 0xF095C), ("SWITCH_OFF", 0xF0E9F), ("SWITCH_ON", 0xF10D9),
-	("KNOB", 0xF1B96), ("TOWER", 0xF0D3E),
+	("KNOB", 0xF1B96), ("TOWER", 0xF0D3E), ("RESISTOR", 0xF0B44),
 )
 
 

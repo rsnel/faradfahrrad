@@ -13,8 +13,7 @@ struct state {
 	bool wifi_ok;
 	bool mqtt_ok;
 
-	int seconds;		/* trip-timer: loopt alleen als de on-grid
-				 * omvormer draait */
+	int seconds;		/* trip-timer: loopt zolang het relais aan staat */
 	bool timer_active;	/* eens >= 28.7 V geweest: relaisregeling aan */
 	bool relay_on;
 

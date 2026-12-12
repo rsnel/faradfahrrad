@@ -253,6 +253,16 @@ static void block(float x0, float x1, float y0, float y1)
 	canvas.fillRect(px0, py0, px1 - px0, py1 - py0, fg);
 }
 
+/* condensatorsymbool -||- (de MDI-font heeft er geen), even groot als een
+ * pictogram uit font_mdi met de linkeronderkant op (x, y) */
+static void cap_icon(float x, float y)
+{
+	block(x, x + 4, y - 6, y - 6);		/* aansluitdraden */
+	block(x + 9, x + 13, y - 6, y - 6);
+	block(x + 4, x + 5, y - 11, y - 1);	/* platen */
+	block(x + 8, x + 9, y - 11, y - 1);
+}
+
 /* Wh met zoveel decimalen als in de kolom past (6 tekens incl. "Wh"):
  * 1.23Wh, 12.3Wh, 123Wh; met plus: altijd een teken (+1.2Wh, -12Wh) */
 static const char *fmt_wh(char *buf, size_t n, double wh, bool plus = false)
@@ -379,6 +389,15 @@ void display_update()
 	put(font_mdi, D_BL, 64, 26, IC_SPEEDOMETER);
 	put(FONT, D_BL, 84, 25, fmt(a, 3, 0, st.rpm));
 	put(FONT_SMALL, D_BR, 128, 25, "rpm");
+	/* geschatte capaciteit van de grote condensator */
+	cap_icon(64, 38);
+	if (isnan(st.cap_farad))
+		snprintf(line, sizeof(line), "?F");
+	else
+		snprintf(line, sizeof(line), "%.*fF",
+				st.cap_farad < 10 ? 2 : st.cap_farad < 100 ? 1 : 0,
+				st.cap_farad);
+	put(FONT, D_BR, 128, 37, line);
 
 	/* ---- de omvormers naast elkaar: on-grid (mast) links, off-grid
 	 * (bliksem) rechts; per omvormer vermogen, trip (sinds de start) en
@@ -444,24 +463,18 @@ void display_update()
 	put(FONT, D_BL, 0, 189, "verbruik");
 	put(FONT, D_BR, 128, 189, line);
 
-	/* geschatte capaciteit en de potmeter */
+	/* potmeter: code en weerstand op één regel */
 	hline(0, 127, 195);
-	if (isnan(st.cap_farad))
-		snprintf(line, sizeof(line), "C ?F");
-	else
-		snprintf(line, sizeof(line), "C %.*fF",
-				st.cap_farad < 10 ? 2 : st.cap_farad < 100 ? 1 : 0,
-				st.cap_farad);
-	put(FONT, D_BL, 0, 208, line);
-	put(font_mdi, D_BL, 66, 209, IC_KNOB);
+	put(font_mdi, D_BL, 0, 209, IC_KNOB);
 	snprintf(line, sizeof(line), "%3u", st.pot);
-	put(FONT, D_BR, 128, 208, line);
+	put(FONT, D_BR, 52, 208, line);
+	put(font_mdi, D_BL, 64, 209, IC_RESISTOR);
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
-	put(FONT, D_BR, 128, 220, line);
+	put(FONT, D_BR, 128, 208, line);
 
 	/* meldingen onder elkaar */
 	{
-		float y = 232;
+		float y = 226;
 
 		if (scan_status()) {
 			fg = TFT_YELLOW;

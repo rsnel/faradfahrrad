@@ -275,6 +275,13 @@ void setup()
 	}
 
 	Serial.begin(115200);
+#if ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
+	/* Hangt de USB aan een pc maar luistert er geen terminal, dan loopt
+	 * de zendbuffer vol en wacht elke print op een time-out: de firmware
+	 * komt dan nauwelijks vooruit.  Met 0 gaat tekst zonder luisteraar
+	 * gewoon verloren. */
+	Serial.setTxTimeoutMs(0);
+#endif
 	/* USB-CDC: even wachten tot er een monitor luistert, anders is de
 	 * opstartlog al voorbij voordat de pc de poort heeft geopend */
 	while (!Serial && millis() < 3000) delay(10);

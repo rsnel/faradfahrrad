@@ -340,16 +340,23 @@ static void console_poll()
 	}
 }
 
-/* energie optellen uit het gemiddelde vermogen van de meetcyclus; na een
- * gat (herstart van de chip, kalibratie) het eerste stuk overslaan */
+/* duur van één meetcyclus: N samples bij 4.096 MHz / 1024 = 4000/s */
+#define CYCLE_S		(CS5460_CYCLE_COUNT/4000.0)
+
+/* per DRDY precies één cyclus energie optellen; de tijd tussen twee
+ * uitlezingen dient alleen om gemiste cycli te melden */
 static uint32_t t_gen_wh, t_cap_wh;
 
-static void add_wh(double *wh, float p, uint32_t *t)
+static void add_wh(double *wh, float p, uint32_t *t, const char *name)
 {
 	uint32_t now = millis();
 
-	if (*t && now - *t < 5000 && !isnan(p))
-		*wh += (double)p*(now - *t)/3600000.;
+	if (!isnan(p))
+		*wh += (double)p*CYCLE_S/3600.;
+	if (*t && now - *t > (uint32_t)(1500*CYCLE_S))
+		logf("%s: %lu ms tussen twee cycli, %ld cyclus/cycli gemist\n",
+				name, (unsigned long)(now - *t),
+				lround((now - *t)/(1000*CYCLE_S)) - 1);
 	*t = now;
 }
 
@@ -564,7 +571,7 @@ void loop()
 		st.gen_v = meter_gen.vrms;
 		st.gen_i = meter_gen.current;
 		st.gen_p = meter_gen.power;
-		add_wh(&st.gen_wh, st.gen_p, &t_gen_wh);
+		add_wh(&st.gen_wh, st.gen_p, &t_gen_wh, "gen");
 #if AH_TEST == 1
 		ah_test(meter_gen);
 #endif
@@ -573,7 +580,7 @@ void loop()
 		st.cap_v = meter_cap.vrms;
 		st.cap_i = meter_cap.current;
 		st.cap_p = meter_cap.power;
-		add_wh(&st.cap_wh, st.cap_p, &t_cap_wh);
+		add_wh(&st.cap_wh, st.cap_p, &t_cap_wh, "cap");
 #if AH_TEST == 2
 		ah_test(meter_cap);
 #endif

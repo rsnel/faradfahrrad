@@ -259,17 +259,17 @@ void display_update()
 	(void)b;			/* alleen voor de OLED */
 	float p5 = perc(st.sysv, 6, 29), p21 = perc(st.sysv, 21, 29);
 	int minutes = (st.seconds/60)%100, secs = st.seconds%60;
-	const textdatum_t TL = textdatum_t::top_left, TR = textdatum_t::top_right;
-	const textdatum_t BL = textdatum_t::baseline_left;
-	const textdatum_t BR = textdatum_t::baseline_right;
+	const textdatum_t D_TL = textdatum_t::top_left, D_TR = textdatum_t::top_right;
+	const textdatum_t D_BL = textdatum_t::baseline_left;
+	const textdatum_t D_BR = textdatum_t::baseline_right;
 
 	canvas.fillScreen(TFT_BLACK);
 	canvas.setTextColor(TFT_WHITE);
 
 	/* ---- de oude OLED, regel voor regel als in de ESPHome-lambda ---- */
-	put(font_mdi, TR, 127, st.wifi_ok ? -1 : 0, wifi_icon());
-	put(font_mdi, TR, 111, -1, bat_icon(p5));
-	put(font_mdi_larger, TL, 0, 0, IC_BICYCLE);
+	put(font_mdi, D_TR, 127, st.wifi_ok ? -1 : 0, wifi_icon());
+	put(font_mdi, D_TR, 111, -1, bat_icon(p5));
+	put(font_mdi_larger, D_TL, 0, 0, IC_BICYCLE);
 
 	/* laadbalk 21..29 V tussen de twee streepjes */
 	hline(0, 13, 14);
@@ -280,69 +280,69 @@ void display_update()
 		hline(14, p21 + 13, 15);
 	}
 
-	put(FONT, BL, 16, 9, "Fa(hr)rad");
-	put(font_mdi, BL, 0, 26, IC_CAR_BATTERY);
+	put(FONT, D_BL, 16, 9, "Fa(hr)rad");
+	put(font_mdi, D_BL, 0, 26, IC_CAR_BATTERY);
 	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.sysv));
-	put(FONT, BL, 16, 25, line);
+	put(FONT, D_BL, 16, 25, line);
 
-	put(font_mdi_super, BL, 0, 63, IC_METER);
+	put(font_mdi_super, D_BL, 0, 63, IC_METER);
 	if (st.start_energy_init) {
 		snprintf(line, sizeof(line), "trip%5.0fWh",
 				(st.ongrid.energy - st.start_energy)*1000);
-		put(FONT, BR, 128, 49, line);
+		put(FONT, D_BR, 128, 49, line);
 		snprintf(line, sizeof(line), "tot%6.0fWh",
 				st.ongrid.energy*1000 + TOTAL_OFFSET_WH);
-		put(FONT, BR, 128, 61, line);
+		put(FONT, D_BR, 128, 61, line);
 	} else {
-		put(FONT, BR, 128, 49, "trip    0Wh");
-		put(FONT, BR, 128, 61, "tot------Wh");
+		put(FONT, D_BR, 128, 49, "trip    0Wh");
+		put(FONT, D_BR, 128, 61, "tot------Wh");
 	}
 
-	put(font_mdi, BL, 0, 38, IC_TIMER);
+	put(font_mdi, D_BL, 0, 38, IC_TIMER);
 	snprintf(line, sizeof(line), "%2d:%02d", minutes, secs);
-	put(FONT, BL, 16, 37, line);
-	put(font_mdi, BL, 64, 26, IC_SPEEDOMETER);
-	put(FONT, BL, 84, 25, fmt(a, 3, 0, st.rpm));
-	put(FONT_SMALL, BR, 128, 25, "rpm");
+	put(FONT, D_BL, 16, 37, line);
+	put(font_mdi, D_BL, 64, 26, IC_SPEEDOMETER);
+	put(FONT, D_BL, 84, 25, fmt(a, 3, 0, st.rpm));
+	put(FONT_SMALL, D_BR, 128, 25, "rpm");
 
-	put(font_mdi, BL, 64, 38, IC_LIGHTNING);
+	put(font_mdi, D_BL, 64, 38, IC_LIGHTNING);
 	snprintf(line, sizeof(line), " %sW", fmt(a, 3, 0, st.ongrid.power));
-	put(FONT, BR, 128, 37, line);
+	put(FONT, D_BR, 128, 37, line);
 
 	/* ---- nieuw: de twee CS5460A's naast elkaar, gen links, cap rechts ---- */
 	hline(0, 127, 70);
-	put(font_mdi, BL, 0, 86, IC_GEN);
-	put(FONT, BL, 16, 85, "gen");
-	put(font_mdi, BL, 66, 86, IC_CAP);
-	put(FONT, BL, 82, 85, "cap");
+	put(font_mdi, D_BL, 0, 86, IC_GEN);
+	put(FONT, D_BL, 16, 85, "gen");
+	put(font_mdi, D_BL, 66, 86, IC_CAP);
+	put(FONT, D_BL, 82, 85, "cap");
 
 	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.gen_v));
-	put(FONT, BR, 60, 98, line);
+	put(FONT, D_BR, 60, 98, line);
 	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.cap_v));
-	put(FONT, BR, 128, 98, line);
+	put(FONT, D_BR, 128, 98, line);
 	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.gen_i));
-	put(FONT, BR, 60, 110, line);
+	put(FONT, D_BR, 60, 110, line);
 	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.cap_i));
-	put(FONT, BR, 128, 110, line);
+	put(FONT, D_BR, 128, 110, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.gen_p));
-	put(FONT, BR, 60, 122, line);
+	put(FONT, D_BR, 60, 122, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
-	put(FONT, BR, 128, 122, line);
+	put(FONT, D_BR, 128, 122, line);
 
 	/* off-grid (schakelaar = relais) en de potmeter */
 	hline(0, 127, 128);
-	put(font_mdi, BL, 0, 142, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
+	put(font_mdi, D_BL, 0, 142, st.relay_on ? IC_SWITCH_ON : IC_SWITCH_OFF);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.offgrid.power));
-	put(FONT, BR, 60, 141, line);
-	put(font_mdi, BL, 66, 142, IC_KNOB);
+	put(FONT, D_BR, 60, 141, line);
+	put(font_mdi, D_BL, 66, 142, IC_KNOB);
 	snprintf(line, sizeof(line), "%3u", st.pot);
-	put(FONT, BR, 128, 141, line);
+	put(FONT, D_BR, 128, 141, line);
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
-	put(FONT, BR, 128, 153, line);
+	put(FONT, D_BR, 128, 153, line);
 
 	if (st.warning) {
 		canvas.setTextColor(TFT_RED);
-		put(FONT, BL, 0, 175, st.warning);
+		put(FONT, D_BL, 0, 175, st.warning);
 		canvas.setTextColor(TFT_WHITE);
 	}
 

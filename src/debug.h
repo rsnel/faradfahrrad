@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Rik Snel */
+#pragma once
+/*
+ * Debugmeldingen per subsysteem aan/uit: console 'debug <naam> aan|uit'
+ * en een schakelaar per subsysteem in Home Assistant.  De stand staat in
+ * NVS, zodat ook het opstarten te volgen is.
+ */
+#include <stdint.h>
+#include <Preferences.h>
+
+enum debug_sys {
+	DBG_PZEM,	/* Modbus-verkeer met de twee PZEM-004T's */
+	DBG_CS,		/* elke meetcyclus van de CS5460A's */
+	DBG_CV,		/* regelaar van modus cv */
+	DBG_MQTT,	/* binnenkomende MQTT-berichten (uitgaande gaan zelf via de log) */
+	DBG_WIFI,	/* wifi-status elke 10 s */
+	DBG_N
+};
+
+extern uint32_t debug_mask;
+#define DBG(s)	(debug_mask & (1u << (s)))
+
+void debug_begin(Preferences *prefs);
+const char *debug_name(int s);
+const char *debug_label(int s);	/* voor Home Assistant */
+void debug_set(int s, bool on);	/* bewaart en meldt aan HA */
+bool debug_cmd(const char *c);	/* "debug ...": true = herkend */

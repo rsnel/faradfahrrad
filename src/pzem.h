@@ -19,6 +19,13 @@ struct pzem_values {
 	float pf;
 };
 
+/* tellers per adres (1..PZEM_MAX_ADDR), voor de status en debug */
+#define PZEM_MAX_ADDR 2
+struct pzem_stats {
+	uint32_t ok, timeout, short_rx, bad_hdr, bad_crc;
+};
+extern struct pzem_stats pzem_stats[PZEM_MAX_ADDR + 1];
+
 void pzem_begin(HardwareSerial &port, int rx, int tx);
 /* true bij een geldig antwoord; filters zoals in de oude yaml */
 bool pzem_read(uint8_t addr, struct pzem_values *v);

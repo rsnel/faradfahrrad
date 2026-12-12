@@ -1,8 +1,31 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Rik Snel */
 #include "pzem.h"
+#include "log.h"
+#include "debug.h"
+
+struct pzem_stats pzem_stats[PZEM_MAX_ADDR + 1];
 
 static HardwareSerial *pz_port;
+
+/* bytes als hex in buf, hoogstens n bytes */
+static const char *hex(char *buf, size_t sz, const uint8_t *p, int n)
+{
+	size_t k = 0;
+	int i;
+
+	buf[0] = 0;
+	for (i = 0; i < n && k + 4 < sz; i++)
+		k += snprintf(buf + k, sz - k, "%s%02x", i ? " " : "", p[i]);
+	return buf;
+}
+
+static struct pzem_stats *stats(uint8_t addr)
+{
+	static struct pzem_stats dummy;
+
+	return addr <= PZEM_MAX_ADDR ? &pzem_stats[addr] : &dummy;
+}
 
 static uint16_t crc16(const uint8_t *p, int len)
 {
@@ -27,6 +50,7 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 {
 	uint8_t req[8] = { addr, 0x04, 0x00, 0x00, 0x00, 0x0A, 0, 0 };
 	uint8_t buf[25];
+	char tx[3*8 + 1], rx[3*25 + 1];
 	uint16_t crc, r[10];
 	uint32_t start;
 	float power;
@@ -48,16 +72,45 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 		else delay(1);
 	}
 
-	if (n < (int)sizeof(buf) || buf[0] != addr || buf[1] != 0x04 ||
-			buf[2] != 20) {
+	if (n == 0) {
+		stats(addr)->timeout++;
+		if (DBG(DBG_PZEM))
+			logf("pzem %u: geen antwoord in %lu ms (tx %s) [%lu x]\n",
+					addr, (unsigned long)(millis() - start),
+					hex(tx, sizeof(tx), req, sizeof(req)),
+					(unsigned long)stats(addr)->timeout);
+		v->valid = false;
+		return false;
+	}
+	if (n < (int)sizeof(buf)) {
+		stats(addr)->short_rx++;
+		if (DBG(DBG_PZEM))
+			logf("pzem %u: %d van 25 bytes: %s\n", addr, n,
+					hex(rx, sizeof(rx), buf, n));
+		v->valid = false;
+		return false;
+	}
+	if (buf[0] != addr || buf[1] != 0x04 || buf[2] != 20) {
+		stats(addr)->bad_hdr++;
+		/* 0x84 = Modbus-foutantwoord, buf[2] is dan de foutcode */
+		if (DBG(DBG_PZEM))
+			logf("pzem %u: verkeerde kop (adres %u, functie %02x, "
+					"lengte %u): %s\n", addr, buf[0], buf[1],
+					buf[2], hex(rx, sizeof(rx), buf, n));
 		v->valid = false;
 		return false;
 	}
 	crc = crc16(buf, 23);
 	if (buf[23] != (crc & 0xFF) || buf[24] != (crc >> 8)) {
+		stats(addr)->bad_crc++;
+		if (DBG(DBG_PZEM))
+			logf("pzem %u: CRC fout (%02x%02x, verwacht %04x): %s\n",
+					addr, buf[24], buf[23], crc,
+					hex(rx, sizeof(rx), buf, n));
 		v->valid = false;
 		return false;
 	}
+	stats(addr)->ok++;
 
 	for (i = 0; i < 10; i++) r[i] = (buf[3 + 2*i] << 8) | buf[4 + 2*i];
 
@@ -77,5 +130,11 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 		v->energy = energy*0.001f;
 	}
 	v->valid = true;
+	if (DBG(DBG_PZEM))
+		logf("pzem %u: %.1f V %.3f A %.1f W %lu Wh %.1f Hz pf %.2f%s%s\n",
+				addr, v->voltage, v->current, power,
+				(unsigned long)energy, v->frequency, v->pf,
+				power > 1000.f ? " (vermogen weggefilterd)" : "",
+				energy > 1000000 ? " (stand weggefilterd)" : "");
 	return true;
 }

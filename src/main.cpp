@@ -33,6 +33,7 @@
 #include "scan.h"
 #include "mode.h"
 #include "beep.h"
+#include "debug.h"
 #include "capest.h"
 
 struct state st;
@@ -458,6 +459,8 @@ static void console_cmd(const char *c)
 			brightness_set(v);
 	} else if (!strncmp(c, "pin ", 4)) {
 		pin_cmd(c + 4);
+	} else if (debug_cmd(c)) {
+		/* debug: debug.cpp */
 	} else if (mode_cmd(c)) {
 		/* modus en tabel: mode.cpp */
 	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ') &&
@@ -487,6 +490,7 @@ static void console_cmd(const char *c)
 				"cal shunt gen|cap <mV> <mOhm>, cal rshunt gen|cap "
 				"<mOhm>, cal toon, cal wis, trip wis [on|off], tot wis "
 				"[on|off], tot zet on|off <Wh>, cap wis, helder <0-255>, "
+				"debug [<naam>|alles aan|uit], "
 				"modus [vrij|cv "
 				"[V]], tabel [toon|wis|neem|zet <code> <W>], "
 				"scan [van tot stap nul_s "
@@ -613,6 +617,23 @@ static void print_status()
 			st.cap_farad, capest_samples(), st.cap_e_wh, CAP_ZERO_V);
 	if (meter_gen.ok) meter_gen.report();
 	if (meter_cap.ok) meter_cap.report();
+	/* PZEM's: tellers sinds de start (ok/time-out/te kort/kop/CRC) */
+	for (int a = 1; a <= PZEM_MAX_ADDR; a++) {
+		const struct pzem_stats &p = pzem_stats[a];
+		const struct pzem_values &v = a == 1 ? st.ongrid : st.offgrid;
+
+		logf("        pzem %d (%s): %s, ok %lu, geen antwoord %lu, "
+				"te kort %lu, kop %lu, crc %lu\n", a,
+				a == 1 ? "on-grid" : "off-grid",
+				v.valid ? "antwoordt" : "--",
+				(unsigned long)p.ok, (unsigned long)p.timeout,
+				(unsigned long)p.short_rx, (unsigned long)p.bad_hdr,
+				(unsigned long)p.bad_crc);
+	}
+	if (DBG(DBG_WIFI))
+		logf("        wifi: status %d, ssid %s, kanaal %d, bssid %s\n",
+				(int)WiFi.status(), WiFi.SSID().c_str(),
+				WiFi.channel(), WiFi.BSSIDstr().c_str());
 }
 
 static void ota_begin()
@@ -775,6 +796,7 @@ void setup()
 	 * firmware (meterstand + TOTAL_OFFSET_WH), off-grid de meterstand */
 	st.on.tot0 = prefs.getInt("on_tot0", -(int32_t)TOTAL_OFFSET_WH);
 	st.off.tot0 = prefs.getInt("off_tot0", 0);
+	debug_begin(&prefs);
 	mode_begin(&prefs, pot_write);
 	beep_begin();
 	meter_gen.voff = prefs.getUInt("gen_voff", 0);
@@ -859,6 +881,10 @@ void loop()
 		st.gen_i = meter_gen.current;
 		st.gen_p = meter_gen.power;
 		add_wh(&st.gen_wh, st.gen_p, &t_gen_wh, "gen");
+		if (DBG(DBG_CS))
+			logf("cs gen: %.3f V %.3f A %.2f W status %06lx\n",
+					st.gen_v, st.gen_i, st.gen_p,
+					(unsigned long)meter_gen.status);
 #if AH_TEST == 1
 		ah_test(meter_gen);
 #endif
@@ -868,6 +894,10 @@ void loop()
 		st.cap_i = meter_cap.current;
 		st.cap_p = meter_cap.power;
 		add_wh(&st.cap_wh, st.cap_p, &t_cap_wh, "cap");
+		if (DBG(DBG_CS))
+			logf("cs cap: %.3f V %.3f A %.2f W status %06lx\n",
+					st.cap_v, st.cap_i, st.cap_p,
+					(unsigned long)meter_cap.status);
 		cap_cycle();
 #if AH_TEST == 2
 		ah_test(meter_cap);

@@ -161,6 +161,23 @@ labvoeding op de bus), anders meet je de bron mee. Met de standaardinstelling du
 `scan 96 160 1` rond het interessante gebied. Opslaan: `pio device monitor | tee scan.log`, of
 via MQTT (zie hieronder).
 
+## Debugmeldingen
+
+Per subsysteem aan/uit met `debug <naam> aan|uit` (of `debug alles aan|uit`; `debug` toont de
+stand), en in Home Assistant met een schakelaar per subsysteem (configuratie-entiteiten
+"Debug …"). De stand staat in NVS, dus ook het opstarten is te volgen.
+
+| naam | meldt |
+|------|-------|
+| `pzem` | elke Modbus-vraag aan de PZEM's: geen antwoord (met het verstuurde frame), te weinig bytes, verkeerde kop of Modbus-foutantwoord, CRC-fout (met de ontvangen bytes), of de gelezen waarden |
+| `cs` | elke meetcyclus van gen en cap: V, A, W en het statusregister |
+| `cv` | elke seconde in modus cv: spanning, fout, C, doelvermogen, potmeter |
+| `mqtt` | binnenkomende MQTT-berichten (behalve de console) |
+| `wifi` | extra regel in de status: status, ssid, kanaal, bssid |
+
+De statusregel (elke 10 s) toont ook altijd per PZEM of hij antwoordt en de tellers: ok, geen
+antwoord, te kort, verkeerde kop, CRC-fout.
+
 ## Console via MQTT
 
 Alles wat op de USB-console komt, gaat ook naar `faradfahrrad/console/out` (niet retained), ook

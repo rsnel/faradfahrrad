@@ -7,6 +7,7 @@
 #include "secrets.h"
 #include "state.h"
 #include "ha_mqtt.h"
+#include "debug.h"
 
 #define TOPIC_BASE	NODE_NAME
 #define TOPIC_AVAIL	TOPIC_BASE "/status"
@@ -123,6 +124,23 @@ static void publish_discovery()
 			"\"ic\":\"mdi:brightness-6\",%s}", dev_json);
 	mqtt.publish("homeassistant/number/" NODE_NAME "/brightness/config",
 			payload, true);
+
+	/* een schakelaar per debug-subsysteem */
+	for (int s = 0; s < DBG_N; s++) {
+		const char *nm = debug_name(s);
+
+		snprintf(topic, sizeof(topic), "homeassistant/switch/" NODE_NAME
+				"/debug_%s/config", nm);
+		snprintf(payload, sizeof(payload),
+				"{\"name\":\"%s\","
+				"\"uniq_id\":\"" NODE_NAME "_debug_%s\","
+				"\"cmd_t\":\"" TOPIC_BASE "/switch/debug_%s/command\","
+				"\"stat_t\":\"" TOPIC_BASE "/switch/debug_%s/state\","
+				"\"ent_cat\":\"config\","
+				"\"ic\":\"mdi:bug\",%s}", debug_label(s), nm,
+				nm, nm, dev_json);
+		mqtt.publish(topic, payload, true);
+	}
 }
 
 static void on_message(char *topic, uint8_t *payload, unsigned int len)
@@ -136,7 +154,21 @@ static void on_message(char *topic, uint8_t *payload, unsigned int len)
 	memcpy(buf, payload, len);
 	buf[len] = '\0';
 
-	if (!strcmp(topic, TOPIC_CON_IN)) {
+	if (DBG(DBG_MQTT) && strcmp(topic, TOPIC_CON_IN))
+		logf("mqtt in: %s = %s\n", topic, buf);
+
+	if (!strncmp(topic, TOPIC_BASE "/switch/debug_",
+				sizeof(TOPIC_BASE "/switch/debug_") - 1)) {
+		const char *nm = topic + sizeof(TOPIC_BASE "/switch/debug_") - 1;
+
+		for (int s = 0; s < DBG_N; s++) {
+			size_t l = strlen(debug_name(s));
+
+			if (!strncmp(nm, debug_name(s), l) &&
+					!strcmp(nm + l, "/command"))
+				debug_set(s, !strcmp(buf, "ON"));
+		}
+	} else if (!strcmp(topic, TOPIC_CON_IN)) {
 		/* regeleinde van mosquitto_pub -l e.d. eraf */
 		while (len && (buf[len - 1] == '\n' || buf[len - 1] == '\r'))
 			buf[--len] = '\0';
@@ -189,6 +221,7 @@ void ha_loop()
 		mqtt.publish(TOPIC_AVAIL, "online", true);
 		mqtt.subscribe(TOPIC_POT_CMD);
 		mqtt.subscribe(TOPIC_BRIGHT_CMD);
+		mqtt.subscribe(TOPIC_BASE "/switch/+/command");
 		mqtt.subscribe(TOPIC_HA_STATUS);
 		mqtt.subscribe(TOPIC_CON_IN);
 		need_discovery = true;
@@ -199,6 +232,7 @@ void ha_loop()
 		publish_discovery();
 		ha_publish_pot();
 		ha_publish_brightness();
+		for (int s = 0; s < DBG_N; s++) ha_publish_debug(s);
 	}
 	mqtt.loop();
 
@@ -250,4 +284,14 @@ void ha_publish_brightness()
 	if (!mqtt.connected()) return;
 	snprintf(val, sizeof(val), "%u", st.brightness);
 	mqtt.publish(TOPIC_BRIGHT_STATE, val, true);
+}
+
+void ha_publish_debug(int s)
+{
+	char topic[96];
+
+	if (!mqtt.connected()) return;
+	snprintf(topic, sizeof(topic), TOPIC_BASE "/switch/debug_%s/state",
+			debug_name(s));
+	mqtt.publish(topic, DBG(s) ? "ON" : "OFF", true);
 }

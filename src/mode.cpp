@@ -7,6 +7,7 @@
 #include "scan.h"
 #include "beep.h"
 #include "mode.h"
+#include "debug.h"
 
 #define TABLE_MAX	64
 #define TABLE_MAGIC	0x54424c31	/* "TBL1" */
@@ -256,6 +257,10 @@ void mode_tick()
 			uint8_t code = table_code(p_target);
 
 			if (code != st.pot) pot(code, false);
+			if (DBG(DBG_CV))
+				logf("cv: U %.2f V, fout %+.2f V, C %.2f F, doel "
+						"%.1f W, pot %u\n", st.sysv, e,
+						vc/st.sysv, p_target, code);
 			if (e > CV_BEEP_DV && p_target >= table_pmax())
 				b = BEEP_HIGH;
 			else if (e < -CV_BEEP_DV && p_target <= 0)

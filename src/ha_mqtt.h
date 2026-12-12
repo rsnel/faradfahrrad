@@ -17,3 +17,4 @@ void ha_loop();			/* vaak aanroepen: (her)verbinden en berichten */
 void ha_publish_states();	/* alle sensorwaarden */
 void ha_publish_pot();
 void ha_publish_brightness();
+void ha_publish_debug(int s);	/* stand van een debugschakelaar */

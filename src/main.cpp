@@ -282,6 +282,10 @@ void setup()
 	 * gewoon verloren. */
 	Serial.setTxTimeoutMs(0);
 #endif
+	/* display meteen aan (kleurentest), niet pas na het wachten op de
+	 * monitor hieronder: zonder pc duurt dat wachten de volle 3 s */
+	if (board_ok) display_begin();
+
 	/* USB-CDC: even wachten tot er een monitor luistert, anders is de
 	 * opstartlog al voorbij voordat de pc de poort heeft geopend */
 	while (!Serial && millis() < 3000) delay(10);
@@ -302,9 +306,6 @@ void setup()
 	st.cap_v = st.cap_i = st.cap_p = NAN;
 	st.rpm = 0;
 
-	Serial.println("display_begin");
-	display_begin();
-	Serial.println("display ok");
 
 	/* alle CS-lijnen hoog voor de bus actief wordt */
 	pinMode(PIN_CS_GEN, OUTPUT);

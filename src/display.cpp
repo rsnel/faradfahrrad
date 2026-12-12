@@ -243,6 +243,15 @@ static void hline(float x0, float x1, float y)
 			(int)((x1 - x0 + 1)*S + .5f), fg);
 }
 
+/* gevuld blok op OLED-coördinaten, randen inclusief (zoals it.line) */
+static void block(float x0, float x1, float y0, float y1)
+{
+	int px0 = (int)(x0*S + .5f), py0 = (int)(y0*S + .5f) + yoff;
+	int px1 = (int)((x1 + 1)*S + .5f), py1 = (int)((y1 + 1)*S + .5f) + yoff;
+
+	canvas.fillRect(px0, py0, px1 - px0, py1 - py0, fg);
+}
+
 static const char *bat_icon(float p)
 {
 	static const char *ic[] = { IC_BAT_10, IC_BAT_20, IC_BAT_30, IC_BAT_40,
@@ -286,11 +295,9 @@ void display_update()
 	/* laadbalk 21..29 V tussen de twee streepjes */
 	hline(0, 13, 14);
 	hline(114, 127, 14);
-	if (p21 > 0) {
-		hline(14, p21 + 13, 13);
-		hline(14, p21 + 13, 14);
-		hline(14, p21 + 13, 15);
-	}
+	/* op de OLED drie lijnen van 1 px onder elkaar (y 13-15) = een dicht
+	 * blok; geschaald zouden er gaten tussen vallen, dus als blok */
+	if (p21 > 0) block(14, p21 + 13, 13, 15);
 
 	put(FONT, D_BL, 16, 9, "Fa(hr)rad");
 

@@ -122,6 +122,30 @@ labvoeding op de bus), anders meet je de bron mee. Met de standaardinstelling du
 `scan 96 160 1` rond het interessante gebied. Opslaan: `pio device monitor | tee scan.log`, of
 via MQTT (zie hieronder).
 
+## Console via MQTT
+
+Alles wat op de USB-console komt, gaat ook naar `faradfahrrad/console/out` (niet retained), ook
+de opstartlog van vóór de wifi (ringbuffer van 4 kB). Commando's gaan naar
+`faradfahrrad/console/in`; de firmware herhaalt ze als `> commando` in de uitvoer.
+
+    mosquitto_sub -h 192.168.4.1 -t faradfahrrad/console/out | tee console.log
+    mosquitto_pub -h 192.168.4.1 -t faradfahrrad/console/in -m "cal toon"
+
+Zo kan een `scan` ook draaien zonder pc aan de USB.
+
+## OTA-update
+
+De firmware luistert altijd naar ArduinoOTA (hostnaam `faradfahrrad`, wachtwoord `OTA_PASSWORD`
+uit `include/secrets.h`), ook in de veilige stand. Per bord een eigen env:
+
+    export FARADFAHRRAD_OTA_PASSWORD=...
+    pio run -e ota-lcd -t upload        # gewone T-Display-S3 (LCD)
+    pio run -e ota -t upload            # AMOLED Touch
+    pio run -e ota-notouch -t upload    # oude AMOLED zonder touch
+
+`upload_port` in `platformio.ini` is `faradfahrrad.iot.snel.it`; pas dat aan of gebruik het
+IP-adres (`--upload-port 192.168.4.7`). Het bord moet wel met de wifi verbonden zijn.
+
 ## Te ijken
 
 * `GEN_/CAP_VGAIN` (deler; `CAP_VGAIN` bepaalt ook de systeemspanning en dus het relais) en `GEN_/CAP_IGAIN` (shunt in ohm; negatief maken als het teken

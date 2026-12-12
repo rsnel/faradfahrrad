@@ -559,7 +559,7 @@ void setup()
 	wifi_begin();
 	ota_begin();
 	scan_begin(pot_set);
-	ha_begin(pot_from_ha);
+	ha_begin(pot_from_ha, console_cmd);
 	logln("setup klaar; console: 'cal v', 'cal i', 'cal vschaal gen|cap <V>', "
 			"'cal ischaal gen|cap <A>', 'cal shunt gen|cap <mV> <mOhm>', "
 			"'cal rshunt gen|cap <mOhm>', 'cal toon', 'cal wis'");

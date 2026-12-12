@@ -13,10 +13,13 @@
 #define TOPIC_POT_CMD	TOPIC_BASE "/number/pot/command"
 #define TOPIC_POT_STATE	TOPIC_BASE "/number/pot/state"
 #define TOPIC_HA_STATUS	"homeassistant/status"
+#define TOPIC_CON_IN	TOPIC_BASE "/console/in"
+#define TOPIC_CON_OUT	TOPIC_BASE "/console/out"
 
 static WiFiClient net;
 static PubSubClient mqtt(net);
 static pot_cb_t pot_cb;
+static cmd_cb_t cmd_cb;
 static uint32_t last_attempt;
 static bool need_discovery;
 
@@ -105,14 +108,22 @@ static void publish_discovery()
 
 static void on_message(char *topic, uint8_t *payload, unsigned int len)
 {
-	char buf[16];
+	char buf[64];
 	long v;
 
 	if (len >= sizeof(buf)) return;
+	/* eerst kopiëren: publiceren vanuit de callback hergebruikt de
+	 * buffer van PubSubClient */
 	memcpy(buf, payload, len);
 	buf[len] = '\0';
 
-	if (!strcmp(topic, TOPIC_POT_CMD)) {
+	if (!strcmp(topic, TOPIC_CON_IN)) {
+		/* regeleinde van mosquitto_pub -l e.d. eraf */
+		while (len && (buf[len - 1] == '\n' || buf[len - 1] == '\r'))
+			buf[--len] = '\0';
+		logf("> %s\n", buf);
+		if (cmd_cb) cmd_cb(buf);
+	} else if (!strcmp(topic, TOPIC_POT_CMD)) {
 		v = lroundf(atof(buf));
 		if (v < 0) v = 0;
 		if (v > 255) v = 255;
@@ -122,9 +133,10 @@ static void on_message(char *topic, uint8_t *payload, unsigned int len)
 	}
 }
 
-void ha_begin(pot_cb_t cb)
+void ha_begin(pot_cb_t cb, cmd_cb_t cmd)
 {
 	pot_cb = cb;
+	cmd_cb = cmd;
 	mqtt.setServer(MQTT_BROKER, MQTT_PORT);
 	mqtt.setBufferSize(768);
 	mqtt.setCallback(on_message);
@@ -152,6 +164,7 @@ void ha_loop()
 		mqtt.publish(TOPIC_AVAIL, "online", true);
 		mqtt.subscribe(TOPIC_POT_CMD);
 		mqtt.subscribe(TOPIC_HA_STATUS);
+		mqtt.subscribe(TOPIC_CON_IN);
 		need_discovery = true;
 	}
 	st.mqtt_ok = true;
@@ -161,6 +174,16 @@ void ha_loop()
 		ha_publish_pot();
 	}
 	mqtt.loop();
+
+	/* console-uitvoer naar MQTT, een paar regels per keer */
+	{
+		char line[200];
+		int i;
+
+		for (i = 0; i < 8 && mqtt.connected() &&
+				log_next_line(line, sizeof(line)); i++)
+			mqtt.publish(TOPIC_CON_OUT, line);
+	}
 }
 
 void ha_publish_states()

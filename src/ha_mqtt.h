@@ -6,7 +6,10 @@
 /* callback als Home Assistant de slider verzet */
 typedef void (*pot_cb_t)(uint8_t code);
 
-void ha_begin(pot_cb_t cb);
+/* callback voor een consolecommando via MQTT (faradfahrrad/console/in) */
+typedef void (*cmd_cb_t)(const char *cmd);
+
+void ha_begin(pot_cb_t cb, cmd_cb_t cmd);
 void ha_loop();			/* vaak aanroepen: (her)verbinden en berichten */
 void ha_publish_states();	/* alle sensorwaarden */
 void ha_publish_pot();

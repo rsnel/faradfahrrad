@@ -23,7 +23,7 @@ public:
 	 * volle schaal (-1..1).  Aanroepen vóór begin(); begin() schrijft hem
 	 * na elke reset opnieuw.  NAN = uit. */
 	void force_voltage(float frac) { vforce = frac; }
-	float vforce;
+	float vforce = NAN;
 	bool poll();		/* true als er een nieuwe meetcyclus binnen is */
 
 	bool ok;		/* chip gevonden en geïnitialiseerd */

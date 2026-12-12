@@ -34,7 +34,7 @@ static const SPISettings cs_spi(1000000, MSBFIRST, SPI_MODE0);
 
 CS5460A::CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50)
 	: ok(false), valid(false), vrms(NAN), irms(NAN), power(NAN),
-	  current(NAN), status(0), cycles(0), vforce(NAN), spi(spi), cs(cs), vgain(vgain),
+	  current(NAN), status(0), cycles(0), spi(spi), cs(cs), vgain(vgain),
 	  igain(igain), gain50(gain50)
 {
 	float ifs = gain50 ? 0.10f : 0.25f;	/* zoals de ESPHome-component */

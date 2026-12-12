@@ -270,3 +270,18 @@ zit (rij 8 en 10 doorverbonden). Is dat zo, dan blijft GPIO12 een ingang, maar m
 en staat er in rood "brug H8-H10 weg!" op het display. Op het LCD-bord kan de firmware dat
 draadje niet zien (rij 8 is daar NC); antwoorden de CS5460A's daar niet, kijk dan eerst of het erin
 zit.
+
+## Stuurpinnen van de CS5460A's vastgelegd
+
+De breakouts hebben geen pull-weerstanden op RESET, MODE en PFMON. Zwevend gaan de chips
+willekeurig in reset (en staan daarna stil), of in de auto-boot-stand, en staat LSD (lage
+voeding) steeds aan. Daarom:
+
+| pin | #1 | #2 | naar | draad |
+|---|---|---|---|---|
+| RESET (F-J) | rij 30 | rij 45 | VD+ (3V3) van dezelfde module | grijs 0,8" G30→E37, G45→E52, schuin onder de module door |
+| MODE (A-E) | rij 31 | rij 46 | GND-pinrij van de module | groen 0,5" B31→B36, B46→B51 |
+| PFMON (A-E) | rij 32 | rij 47 | 3V3-rail | geel 0,4" A32→LI32, A47→LI47 |
+
+RESET niet naar de 5V-rail: die pin hoort bij het VD+-domein (3,3 V). De grijze draden moeten erin
+voordat de modules erop gaan; G45 zit onder het lijf van de witte G38→G47.

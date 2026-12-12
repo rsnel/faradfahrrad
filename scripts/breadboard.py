@@ -345,6 +345,18 @@ wire("J", 37, "RO", 38, "groen", "nieuw")
 wire("J", 51, "RI", 51, "geel", "nieuw")
 wire("J", 52, "RO", 52, "groen", "nieuw")
 
+# stuurpinnen van de CS5460A's vastleggen (zweefden):
+# RESET hoog: schuin onder de module door naar VD+ (3V3) aan de A-E-kant,
+# niet naar de 5V-rail (RESET hoort in het VD+-domein)
+wire("G", 30, "E", 37, "grijs", "nieuw")
+wire("G", 45, "E", 52, "grijs", "nieuw")
+# MODE laag (anders auto-boot vanuit een EEPROM): naar de GND-pinrij
+wire("B", 31, "B", 36, "groen", "nieuw")
+wire("B", 46, "B", 51, "groen", "nieuw")
+# PFMON hoog (anders staat LSD, lage voeding, steeds aan): naar 3V3
+wire("A", 32, "LI", 32, "geel", "nieuw")
+wire("A", 47, "LI", 47, "geel", "nieuw")
+
 # --- modules
 # display: steekt aan de bovenkant buiten het bord
 # kaal bord 25,5 mm breed, pinnen 0,9" uit elkaar (B en I)
@@ -459,6 +471,9 @@ rows = [
 	"groen 0,5\"  I21→I26  HV3, dupont F26 ← PZEM TX",
 	"groen/geel  A35, A50 → GND; A37, A52 → 3V3   (VD+ #1, #2)",
 	"geel/groen  J36, J51 → GND; J37, J52 → 5V    (VA+ #1, #2)",
+	"grijs 0,8\"  G30→E37, G45→E52  RESET → VD+ (3V3), schuin",
+	"groen 0,5\"  B31→B36, B46→B51  MODE → GND",
+	"geel 0,4\"   A32→LI32, A47→LI47  PFMON → 3V3",
 	"dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)",
 	"dupont      5V/GND-rails → PZEM's en potmeter",
 	"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
@@ -476,6 +491,8 @@ if LCD:
 		"PZEM 17   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
 		"rpm  16   dupont A9;  relais 21: dupont A10",
 		"voeding   J5 5V, J6 GND, A5 3V3, A7 GND: klopt zo",
+		"CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,",
+		"          B46-B51), PFMON hoog (A32-LI32, A47-LI47)",
 		"firmware: pio run -e t-display-s3-lcd -t upload",
 		"H8-H10 weghalen als de Touch-versie erin gaat",
 	]
@@ -493,6 +510,8 @@ elif NIEUW:
 		"PZEM 42   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
 		"rpm  40   dupont A9;  relais 41: dupont A10",
 		"voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V",
+		"CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,",
+		"          B46-B51), PFMON hoog (A32-LI32, A47-LI47)",
 		"          PZEM's 5V/GND en potmeter VCC/GND via dupont",
 		"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
 	]

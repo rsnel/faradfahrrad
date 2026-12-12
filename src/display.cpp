@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Rik Snel */
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
+#include "log.h"
 #include "config.h"
 #include "state.h"
 #include "display.h"
@@ -183,13 +184,13 @@ void display_begin()
 	digitalWrite(PIN_DISP_EN, HIGH);
 	delay(20);
 
-	if (!lcd.init()) Serial.println("display: init mislukt");
+	if (!lcd.init()) logln("display: init mislukt");
 	/* staand; 2 = omgekeerd, USB-C boven zoals in de breadboard-tekening */
 	lcd.setRotation(DISP_ROTATION);
 #ifndef BOARD_LCD
 	lcd.setBrightness(160);		/* AMOLED: helderheid via commando 0x51 */
 #endif
-	Serial.printf("display: %dx%d\n", lcd.width(), lcd.height());
+	logf("display: %dx%d\n", lcd.width(), lcd.height());
 
 	/* kleurentest direct op het scherm (zonder sprite) */
 	lcd.fillScreen(TFT_RED);
@@ -199,7 +200,7 @@ void display_begin()
 	lcd.fillScreen(TFT_BLUE);
 	delay(400);
 	lcd.fillScreen(TFT_BLACK);
-	Serial.println("display: kleurentest klaar");
+	logln("display: kleurentest klaar");
 
 	/* 16 bit in PSRAM (AMOLED 257 kB, LCD 109 kB); anders 8 bit intern */
 	canvas.setPsram(true);
@@ -208,7 +209,7 @@ void display_begin()
 		canvas.setPsram(false);
 		canvas.setColorDepth(8);
 		if (!canvas.createSprite(DW, DH))
-			Serial.println("display: geen geheugen voor de sprite");
+			logln("display: geen geheugen voor de sprite");
 	}
 
 #if USE_OLED

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Rik Snel */
+#include "log.h"
 #include "cs5460a.h"
 #include "config.h"
 
@@ -120,7 +121,7 @@ bool CS5460A::begin()
 		delay(2);
 	}
 	if (i == 50) {
-		Serial.printf("cs5460a cs=%d: geen antwoord (config=%06lx)\n",
+		logf("cs5460a cs=%d: geen antwoord (config=%06lx)\n",
 				cs, (unsigned long)v);
 		ok = false;
 		return false;
@@ -135,7 +136,7 @@ bool CS5460A::begin()
 		if (off > 0x7FFFFF) off = 0x7FFFFF;
 		if (off < -0x800000) off = -0x800000;
 		write(REG_VDCOFF, (uint32_t)off & 0xFFFFFF);
-		Serial.printf("cs5460a cs=%d: spanning geforceerd op %.3f FS "
+		logf("cs5460a cs=%d: spanning geforceerd op %.3f FS "
 				"(VDCoff schrijven %06lx, terug %06lx)\n", cs, vforce,
 				(unsigned long)((uint32_t)off & 0xFFFFFF),
 				(unsigned long)read(REG_VDCOFF));
@@ -143,7 +144,7 @@ bool CS5460A::begin()
 	cmd(CMD_POWER_UP);
 	cmd(CMD_START_CONT);
 
-	Serial.printf("cs5460a cs=%d: ok, versie %lu\n", cs,
+	logf("cs5460a cs=%d: ok, versie %lu\n", cs,
 			(unsigned long)((read(REG_STATUS) >> 6) & 7));
 	t_cycle = millis();
 	ok = true;
@@ -160,7 +161,7 @@ bool CS5460A::poll()
 		 * gereset (zwevende RESET-pin, voedingsdip) en staat hij stil:
 		 * melden en opnieuw starten. */
 		if (millis() - t_cycle > CYCLE_TIMEOUT_MS) {
-			Serial.printf("cs5460a cs=%d: geen meetcyclus in %lu ms, "
+			logf("cs5460a cs=%d: geen meetcyclus in %lu ms, "
 					"opnieuw starten\n", cs,
 					(unsigned long)(millis() - t_cycle));
 			report();
@@ -192,7 +193,7 @@ void CS5460A::report()
 
 	/* config moet K1 (+ GI) zijn en de cyclus CS5460_CYCLE_COUNT; staat
 	 * er 000001 / 000fa0, dan is de chip gereset */
-	Serial.printf("cs5460a cs=%d: status %06lx [%s%s%s%s] versie %lu, "
+	logf("cs5460a cs=%d: status %06lx [%s%s%s%s] versie %lu, "
 			"config %06lx, cyclus %lu, cycli %lu, herstarts %lu\n",
 			cs, (unsigned long)s,
 			s & ST_DRDY ? "DRDY " : "", s & ST_CRDY ? "CRDY " : "",

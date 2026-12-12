@@ -19,6 +19,7 @@
 #include <WiFi.h>
 #include <SPI.h>
 #include <ArduinoOTA.h>
+#include "log.h"
 #include "config.h"
 #include "secrets.h"
 #include "state.h"
@@ -82,7 +83,7 @@ static void pot_set(uint8_t code)
 	pot.set(code);
 	st.pot = code;
 	ha_publish_pot();
-	Serial.printf("pot: %u\n", code);
+	logf("pot: %u\n", code);
 }
 
 static void wifi_begin()
@@ -107,7 +108,7 @@ static void ah_test(CS5460A &m)
 
 	if (prev && !isnan(iavg)) ah += (double)iavg*(now - prev)/3600000.;
 	prev = now;
-	Serial.printf("ah-test: V %.4f  Irms %.4f A  P %.4f W  P/V %.4f A  "
+	logf("ah-test: V %.4f  Irms %.4f A  P %.4f W  P/V %.4f A  "
 			"%.6f Ah\n", m.vrms, m.irms, m.power, iavg, ah);
 }
 #endif
@@ -150,14 +151,14 @@ static bool board_check()
 static void safe_mode_msg()
 {
 	if (board_found[0])
-		Serial.printf("VEILIGE STAND: dit is het bord '%s', maar deze build "
+		logf("VEILIGE STAND: dit is het bord '%s', maar deze build "
 				"is voor '%s'. Flash: pio run -e %s -t upload\n",
 				board_found, BOARD_ID,
 				!strcmp(board_found, "lcd") ? "t-display-s3-lcd" :
 				!strcmp(board_found, "notouch") ?
 				"t-display-s3-notouch" : "t-display-s3");
 	else
-		Serial.printf("VEILIGE STAND: onbekend bord (MAC %s). Is dit het "
+		logf("VEILIGE STAND: onbekend bord (MAC %s). Is dit het "
 				"bord '%s', zet dan in include/secrets.h:\n"
 				"  #define MAC_%s \"%s\"\n", board_mac, BOARD_ID,
 				!strcmp(BOARD_ID, "lcd") ? "LCD" :
@@ -198,23 +199,23 @@ static void wifi_watch()
 	if (s == prev) return;
 	prev = s;
 	if (s == WL_CONNECTED)
-		Serial.printf("wifi: verbonden met %s, ip %s, rssi %d dBm\n",
+		logf("wifi: verbonden met %s, ip %s, rssi %d dBm\n",
 				WiFi.SSID().c_str(),
 				WiFi.localIP().toString().c_str(), WiFi.RSSI());
 	else
 		/* 1 ssid niet gevonden, 4 mislukt, 5 verbinding weg, 6 niet verbonden */
-		Serial.printf("wifi: niet verbonden (status %d)\n", (int)s);
+		logf("wifi: niet verbonden (status %d)\n", (int)s);
 }
 
 /* elke 10 s een statusregel op de console */
 static void print_status()
 {
-	Serial.printf("status: wifi %s",
+	logf("status: wifi %s",
 			st.wifi_ok ? "ok" : "--");
 	if (st.wifi_ok)
-		Serial.printf(" (%s, %d dBm)",
+		logf(" (%s, %d dBm)",
 				WiFi.localIP().toString().c_str(), st.wifi_rssi);
-	Serial.printf(" | mqtt %s:%d %s | pot %u | gen %s cap %s | U %.1f V\n",
+	logf(" | mqtt %s:%d %s | pot %u | gen %s cap %s | U %.1f V\n",
 			MQTT_BROKER, MQTT_PORT, st.mqtt_ok ? "ok" : "--",
 			st.pot, st.gen_ok ? "ok" : "--", st.cap_ok ? "ok" : "--",
 			st.sysv);
@@ -290,8 +291,8 @@ void setup()
 	 * opstartlog al voorbij voordat de pc de poort heeft geopend */
 	while (!Serial && millis() < 3000) delay(10);
 	delay(200);
-	Serial.printf("Fa(hr)rad start, reset reason %d\n", (int)esp_reset_reason());
-	Serial.printf("build %s, bord %s (MAC %s)\n", BOARD_ID,
+	logf("Fa(hr)rad start, reset reason %d\n", (int)esp_reset_reason());
+	logf("build %s, bord %s (MAC %s)\n", BOARD_ID,
 			board_found[0] ? board_found : "onbekend", board_mac);
 	if (!board_ok) {
 		safe_mode_msg();
@@ -319,17 +320,17 @@ void setup()
 	/* het SCK-draadje H8-H10 van het LCD-bord mag hier niet zitten */
 	if (bridge_present()) {
 		st.warning = "brug H8-H10 weg!";
-		Serial.println("LET OP: rij 8 en 10 (F-J) zijn doorverbonden; het "
+		logln("LET OP: rij 8 en 10 (F-J) zijn doorverbonden; het "
 				"draadje H8-H10 hoort alleen bij het LCD-bord. GPIO12 "
 				"blijft ingang, maar haal het draadje weg.");
 	}
 #endif
 	spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
-	Serial.println("spi ok");
+	logln("spi ok");
 
 	pot.begin(POT_BOOT_CODE);
 	st.pot = POT_BOOT_CODE;
-	Serial.printf("pot: %u (opstartwaarde)\n", st.pot);
+	logf("pot: %u (opstartwaarde)\n", st.pot);
 #if AH_TEST == 1
 	meter_gen.force_voltage(AH_TEST_VFORCE);
 #elif AH_TEST == 2
@@ -343,11 +344,11 @@ void setup()
 	pinMode(PIN_RPM, INPUT_PULLUP);
 	attachInterrupt(digitalPinToInterrupt(PIN_RPM), rpm_isr, RISING);
 
-	Serial.println("pzem/rpm ok, wifi starten");
+	logln("pzem/rpm ok, wifi starten");
 	wifi_begin();
 	ota_begin();
 	ha_begin(pot_set);
-	Serial.println("setup klaar");
+	logln("setup klaar");
 }
 
 void loop()

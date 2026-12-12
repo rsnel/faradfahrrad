@@ -32,7 +32,8 @@ public:
 	float irms;		/* A, altijd >= 0 */
 	float power;		/* W, gemiddeld over de cyclus, met teken */
 	float current;		/* A, irms met het teken van power */
-	uint32_t status;
+	uint32_t status;	/* laatst gelezen statusregister */
+	uint32_t cycles;	/* aantal ontvangen meetcycli */
 
 private:
 	uint32_t read(uint8_t reg);

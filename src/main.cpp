@@ -218,6 +218,13 @@ static void print_status()
 			MQTT_BROKER, MQTT_PORT, st.mqtt_ok ? "ok" : "--",
 			st.pot, st.gen_ok ? "ok" : "--", st.cap_ok ? "ok" : "--",
 			st.sysv);
+	/* statusregisters: bit 23 DRDY (meetcyclus klaar), 20 CRDY
+	 * (conversie klaar), 6-8 versie, 0 IC (ongeldig commando) */
+	Serial.printf("        cs5460a status gen %06lx cap %06lx, cycli gen %lu cap %lu\n",
+			(unsigned long)meter_gen.status,
+			(unsigned long)meter_cap.status,
+			(unsigned long)meter_gen.cycles,
+			(unsigned long)meter_cap.cycles);
 }
 
 static void ota_begin()

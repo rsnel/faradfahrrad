@@ -100,6 +100,28 @@ worden na elke start en elke chipreset teruggezet.
 Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
 seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.
 
+## Potmeter-scan (karakteristiek van de on-grid omvormer)
+
+De potmeterbesturing van de omvormer heeft hysterese en is niet lineair. `scan` meet de
+karakteristiek, altijd van onderaf benaderd:
+
+    scan                      (= scan 0 255 1 3 8 4)
+    scan <van> <tot> <stap> <nul_s> <wacht_s> <meet_s>
+    scan stop
+
+Per code: `nul_s` seconden op 0, dan de code, `wacht_s` seconden inregelen, en `meet_s`
+seconden lang elke seconde meten. Per code komt er één CSV-regel:
+
+    scan,code,kohm,ongrid_W,ongrid_V,n,gen_V,gen_A,gen_W,cap_V,cap_A,cap_W,rpm
+
+De scan stopt bij `<tot>` of zodra de on-grid omvormer gemiddeld 250 W levert (`SCAN_PMAX` in
+`src/scan.h`); de potmeter gaat daarna terug naar 0. Tijdens de scan negeert de firmware de
+potmeter-slider in Home Assistant. Zorg voor een gelijkmatige bron (constant trappen of een
+labvoeding op de bus), anders meet je de bron mee. Met de standaardinstelling duurt een stap
+15 s; alle 256 codes zijn ruim een uur. Grof eerst, dan fijn: bijvoorbeeld `scan 0 255 8`, daarna
+`scan 96 160 1` rond het interessante gebied. Opslaan: `pio device monitor | tee scan.log`, of
+via MQTT (zie hieronder).
+
 ## Te ijken
 
 * `GEN_/CAP_VGAIN` (deler; `CAP_VGAIN` bepaalt ook de systeemspanning en dus het relais) en `GEN_/CAP_IGAIN` (shunt in ohm; negatief maken als het teken

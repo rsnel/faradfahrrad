@@ -7,6 +7,7 @@
 #include "state.h"
 #include "display.h"
 #include "font_mdi.h"
+#include "scan.h"
 #if __has_include("font_courier.h")
 #include "font_courier.h"		/* zelf maken, zie scripts/mkfont.py */
 #define HAVE_COURIER 1
@@ -380,6 +381,10 @@ void display_update()
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
 	put(FONT, D_BR, 128, 165, line);
 
+	if (scan_status()) {
+		fg = TFT_YELLOW;
+		put(FONT, D_BL, 0, 175, scan_status());
+	}
 	if (st.warning) {
 		fg = TFT_RED;
 		put(FONT, D_BL, 0, 187, st.warning);

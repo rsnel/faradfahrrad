@@ -29,6 +29,7 @@
 #include "pzem.h"
 #include "display.h"
 #include "ha_mqtt.h"
+#include "scan.h"
 
 struct state st;
 
@@ -86,6 +87,18 @@ static void pot_set(uint8_t code)
 	st.pot = code;
 	ha_publish_pot();
 	logf("pot: %u\n", code);
+}
+
+/* potmeter vanuit Home Assistant: een lopende scan gaat dan voor */
+static void pot_from_ha(uint8_t code)
+{
+	if (scan_active()) {
+		logf("pot %u uit HA genegeerd: er loopt een scan ('scan stop')\n",
+				code);
+		ha_publish_pot();	/* slider terug op de echte waarde */
+		return;
+	}
+	pot_set(code);
 }
 
 static void wifi_begin()
@@ -304,6 +317,15 @@ static void console_cmd(const char *c)
 		m->valid = false;
 		logf("%s: IGAIN %.6f (shunt %.4f mOhm)\n", which, m->igain, mohm);
 		cal_save();
+	} else if (!strcmp(c, "scan stop")) {
+		scan_stop("commando");
+	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ')) {
+		/* scan [van tot stap nul_s wacht_s meet_s] */
+		int a[6] = { 0, 255, 1, 3, 8, 4 };
+
+		sscanf(c + 4, "%d %d %d %d %d %d", &a[0], &a[1], &a[2], &a[3],
+				&a[4], &a[5]);
+		scan_start(a[0], a[1], a[2], a[3], a[4], a[5]);
 	} else if (!strcmp(c, "cal toon")) {
 		cal_show();
 	} else if (!strcmp(c, "cal wis")) {
@@ -319,7 +341,8 @@ static void console_cmd(const char *c)
 		logf("onbekend commando '%s'; ken: cal v, cal i, "
 				"cal vschaal gen|cap <V>, cal ischaal gen|cap <A>, "
 				"cal shunt gen|cap <mV> <mOhm>, cal rshunt gen|cap "
-				"<mOhm>, cal toon, cal wis\n", c);
+				"<mOhm>, cal toon, cal wis, scan [van tot stap nul_s "
+				"wacht_s meet_s], scan stop\n", c);
 	}
 }
 
@@ -535,7 +558,8 @@ void setup()
 	logln("pzem/rpm ok, wifi starten");
 	wifi_begin();
 	ota_begin();
-	ha_begin(pot_set);
+	scan_begin(pot_set);
+	ha_begin(pot_from_ha);
 	logln("setup klaar; console: 'cal v', 'cal i', 'cal vschaal gen|cap <V>', "
 			"'cal ischaal gen|cap <A>', 'cal shunt gen|cap <mV> <mOhm>', "
 			"'cal rshunt gen|cap <mOhm>', 'cal toon', 'cal wis'");
@@ -562,6 +586,7 @@ void loop()
 	ha_loop();
 
 	console_poll();
+	scan_poll();
 	wifi_watch();
 	st.wifi_ok = WiFi.status() == WL_CONNECTED;
 	st.wifi_rssi = st.wifi_ok ? WiFi.RSSI() : 0;

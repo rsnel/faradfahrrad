@@ -105,8 +105,10 @@ ook over een herstart van de ESP heen.
 - **tot** loopt vanaf een beginstand die in NVS staat en dus een herstart overleeft. `tot wis [on|off]`
   zet het totaal op 0, `tot zet on|off <Wh>` op een gekozen waarde. Zonder bewaarde beginstand is
   on-grid tot = meterstand + `TOTAL_OFFSET_WH` (zoals de oude firmware) en off-grid tot = meterstand.
-- Staat een PZEM zonder voeding (on-grid: handschakelaar uit), dan blijven zijn trip en tot staan
-  op de laatst bekende meterstand.
+- De PZEM telt in hele Wh; trip en tot staan tot 9999 Wh in hele Wh, daarboven in kWh.
+- Na de start staan vermogen, trip en tot op `----` tot de PZEM antwoordt. Valt een PZEM weg
+  (on-grid: handschakelaar uit, dan heeft hij geen voeding), dan wordt zijn vermogen `----` en
+  blijven trip en tot op de laatst bekende meterstand staan.
 
 Verder: `cap wis` (capaciteitsschatting opnieuw), `scan …` (zie onder).
 

@@ -29,7 +29,8 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 	uint8_t buf[25];
 	uint16_t crc, r[10];
 	uint32_t start;
-	float power, energy;
+	float power;
+	uint32_t energy;
 	int n = 0, i;
 
 	crc = crc16(req, 6);
@@ -62,7 +63,7 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 
 	/* 32-bit waarden: eerst het lage woord */
 	power = (r[3] | ((uint32_t)r[4] << 16))*0.1f;
-	energy = (float)(r[5] | ((uint32_t)r[6] << 16));	/* Wh */
+	energy = r[5] | ((uint32_t)r[6] << 16);		/* hele Wh */
 
 	v->voltage = r[0]*0.1f;
 	v->current = (r[1] | ((uint32_t)r[2] << 16))*0.001f;
@@ -70,7 +71,11 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 	v->pf = r[8]*0.01f;
 	/* zelfde uitschieterfilters als de oude config: oude waarde houden */
 	if (power <= 1000.f) v->power = power;
-	if (energy <= 1000000.f) v->energy = energy*0.001f;
+	if (energy <= 1000000) {
+		v->energy_wh = energy;
+		v->energy_ok = true;
+		v->energy = energy*0.001f;
+	}
 	v->valid = true;
 	return true;
 }

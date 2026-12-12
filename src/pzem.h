@@ -12,7 +12,9 @@ struct pzem_values {
 	float voltage;		/* V */
 	float current;		/* A */
 	float power;		/* W */
-	float energy;		/* kWh */
+	float energy;		/* kWh (voor Home Assistant) */
+	uint32_t energy_wh;	/* meterstand: de PZEM telt in hele Wh */
+	bool energy_ok;		/* energy_wh is een geldige stand */
 	float frequency;	/* Hz */
 	float pf;
 };

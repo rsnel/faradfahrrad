@@ -288,6 +288,21 @@ static const char *fmt4(char *buf, size_t n, double v)
 	return buf;
 }
 
+/* energie uit een PZEM-meterstand (hele Wh): tot 9999 als heel getal in Wh,
+ * daarboven in kWh met zoveel decimalen als in 4 tekens past */
+static const char *fmt_e(char *buf, size_t n, bool ok, int64_t wh,
+		const char **unit)
+{
+	*unit = "Wh";
+	if (!ok) snprintf(buf, n, "----");
+	else if (wh > -1000 && wh < 10000) snprintf(buf, n, "%lld", (long long)wh);
+	else {
+		*unit = "kWh";
+		return fmt4(buf, n, wh/1000.0);
+	}
+	return buf;
+}
+
 static const char *bat_icon(float p)
 {
 	static const char *ic[] = { IC_BAT_10, IC_BAT_20, IC_BAT_30, IC_BAT_40,
@@ -377,24 +392,21 @@ void display_update()
 		const struct pzem_values &r = k ? st.offgrid : st.ongrid;
 		float x = k ? 128 : 60;
 
-		/* on-grid: "uit" als het relais uit staat; streepjes als de PZEM
-		 * niet antwoordt (on-grid: handschakelaar uit, PZEM zonder
-		 * voeding) */
-		if (!k && !st.relay_on)
-			snprintf(line, sizeof(line), "uit");
-		else
-			snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0,
-					r.valid ? r.power : NAN));
+		const char *u;
+
+		/* streepjes zolang de PZEM niet antwoordt (on-grid: met de
+		 * handschakelaar uit heeft hij geen voeding); trip en tot ook
+		 * tot er een eerste meterstand is, daarna blijven ze op de
+		 * laatst bekende stand staan */
+		if (r.valid) snprintf(line, sizeof(line), "%.0fW", r.power);
+		else snprintf(line, sizeof(line), "----W");
 		put(FONT, D_BR, x, 61, line);
-		put(FONT, D_BR, x - 12, 73, fmt4(line, sizeof(line),
-				g.init ? (g.kwh - g.trip0)*1000 : NAN));
-		put(FONT_SMALL, D_BR, x, 73, "Wh");
-		/* totaal: tot 9999 in Wh, daarboven in kWh */
-		double tot = g.init ? (g.kwh - g.tot0)*1000 : NAN;
-		bool kwh = !isnan(tot) && fabs(tot) >= 9999.5;
-		put(FONT, D_BR, x - (kwh ? 19 : 12), 85, fmt4(line, sizeof(line),
-				kwh ? tot/1000 : tot));
-		put(FONT_SMALL, D_BR, x, 85, kwh ? "kWh" : "Wh");
+		fmt_e(line, sizeof(line), g.init, g.wh - g.trip0, &u);
+		put(FONT, D_BR, x - (u[0] == 'k' ? 19 : 12), 73, line);
+		put(FONT_SMALL, D_BR, x, 73, u);
+		fmt_e(line, sizeof(line), g.init, g.wh - g.tot0, &u);
+		put(FONT, D_BR, x - (u[0] == 'k' ? 19 : 12), 85, line);
+		put(FONT_SMALL, D_BR, x, 85, u);
 	}
 
 	/* ---- nieuw: de twee CS5460A's naast elkaar, gen links, cap rechts ---- */
@@ -484,10 +496,10 @@ void display_update()
 			fmt(a, 4, 0, st.ongrid.power));
 	oled_canvas.drawString(line, 0, 24);
 	snprintf(line, sizeof(line), "trip %sWh", fmt(a, 6, 0,
-			st.on.init ? (st.on.kwh - st.on.trip0)*1000 : NAN));
+			st.on.init ? (float)(st.on.wh - st.on.trip0) : NAN));
 	oled_canvas.drawString(line, 0, 40);
 	snprintf(line, sizeof(line), "tot  %sWh", fmt(a, 6, 0,
-			st.on.init ? (st.on.kwh - st.on.tot0)*1000 : NAN));
+			st.on.init ? (float)(st.on.wh - st.on.tot0) : NAN));
 	oled_canvas.drawString(line, 0, 52);
 	oled_canvas.pushSprite(0, 0);
 #endif

@@ -275,7 +275,7 @@ static void meter_cmd(const char *c)
 {
 	bool tot = c[1] == 'o', zet = !strncmp(c, "tot zet ", 8);
 	const char *w = c + (tot ? 7 : 8);
-	double wh = 0;
+	long wh = 0;
 	bool on = true, off = true;
 
 	while (*w == ' ') w++;
@@ -291,7 +291,7 @@ static void meter_cmd(const char *c)
 	if (zet) {
 		char *end;
 
-		wh = strtod(w, &end);
+		wh = strtol(w, &end, 10);
 		if (end == w || *end) {
 			logln("gebruik: tot zet on|off <Wh>");
 			return;
@@ -310,14 +310,15 @@ static void meter_cmd(const char *c)
 			continue;
 		}
 		if (!tot) {
-			g.trip0 = g.kwh;
-			logf("trip %s op 0 (meterstand %.3f kWh)\n", name, g.kwh);
+			g.trip0 = g.wh;
+			logf("trip %s op 0 (meterstand %lld Wh)\n", name,
+					(long long)g.wh);
 			continue;
 		}
-		g.tot0 = g.kwh - wh/1000;
-		prefs.putDouble(k ? "off_tot0" : "on_tot0", g.tot0);
-		logf("tot %s op %.0f Wh (meterstand %.3f kWh), bewaard\n",
-				name, wh, g.kwh);
+		g.tot0 = g.wh - wh;
+		prefs.putInt(k ? "off_tot0" : "on_tot0", (int32_t)g.tot0);
+		logf("tot %s op %ld Wh (meterstand %lld Wh), bewaard\n",
+				name, wh, (long long)g.wh);
 	}
 }
 
@@ -581,11 +582,11 @@ static void tick_1s()
 		struct state::grid_meter &g = k ? st.off : st.on;
 		const struct pzem_values &r = k ? st.offgrid : st.ongrid;
 
-		if (!r.valid || isnan(r.energy)) continue;
-		g.kwh = r.energy;
+		if (!r.valid || !r.energy_ok) continue;
+		g.wh = r.energy_wh;
 		if (!g.init) {
 			g.init = true;
-			g.trip0 = g.kwh;	/* trip begint na een herstart op 0 */
+			g.trip0 = g.wh;		/* trip begint na een herstart op 0 */
 		}
 	}
 
@@ -607,6 +608,7 @@ static void nan_pzem(struct pzem_values *v)
 	v->valid = false;
 	v->voltage = v->current = v->power = v->energy = NAN;
 	v->frequency = v->pf = NAN;
+	v->energy_ok = false;
 }
 
 void setup()
@@ -684,8 +686,8 @@ void setup()
 	prefs.begin("faradfahrrad", false);
 	/* totaaltellers: zonder bewaarde stand on-grid zoals de oude
 	 * firmware (meterstand + TOTAL_OFFSET_WH), off-grid de meterstand */
-	st.on.tot0 = prefs.getDouble("on_tot0", -TOTAL_OFFSET_WH/1000);
-	st.off.tot0 = prefs.getDouble("off_tot0", 0);
+	st.on.tot0 = prefs.getInt("on_tot0", -(int32_t)TOTAL_OFFSET_WH);
+	st.off.tot0 = prefs.getInt("off_tot0", 0);
 	meter_gen.voff = prefs.getUInt("gen_voff", 0);
 	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
 	meter_cap.voff = prefs.getUInt("cap_voff", 0);

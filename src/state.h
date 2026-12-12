@@ -22,9 +22,9 @@ struct state {
 	 * telt zelf door, ook over een herstart van de ESP heen) */
 	struct grid_meter {
 		bool init;	/* al een meterstand gezien */
-		double kwh;	/* laatste bekende meterstand */
-		double trip0;	/* stand bij de start of 'trip wis'; niet bewaard */
-		double tot0;	/* stand bij 'tot wis'/'tot zet'; in NVS */
+		int64_t wh;	/* laatste bekende meterstand, hele Wh */
+		int64_t trip0;	/* stand bij de start of 'trip wis'; niet bewaard */
+		int64_t tot0;	/* stand bij 'tot wis'/'tot zet'; in NVS */
 	} on, off;
 
 	struct pzem_values ongrid;	/* PZEM adres 1, was "FF" */

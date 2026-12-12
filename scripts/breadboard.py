@@ -382,6 +382,19 @@ for r in (() if LCD else (4, 8)):
 		  f"stroke-linecap='round'/>")
 pins("I", prow, p6, "in-r")
 pins("B", prow, p5, "in-l")
+
+# I2C (OLED, en op de Touch-versie ook de touchcontroller): GPIO3 = SDA in
+# rij 13, GPIO2 = SCL in rij 14, op alle drie de borden aan de F-J-kant.
+# Alle vrije gaatjes van die rijen liggen onder draadlijven: aansluiten
+# kan alleen met een draad die daar een poot onder heeft, of (Touch) via
+# de JST-connector CN2.
+I2C_COL = "#00a6c8"
+for r, n in ((13, "SDA"), (14, "SCL")):
+	for c in "FGHIJ":
+		e(f"<circle cx='{X(c)}' cy='{Y(r)}' r='8' fill='none' "
+		  f"stroke='{I2C_COL}' stroke-width='2.2'/>")
+	text(X("RO") - P * 1.9, Y(r) + 4, f"I2C {n} (GPIO{3 if n == 'SDA' else 2})",
+	     11, "end", "bold", I2C_COL)
 # niet aansluiten: VBAT (rij 4) en GPIO38 = display-voeding (rij 8), A-E
 
 module(7.2, 16.3, 26.8, 40.3, "CS5460A #1")
@@ -472,6 +485,7 @@ rows = [
 	"groen/geel  A35, A50 → GND; A37, A52 → 3V3   (VD+ #1, #2)",
 	"geel/groen  J36, J51 → GND; J37, J52 → 5V    (VA+ #1, #2)",
 	"grijs 0,8\"  G30→E37, G45→E52  RESET → VD+ (3V3), schuin",
+	"I2C         rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J: blauwe rondjes",
 	"groen 0,5\"  B31→B36, B46→B51  MODE → GND",
 	"geel 0,4\"   A32→LI32, A47→LI47  PFMON → 3V3",
 	"dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)",
@@ -491,6 +505,7 @@ if LCD:
 		"PZEM 17   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
 		"rpm  16   dupont A9;  relais 21: dupont A10",
 		"voeding   J5 5V, J6 GND, A5 3V3, A7 GND: klopt zo",
+		"I2C       rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J (blauwe rondjes)",
 		"CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,",
 		"          B46-B51), PFMON hoog (A32-LI32, A47-LI47)",
 		"firmware: pio run -e t-display-s3-lcd -t upload",
@@ -510,6 +525,7 @@ elif NIEUW:
 		"PZEM 42   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
 		"rpm  40   dupont A9;  relais 41: dupont A10",
 		"voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V",
+		"I2C       rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J (blauwe rondjes)",
 		"CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,",
 		"          B46-B51), PFMON hoog (A32-LI32, A47-LI47)",
 		"          PZEM's 5V/GND en potmeter VCC/GND via dupont",

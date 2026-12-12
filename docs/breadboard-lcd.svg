@@ -1216,6 +1216,18 @@
 <text x='621.0' y='538.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
 <rect x='625.5' y='553.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
 <text x='621.0' y='562.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
+<circle cx='486' cy='486' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='462' cy='486' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='438' cy='486' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='414' cy='486' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='390' cy='486' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<text x='224.4' y='490.0' font-size='11' text-anchor='end' font-weight='bold' fill='#00a6c8' font-family='DejaVu Sans, Arial, sans-serif'>I2C SDA (GPIO3)</text>
+<circle cx='486' cy='510' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='462' cy='510' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='438' cy='510' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='414' cy='510' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<circle cx='390' cy='510' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
+<text x='224.4' y='514.0' font-size='11' text-anchor='end' font-weight='bold' fill='#00a6c8' font-family='DejaVu Sans, Arial, sans-serif'>I2C SCL (GPIO2)</text>
 <rect x='382.79999999999995' y='817.2' width='218.4000000000001' height='323.9999999999998' rx='6' fill='#1d1d1d' fill-opacity='0.55' stroke='#000' stroke-width='1.5'/>
 <text x='492.0' y='833.2' font-size='12' text-anchor='middle' font-weight='bold' fill='#fff' font-family='DejaVu Sans, Arial, sans-serif'>CS5460A #1</text>
 <rect x='409.5' y='889.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
@@ -1380,20 +1392,21 @@
 <text x='1034.0' y='438.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>PZEM 17   rij 11 → LV3/HV3 → 26, dupont F26 ← TX</text>
 <text x='1034.0' y='456.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rpm  16   dupont A9;  relais 21: dupont A10</text>
 <text x='1034.0' y='474.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>voeding   J5 5V, J6 GND, A5 3V3, A7 GND: klopt zo</text>
-<text x='1034.0' y='492.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,</text>
-<text x='1034.0' y='510.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>          B46-B51), PFMON hoog (A32-LI32, A47-LI47)</text>
-<text x='1034.0' y='528.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>firmware: pio run -e t-display-s3-lcd -t upload</text>
-<text x='1034.0' y='546.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>H8-H10 weghalen als de Touch-versie erin gaat</text>
-<text x='1034.0' y='584.0' font-size='15' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Opmerkingen</text>
-<text x='1034.0' y='606.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Stapelen mag: één poot per gaatje, geen poot in een rij van een</text>
-<text x='1034.0' y='624.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>ander net; poten onder het lijf van een andere draad zijn prima.</text>
-<text x='1034.0' y='642.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Volgorde: eerst de korte draden (J20-J18, I21-I26, J36/37, J51/52),</text>
-<text x='1034.0' y='660.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.</text>
-<text x='1034.0' y='678.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>GPIO43 (CS pot) is U0TXD: tijdens het opstarten kan de wiper even</text>
-<text x='1034.0' y='696.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>verspringen, de firmware zet hem direct daarna goed.</text>
-<text x='1034.0' y='714.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Rij 3-4 zijn hier leeg (header is 12 pinnen). Kanaal 1/2 vrij.</text>
-<text x='1034.0' y='732.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.</text>
-<text x='1034.0' y='750.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>I18 ligt vlak naast de rand van het display (omtrek geschat): past</text>
-<text x='1034.0' y='768.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>de dupontstekker niet, buig de pin of gebruik een haakse stekker.</text>
+<text x='1034.0' y='492.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>I2C       rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J (blauwe rondjes)</text>
+<text x='1034.0' y='510.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,</text>
+<text x='1034.0' y='528.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>          B46-B51), PFMON hoog (A32-LI32, A47-LI47)</text>
+<text x='1034.0' y='546.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>firmware: pio run -e t-display-s3-lcd -t upload</text>
+<text x='1034.0' y='564.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>H8-H10 weghalen als de Touch-versie erin gaat</text>
+<text x='1034.0' y='602.0' font-size='15' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Opmerkingen</text>
+<text x='1034.0' y='624.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Stapelen mag: één poot per gaatje, geen poot in een rij van een</text>
+<text x='1034.0' y='642.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>ander net; poten onder het lijf van een andere draad zijn prima.</text>
+<text x='1034.0' y='660.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Volgorde: eerst de korte draden (J20-J18, I21-I26, J36/37, J51/52),</text>
+<text x='1034.0' y='678.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.</text>
+<text x='1034.0' y='696.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>GPIO43 (CS pot) is U0TXD: tijdens het opstarten kan de wiper even</text>
+<text x='1034.0' y='714.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>verspringen, de firmware zet hem direct daarna goed.</text>
+<text x='1034.0' y='732.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Rij 3-4 zijn hier leeg (header is 12 pinnen). Kanaal 1/2 vrij.</text>
+<text x='1034.0' y='750.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.</text>
+<text x='1034.0' y='768.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>I18 ligt vlak naast de rand van het display (omtrek geschat): past</text>
+<text x='1034.0' y='786.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>de dupontstekker niet, buig de pin of gebruik een haakse stekker.</text>
 <text x='40.0' y='1880.0' font-size='10' text-anchor='start' font-weight='normal' fill='#999' font-family='DejaVu Sans, Arial, sans-serif'>gegenereerd door scripts/breadboard.py · GPLv3 of later</text>
 </svg>

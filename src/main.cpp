@@ -271,6 +271,39 @@ static void console_cmd(const char *c)
 
 		sscanf(c + 12, "%7s %f", which, &actual);
 		cal_scale(c[4], which, actual);
+	} else if (!strncmp(c, "cal shunt ", 10)) {
+		/* "cal shunt gen 37.5 1.5": multimeter meet nu 37.5 mV over een
+		 * shunt van 1.5 mOhm, dus I = 25 A; daarop de stroomschaal */
+		char which[8] = "";
+		float mv = NAN, mohm = NAN;
+
+		sscanf(c + 10, "%7s %f %f", which, &mv, &mohm);
+		if (!(mv > 0) || !(mohm > 0)) {
+			logln("gebruik: cal shunt gen|cap <mV over de shunt> "
+					"<shunt in mOhm>");
+			return;
+		}
+		logf("%s: %.3f mV / %.4f mOhm = %.3f A\n", which, mv, mohm,
+				mv/mohm);
+		cal_scale('i', which, mv/mohm);
+	} else if (!strncmp(c, "cal rshunt ", 11)) {
+		/* "cal rshunt gen 1.5": alleen de nominale shuntwaarde */
+		char which[8] = "";
+		float mohm = NAN;
+		CS5460A *m;
+
+		sscanf(c + 11, "%7s %f", which, &mohm);
+		m = !strcmp(which, "gen") ? &meter_gen :
+			!strcmp(which, "cap") ? &meter_cap : NULL;
+		if (!m || !(mohm > 0)) {
+			logln("gebruik: cal rshunt gen|cap <shunt in mOhm>");
+			return;
+		}
+		/* IGAIN = shuntweerstand in ohm; het teken blijft */
+		m->set_gain(m->vgain, copysignf(mohm/1000.f, m->igain));
+		m->valid = false;
+		logf("%s: IGAIN %.6f (shunt %.4f mOhm)\n", which, m->igain, mohm);
+		cal_save();
 	} else if (!strcmp(c, "cal toon")) {
 		cal_show();
 	} else if (!strcmp(c, "cal wis")) {
@@ -285,7 +318,8 @@ static void console_cmd(const char *c)
 	} else if (c[0]) {
 		logf("onbekend commando '%s'; ken: cal v, cal i, "
 				"cal vschaal gen|cap <V>, cal ischaal gen|cap <A>, "
-				"cal toon, cal wis\n", c);
+				"cal shunt gen|cap <mV> <mOhm>, cal rshunt gen|cap "
+				"<mOhm>, cal toon, cal wis\n", c);
 	}
 }
 
@@ -480,7 +514,8 @@ void setup()
 	ota_begin();
 	ha_begin(pot_set);
 	logln("setup klaar; console: 'cal v', 'cal i', 'cal vschaal gen|cap <V>', "
-			"'cal ischaal gen|cap <A>', 'cal toon', 'cal wis'");
+			"'cal ischaal gen|cap <A>', 'cal shunt gen|cap <mV> <mOhm>', "
+			"'cal rshunt gen|cap <mOhm>', 'cal toon', 'cal wis'");
 }
 
 void loop()

@@ -81,6 +81,25 @@ DC− (= GND) ───┴───────── VIN−
   en een vinger op de pads ~33 V (50 Hz-brom via je lichaam). Dat is normaal en verdwijnt zodra
   R2 erover zit. Wat dan overblijft is de offset van de omzetter; een offsetkalibratie volgt nog.
 
+## Kalibreren via de console
+
+Typ in de USB-console (`pio device monitor`); de waarden komen in het flashgeheugen (NVS) en
+worden na elke start en elke chipreset teruggezet.
+
+| commando | wanneer | doet |
+|---|---|---|
+| `cal v` | DC+ van beide delers aan GND | offsetkalibratie spanningskanalen (chip) |
+| `cal i` | geen stroom door beide shunts | offsetkalibratie stroomkanalen (chip) |
+| `cal vschaal gen\|cap <V>` | echte spanning erop, multimeter meet `<V>` | VGAIN zo dat de meting `<V>` wordt |
+| `cal ischaal gen\|cap <A>` | bekende stroom `<A>` | IGAIN zo dat de meting `<A>` wordt |
+| `cal shunt gen\|cap <mV> <mOhm>` | stroom loopt, multimeter meet `<mV>` over de shunt van `<mOhm>` | als `cal ischaal` met I = mV/mOhm |
+| `cal rshunt gen\|cap <mOhm>` | altijd | IGAIN = nominale shuntwaarde (zonder meting) |
+| `cal toon` | | offsets en schalen laten zien |
+| `cal wis` | | alles terug naar `include/config.h` |
+
+Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
+seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.
+
 ## Te ijken
 
 * `GEN_/CAP_VGAIN` (deler; `CAP_VGAIN` bepaalt ook de systeemspanning en dus het relais) en `GEN_/CAP_IGAIN` (shunt in ohm; negatief maken als het teken

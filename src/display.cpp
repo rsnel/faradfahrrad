@@ -8,6 +8,7 @@
 #include "display.h"
 #include "font_mdi.h"
 #include "scan.h"
+#include "mode.h"
 #if __has_include("font_courier.h")
 #include "font_courier.h"		/* zelf maken, zie scripts/mkfont.py */
 #define HAVE_COURIER 1
@@ -373,15 +374,16 @@ void display_update()
 	/* kop: titelregel en laadbalk, geel */
 	fg = COL_HEAD;
 	yoff = 0;
+	/* twee regels: grote fiets, Farad boven Fahrrad, wifi boven accu */
 	put(font_mdi, D_TR, 127, st.wifi_ok ? -1 : 0, wifi_icon());
-	put(font_mdi, D_TR, 111, -1, bat_icon(p5));
-	put(font_mdi_larger, D_TL, 0, 0, IC_BICYCLE);
+	put(font_mdi, D_TR, 127, 12, bat_icon(p5));
+	put(font_mdi_super, D_BL, 0, 25, IC_BICYCLE);
 
 	/* laadbalk tussen de twee streepjes: energie in de condensator,
 	 * 0 % bij CAP_ZERO_V, 100 % bij CAP_FULL_V (met de geschatte C; zonder
 	 * schatting dezelfde verhouding uit V^2, C valt er toch uit) */
-	hline(0, 13, 14);
-	hline(114, 127, 14);
+	hline(0, 13, 28);
+	hline(114, 127, 28);
 	if (!isnan(st.cap_farad) && !isnan(st.cap_e_wh)) {
 		float full = st.cap_farad/2*(CAP_FULL_V*CAP_FULL_V -
 				CAP_ZERO_V*CAP_ZERO_V)/3600;
@@ -394,41 +396,42 @@ void display_update()
 	 * blok; geschaald zouden er gaten tussen vallen, dus als blok.
 	 * Boven CAP_FULL_V rood. */
 	if (st.sysv > CAP_FULL_V) fg = TFT_RED;
-	if (p21 > 0) block(14, p21 + 13, 13, 15);
+	if (p21 > 0) block(14, p21 + 13, 27, 29);
 	fg = COL_HEAD;
 
-	put(FONT, D_BL, 16, 9, "Fa(hr)rad");
+	put(FONT, D_BL, 36, 11, "Farad");
+	put(FONT, D_BL, 36, 24, "Fahrrad");
 
 	/* de rest: lichtblauw, 4 pixels lager */
 	fg = COL_REST;
 	yoff = YOFF_REST;
-	put(font_mdi, D_BL, 0, 26, IC_CAR_BATTERY);
+	put(font_mdi, D_BL, 0, 40, IC_CAR_BATTERY);
 	snprintf(line, sizeof(line), "%sV", fmt(a, 4, 1, st.sysv));
-	put(FONT, D_BL, 16, 25, line);
+	put(FONT, D_BL, 16, 39, line);
 
-	put(font_mdi, D_BL, 0, 38, IC_TIMER);
+	put(font_mdi, D_BL, 0, 52, IC_TIMER);
 	snprintf(line, sizeof(line), "%2d:%02d", minutes, secs);
-	put(FONT, D_BL, 16, 37, line);
-	put(font_mdi, D_BL, 64, 26, IC_SPEEDOMETER);
-	put(FONT, D_BL, 84, 25, fmt(a, 3, 0, st.rpm));
-	put(FONT_SMALL, D_BR, 128, 25, "rpm");
+	put(FONT, D_BL, 16, 51, line);
+	put(font_mdi, D_BL, 64, 40, IC_SPEEDOMETER);
+	put(FONT, D_BL, 84, 39, fmt(a, 3, 0, st.rpm));
+	put(FONT_SMALL, D_BR, 128, 39, "rpm");
 	/* geschatte capaciteit van de grote condensator */
-	cap_icon(64, 38);
+	cap_icon(64, 52);
 	if (isnan(st.cap_farad))
 		snprintf(line, sizeof(line), "?F");
 	else
 		snprintf(line, sizeof(line), "%.*fF",
 				st.cap_farad < 10 ? 2 : st.cap_farad < 100 ? 1 : 0,
 				st.cap_farad);
-	put(FONT, D_BR, 128, 37, line);
+	put(FONT, D_BR, 128, 51, line);
 
 	/* ---- de omvormers naast elkaar: on-grid (mast) links, off-grid
 	 * (bliksem) rechts; per omvormer vermogen, trip (sinds de start) en
 	 * totaal (sinds 'tot wis', bewaard in NVS) ---- */
-	put(font_mdi, D_BL, 0, 50, IC_TOWER);
-	put(FONT, D_BL, 16, 49, "on");
-	put(font_mdi, D_BL, 66, 50, IC_LIGHTNING);
-	put(FONT, D_BL, 82, 49, "off");
+	put(font_mdi, D_BL, 0, 64, IC_TOWER);
+	put(FONT, D_BL, 16, 63, "on");
+	put(font_mdi, D_BL, 66, 64, IC_LIGHTNING);
+	put(FONT, D_BL, 82, 63, "off");
 	for (int k = 0; k < 2; k++) {
 		const struct state::grid_meter &g = k ? st.off : st.on;
 		const struct pzem_values &r = k ? st.offgrid : st.ongrid;
@@ -442,63 +445,73 @@ void display_update()
 		 * laatst bekende stand staan */
 		if (r.valid) snprintf(line, sizeof(line), "%.0fW", r.power);
 		else snprintf(line, sizeof(line), "----W");
-		put(FONT, D_BR, x, 61, line);
+		put(FONT, D_BR, x, 75, line);
 		fmt_e(line, sizeof(line), g.init, g.wh - g.trip0, &u);
-		put(FONT, D_BR, x - (u[0] == 'k' ? 19 : 12), 73, line);
-		put(FONT_SMALL, D_BR, x, 73, u);
+		put(FONT, D_BR, x - (u[0] == 'k' ? 19 : 12), 87, line);
+		put(FONT_SMALL, D_BR, x, 87, u);
 		fmt_e(line, sizeof(line), g.init, g.wh - g.tot0, &u);
-		put(FONT, D_BR, x - (u[0] == 'k' ? 19 : 12), 85, line);
-		put(FONT_SMALL, D_BR, x, 85, u);
+		put(FONT, D_BR, x - (u[0] == 'k' ? 19 : 12), 99, line);
+		put(FONT_SMALL, D_BR, x, 99, u);
 	}
 
 	/* ---- nieuw: de twee CS5460A's naast elkaar, gen links, cap rechts ---- */
-	hline(0, 127, 94);
-	put(font_mdi, D_BL, 0, 110, IC_GEN);
-	put(FONT, D_BL, 16, 109, "gen");
-	put(font_mdi, D_BL, 66, 110, IC_CAP);
-	put(FONT, D_BL, 82, 109, "cap");
+	hline(0, 127, 103);
+	put(font_mdi, D_BL, 0, 117, IC_GEN);
+	put(FONT, D_BL, 16, 116, "gen");
+	put(font_mdi, D_BL, 66, 117, IC_CAP);
+	put(FONT, D_BL, 82, 116, "cap");
 
 	/* geen spanning per meter: gen en cap horen gelijk te zijn, hun
 	 * gemiddelde staat bovenaan als accuspanning; verschillen ze te veel,
 	 * dan een waarschuwing onderaan */
 	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.gen_i));
-	put(FONT, D_BR, 60, 122, line);
+	put(FONT, D_BR, 60, 128, line);
 	snprintf(line, sizeof(line), "%sA", fmt(a, 5, 2, st.cap_i));
-	put(FONT, D_BR, 128, 122, line);
+	put(FONT, D_BR, 128, 128, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.gen_p));
-	put(FONT, D_BR, 60, 134, line);
+	put(FONT, D_BR, 60, 140, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 4, 0, st.cap_p));
-	put(FONT, D_BR, 128, 134, line);
+	put(FONT, D_BR, 128, 140, line);
 	/* energie sinds de start */
-	put(FONT, D_BR, 60, 146, fmt_wh(line, sizeof(line), st.gen_wh));
+	put(FONT, D_BR, 60, 152, fmt_wh(line, sizeof(line), st.gen_wh));
 	/* cap: energie in de condensator t.o.v. CAP_ZERO_V (0% van de balk) */
-	put(FONT, D_BR, 128, 146, fmt_wh(line, sizeof(line), st.cap_e_wh, true));
+	put(FONT, D_BR, 128, 152, fmt_wh(line, sizeof(line), st.cap_e_wh, true));
 
 	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
-	hline(0, 127, 152);
+	hline(0, 127, 156);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_gen));
-	put(FONT, D_BL, 0, 165, "opgewekt");
-	put(FONT, D_BR, 128, 165, line);
+	put(FONT, D_BL, 0, 169, "opgewekt");
+	put(FONT, D_BR, 128, 169, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_stored));
-	put(FONT, D_BL, 0, 177, "opslag");
-	put(FONT, D_BR, 128, 177, line);
+	put(FONT, D_BL, 0, 181, "opslag");
+	put(FONT, D_BR, 128, 181, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_used));
-	put(FONT, D_BL, 0, 189, "verbruik");
-	put(FONT, D_BR, 128, 189, line);
+	put(FONT, D_BL, 0, 193, "verbruik");
+	put(FONT, D_BR, 128, 193, line);
 
 	/* potmeter: code en weerstand op één regel */
-	hline(0, 127, 195);
-	put(font_mdi, D_BL, 0, 209, IC_KNOB);
+	hline(0, 127, 197);
+	put(font_mdi, D_BL, 0, 211, IC_KNOB);
 	snprintf(line, sizeof(line), "%3u", st.pot);
-	put(FONT, D_BR, 52, 208, line);
-	put(font_mdi, D_BL, 64, 209, IC_RESISTOR);
+	put(FONT, D_BR, 52, 210, line);
+	put(font_mdi, D_BL, 64, 211, IC_RESISTOR);
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
-	put(FONT, D_BR, 128, 208, line);
+	put(FONT, D_BR, 128, 210, line);
 
 	/* meldingen onder elkaar */
 	{
 		float y = 226;
 
+		if (mode_complaint()) {
+			fg = TFT_RED;
+			put(FONT, D_BL, 0, y, mode_complaint());
+			y += 12;
+		}
+		if (mode_status()) {
+			fg = COL_REST;
+			put(FONT, D_BL, 0, y, mode_status());
+			y += 12;
+		}
 		if (scan_status()) {
 			fg = TFT_YELLOW;
 			put(FONT, D_BL, 0, y, scan_status());

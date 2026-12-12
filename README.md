@@ -112,6 +112,28 @@ ook over een herstart van de ESP heen.
 
 Verder: `cap wis` (capaciteitsschatting opnieuw), `scan …` (zie onder).
 
+### Modus: vrij of constante spanning (cv)
+
+- `modus vrij` (standaard): de fietser, Home Assistant of een scan bepaalt de potmeter; de fietser
+  let zelf op de spanning.
+- `modus cv [V]`: constante spanning (standaard 26.0 V). Boven het instelpunt gaat de on-grid
+  omvormer omhoog, eronder omlaag. Een PI-regelaar berekent het gewenste vermogen; de
+  omvormertabel zet dat om in een potmetercode. De versterking schaalt met de geschatte capaciteit
+  (`CV_KP_REL`, `CV_KI_REL` in `config.h`). Kan alleen met een bruikbare tabel; HA en `scan`
+  blijven dan van de potmeter af. **Nog niet beproefd**, alleen gesimuleerd.
+- `modus` toont modus, instelpunt en tabel; de modus en het instelpunt staan in NVS.
+
+Omvormertabel (code → on-grid W, in NVS):
+
+- `scan …`, daarna `tabel neem`: de meetpunten van de laatste scan worden de tabel (gesorteerd,
+  vermogen niet-dalend gemaakt).
+- `tabel zet <code> <W>`: één punt toevoegen of vervangen; `tabel toon`, `tabel wis`.
+
+Pieper (passieve piëzo van `PIN_BEEP`, rij 15 F-J, naar GND; `-1` = geen pieper): snel en hoog
+met "trap zachter!" op het display als de spanning boven 29 V komt, of in modus cv te hoog is
+terwijl de omvormer al op zijn maximum staat; langzaam en laag met "trap harder!" als de spanning
+in modus cv te laag is terwijl de omvormer al op 0 staat. Een melding blijft minstens 3 s staan.
+
 Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
 seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.
 

@@ -5,6 +5,7 @@
 #include "state.h"
 #include "config.h"
 #include "scan.h"
+#include "mode.h"
 
 enum phase { IDLE, ZERO, SETTLE, MEASURE };
 
@@ -76,6 +77,7 @@ void scan_start(int from, int to, int s, int zero_s, int settle_s, int meas_s)
 			settle_s, meas_s, SCAN_PMAX);
 	logln("scan,code,kohm,ongrid_W,ongrid_V,n,gen_V,gen_A,gen_W,"
 			"cap_V,cap_A,cap_W,rpm");
+	table_scan_clear();
 	pot(0);
 	phase(ZERO);
 }
@@ -85,7 +87,8 @@ void scan_stop(const char *why)
 	if (ph == IDLE) return;
 	ph = IDLE;
 	pot(0);
-	logf("scan: gestopt (%s), potmeter op 0\n", why);
+	logf("scan: gestopt (%s), potmeter op 0; 'tabel neem' maakt er de "
+			"omvormertabel van\n", why);
 }
 
 static void report()
@@ -94,6 +97,7 @@ static void report()
 			code, code*POT_OHMS/256/1000, avg(&p_on), avg(&v_on),
 			p_on.n, avg(&gv), avg(&gi), avg(&gp), avg(&cv), avg(&ci),
 			avg(&cp), avg(&rpm));
+	table_scan_add(code, avg(&p_on));
 }
 
 void scan_poll()

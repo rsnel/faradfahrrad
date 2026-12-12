@@ -31,6 +31,8 @@
 #include "display.h"
 #include "ha_mqtt.h"
 #include "scan.h"
+#include "mode.h"
+#include "beep.h"
 #include "capest.h"
 
 struct state st;
@@ -87,20 +89,26 @@ static void relay(bool on)
 	digitalWrite(PIN_RELAY, on ? LOW : HIGH);
 }
 
-static void pot_set(uint8_t code)
+static void pot_write(uint8_t code, bool log)
 {
 	pot.set(code);
 	st.pot = code;
 	ha_publish_pot();
-	logf("pot: %u\n", code);
+	if (log) logf("pot: %u\n", code);
+}
+
+static void pot_set(uint8_t code)
+{
+	pot_write(code, true);
 }
 
 /* potmeter vanuit Home Assistant: een lopende scan gaat dan voor */
 static void pot_from_ha(uint8_t code)
 {
-	if (scan_active()) {
-		logf("pot %u uit HA genegeerd: er loopt een scan ('scan stop')\n",
-				code);
+	if (scan_active() || mode_owns_pot()) {
+		logf("pot %u uit HA genegeerd: %s\n", code, scan_active() ?
+				"er loopt een scan ('scan stop')" :
+				"modus cv regelt de potmeter ('modus vrij')");
 		ha_publish_pot();	/* slider terug op de echte waarde */
 		return;
 	}
@@ -386,6 +394,11 @@ static void console_cmd(const char *c)
 		logln("capest: bewaarde capaciteit gewist, schatting begint opnieuw");
 	} else if (!strcmp(c, "scan stop")) {
 		scan_stop("commando");
+	} else if (mode_cmd(c)) {
+		/* modus en tabel: mode.cpp */
+	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ') &&
+			mode_owns_pot()) {
+		logln("scan: eerst 'modus vrij'");
 	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ')) {
 		/* scan [van tot stap nul_s wacht_s meet_s] */
 		int a[6] = { 0, 255, 1, 3, 8, 4 };
@@ -409,7 +422,8 @@ static void console_cmd(const char *c)
 				"cal vschaal gen|cap <V>, cal ischaal gen|cap <A>, "
 				"cal shunt gen|cap <mV> <mOhm>, cal rshunt gen|cap "
 				"<mOhm>, cal toon, cal wis, trip wis [on|off], tot wis "
-				"[on|off], tot zet on|off <Wh>, cap wis, "
+				"[on|off], tot zet on|off <Wh>, cap wis, modus [vrij|cv "
+				"[V]], tabel [toon|wis|neem|zet <code> <W>], "
 				"scan [van tot stap nul_s "
 				"wacht_s meet_s], scan stop\n", c);
 	}
@@ -601,6 +615,9 @@ static void tick_1s()
 	 * spanningen (aan boven 24 V, uit onder 21.1 V), ook als de on-grid
 	 * omvormer met de handschakelaar uit staat. */
 	if (st.relay_on) st.seconds++;
+
+	/* modus cv: potmeter bijregelen; en de pieper */
+	mode_tick();
 }
 
 static void nan_pzem(struct pzem_values *v)
@@ -691,6 +708,8 @@ void setup()
 	 * firmware (meterstand + TOTAL_OFFSET_WH), off-grid de meterstand */
 	st.on.tot0 = prefs.getInt("on_tot0", -(int32_t)TOTAL_OFFSET_WH);
 	st.off.tot0 = prefs.getInt("off_tot0", 0);
+	mode_begin(&prefs, pot_write);
+	beep_begin();
 	meter_gen.voff = prefs.getUInt("gen_voff", 0);
 	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
 	meter_cap.voff = prefs.getUInt("cap_voff", 0);
@@ -762,6 +781,7 @@ void loop()
 
 	console_poll();
 	scan_poll();
+	beep_poll();
 	wifi_watch();
 	st.wifi_ok = WiFi.status() == WL_CONNECTED;
 	st.wifi_rssi = st.wifi_ok ? WiFi.RSSI() : 0;

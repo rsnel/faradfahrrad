@@ -118,6 +118,8 @@
 #define PIN_PZEM_RX    43    /* rij 11 -> LV3; de bootloader schrijft hier
                                 bij het opstarten even op, onschadelijk */
 #endif
+#define PIN_BEEP        1    /* rij 15 F-J (alle drie de borden): passieve
+                                piëzo naar GND; -1 = geen pieper */
 #define PIN_OLED_SDA    3    /* AMOLED Touch: I2C van de touch, JST CN2;
                                 LCD: rij 13/14 F-J, nog niet bedraad */
 #define PIN_OLED_SCL    2
@@ -204,6 +206,21 @@
 #define CAP_FULL_V      29.0f	/* 100 % van de laadbalk; erboven rood */
 #define CAP_FARAD_INIT  0.0f
 #define CAP_CHARGE      0
+
+/* ---- modus cv (constante spanning), zie src/mode.h ----
+ * NOG NIET BEPROEFD.  De regelversterking schaalt met de geschatte
+ * capaciteit: een vermogensverschil dP verandert de spanning met
+ * dP/(V*C) per seconde, dus KP = CV_KP_REL*V*C en KI = CV_KI_REL*V*C
+ * (per seconde).  Zonder schatting geldt CV_C_DEFAULT.  De pieper gaat
+ * af als de spanning CV_BEEP_DV van het instelpunt af zit en de omvormer
+ * al op zijn maximum (te hoog) of op 0 (te laag) staat, en blijft dan
+ * minstens CV_BEEP_HOLD_S seconden aan. */
+#define CV_SETPOINT     26.0f
+#define CV_KP_REL       0.3f
+#define CV_KI_REL       0.15f
+#define CV_C_DEFAULT    1.0f
+#define CV_BEEP_DV      0.5f
+#define CV_BEEP_HOLD_S  3
 
 /* ---- TPL0501 ----
  * De chip start zelf altijd op 0x80 (midden); de firmware zet hem zo

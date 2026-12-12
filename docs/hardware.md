@@ -135,6 +135,7 @@ Alles staat in [`include/config.h`](../include/config.h).
 | systeemspanning                  | –    | uit CS5460A 'cap' |
 | toerental-puls                   | 40   | nieuw |
 | relais on-grid omvormer (actief laag) | 41 | nieuw |
+| pieper (passieve piëzo naar GND) | 1 (rij 15 F-J, alle borden) | nieuw, nog niet bedraad |
 | PZEM TX → PZEM RX                | 43   | nieuw; via levelshifter, PZEM's op 5V |
 | PZEM RX ← PZEM TX                | 42   | nieuw; via levelshifter |
 | OLED SDA / SCL (optioneel)       | 3 / 2 | touch-I2C via JST CN2 |

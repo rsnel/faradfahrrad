@@ -627,9 +627,9 @@ static void cap_cycle()
 	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
 	st.p_gen = meter_gen.valid ? st.gen_p : NAN;
 #if CAP_CHARGE == 1
-	st.p_stored = st.p_gen - meter_cap.power;
+	st.p_stored = st.p_gen - st.cap_p;
 #else
-	st.p_stored = meter_cap.power;
+	st.p_stored = st.cap_p;
 #endif
 	st.p_used = st.p_gen - st.p_stored;
 	st.cap_farad = capest_farad();
@@ -962,8 +962,10 @@ void loop()
 			if (bad && neg == GEN_NEG_CYCLES)
 				logf("gen: %.3f A\n", meter_gen.current);
 		}
-		st.gen_i = meter_gen.current > 0 ? meter_gen.current : 0;
-		st.gen_p = meter_gen.power > 0 ? meter_gen.power : 0;
+		/* onder I_ZERO_A (en negatief) telt als 0 */
+		st.gen_i = meter_gen.current >= I_ZERO_A ? meter_gen.current : 0;
+		st.gen_p = st.gen_i > 0 && meter_gen.power > 0 ?
+			meter_gen.power : 0;
 		if (isnan(meter_gen.current)) st.gen_i = NAN;
 		if (isnan(meter_gen.power)) st.gen_p = NAN;
 		add_wh(&st.gen_wh, st.gen_p, &t_gen_wh, "gen");
@@ -978,8 +980,11 @@ void loop()
 	}
 	if (meter_cap.poll()) {
 		st.cap_v = meter_cap.vrms;
-		st.cap_i = meter_cap.current;
-		st.cap_p = meter_cap.power;
+		/* |I| onder I_ZERO_A telt als 0 (de capaciteitsschatting
+		 * gebruikt de ruwe meting) */
+		st.cap_i = fabsf(meter_cap.current) < I_ZERO_A ? 0 :
+			meter_cap.current;
+		st.cap_p = st.cap_i == 0 ? 0 : meter_cap.power;
 		add_wh(&st.cap_wh, st.cap_p, &t_cap_wh, "cap");
 		if (DBG(DBG_CS))
 			logf("cs cap: %.3f V %.3f A %.2f W status %06lx %s\n",

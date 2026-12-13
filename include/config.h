@@ -237,6 +237,10 @@
 #define VDIFF_MAX_V     0.5f
 #define VDIFF_MAX_REL   0.03f
 
+/* ---- stromen onder I_ZERO_A ampère (absoluut) tellen als 0, bij gen
+ * en cap (stroom, vermogen, Wh, balans); ruis rond 0 telt zo niet op ---- */
+#define I_ZERO_A        0.03f
+
 /* ---- gen: stroom alleen uit de generator ----
  * Negatieve stroom wordt als 0 geteld (stroom, vermogen, Wh, opwek); onder
  * -GEN_I_NEG_WARN ampère, GEN_NEG_CYCLES cycli achter elkaar, volgt een

@@ -150,6 +150,19 @@ in mode cv te laag is terwijl de omvormer al op 0 staat. Een melding blijft mins
 Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
 seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.
 
+## Potmeter: weerstand L-W en parallelweerstand
+
+De omvormer hangt aan L en W van de TPL0501 (A59 en A60 op de breadboardtekening). Volgens de
+datasheet is de weerstand L-W = code/256 × R_TOTAL (100 kΩ, ±20 %), plus in serie de wiper- en
+terminalweerstand (`POT_R_ZERO`, 125 Ω): code 0 ≈ 0.13 kΩ, code 1 ≈ 0.52 kΩ, 255 ≈ 99.7 kΩ. Display,
+`pot` en de scan-CSV rekenen zo. Absoluut is dat ±20 %; de verhouding tussen de codes klopt wel.
+
+Gebruikt de omvormer maar een klein deel van dat bereik, dan kan er een weerstand parallel aan
+L-W (B59-B60 op de tekening, "Rpar (optie)"). Het bereik wordt dan 0.13 kΩ .. R_TOTAL‖Rpar, met
+fijnere stappen bovenin: met 22 kΩ is code 128 ≈ 15.3 kΩ en 255 ≈ 18.0 kΩ, met 47 kΩ 24.3 en
+31.9 kΩ. Geef de waarde door met `pot rpar <ohm>` (0 = geen, in NVS), dan kloppen display en
+scan weer. Kies Rpar na een scan: iets boven de weerstand waarbij de omvormer zijn maximum haalt.
+
 ## Potmeter-scan (karakteristiek van de on-grid omvormer)
 
 De potmeterbesturing van de omvormer heeft hysterese en is niet lineair. `scan` meet de

@@ -470,6 +470,15 @@ def tap(c, r, label, color):
 	text(xt, y + 4, label, 11, anchor, "bold", color)
 
 
+# potmeter L en W naar de on-grid omvormer; optioneel een weerstand
+# parallel aan L-W (firmware: 'pot rpar <ohm>')
+tap("A", 59, "pot L → omvormer", "#8e1f5c")
+tap("A", 60, "pot W → omvormer", "#8e1f5c")
+resistor("B", 59, "B", 60, "Rpar (optie)",
+	 bands=("#999", "#999", "#999", "#999"))
+leg("B", 59, "Rpar")
+leg("B", 60, "Rpar")
+
 tap("A", 26, "cap_V−", "#1565c0")
 tap("A", 27, "cap_V+", "#c62828")
 tap("A", 41, "gen_V−", "#1565c0")

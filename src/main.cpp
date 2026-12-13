@@ -426,6 +426,8 @@ static const char *const help_text[] = {
 	" debug <name>|all on|off        on/off, saved in NVS; names:",
 	"                                pzem cs csreg cv mqtt wifi status",
 	"                                capacitor touch",
+	" pot                            show pot code and resistance L-W",
+	" pot rpar <ohm>                 resistor parallel to L-W, 0 = none (NVS)",
 	" menu                           settings screen open/close",
 	" i2c                            scan I2C bus (touch: 0x15)",
 	" pin <gpio> 0|1                 force a header pin (reset afterwards)",
@@ -513,6 +515,29 @@ static void console_cmd(const char *c)
 			logln("usage: brightness <0-255>");
 		else
 			brightness_set(v);
+	} else if (!strcmp(c, "pot")) {
+		logf("pot: code %u, L-W %.0f ohm%s", st.pot,
+				tpl0501_ohms(st.pot, 0), st.pot_rpar > 0 ? "" : "\n");
+		if (st.pot_rpar > 0)
+			logf(", with %.0f ohm parallel %.0f ohm (max %.0f)\n",
+					st.pot_rpar, tpl0501_ohms(st.pot, st.pot_rpar),
+					tpl0501_ohms(255, st.pot_rpar));
+	} else if (!strncmp(c, "pot rpar ", 9)) {
+		char *end;
+		float r = strtof(c + 9, &end);
+
+		if (end == c + 9 || *end || !(r >= 0)) {
+			logln("usage: pot rpar <ohm> (0 = none)");
+		} else {
+			st.pot_rpar = r;
+			prefs.putFloat("pot_rpar", r);
+			if (r > 0)
+				logf("pot: %.0f ohm parallel to L-W, range %.0f.."
+						"%.0f ohm\n", r, tpl0501_ohms(0, r),
+						tpl0501_ohms(255, r));
+			else
+				logln("pot: no parallel resistor");
+		}
 	} else if (!strcmp(c, "i2c")) {
 		touch_i2c_scan();
 	} else if (!strcmp(c, "menu")) {
@@ -861,6 +886,7 @@ void setup()
 	st.on.tot0 = prefs.getInt("on_tot0", -(int32_t)TOTAL_OFFSET_WH);
 	st.off.tot0 = prefs.getInt("off_tot0", 0);
 	debug_begin(&prefs);
+	st.pot_rpar = prefs.getFloat("pot_rpar", POT_R_PARALLEL);
 	mode_begin(&prefs, pot_write);
 	menu_begin(brightness_set);
 	beep_begin();

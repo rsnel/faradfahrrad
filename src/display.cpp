@@ -10,6 +10,7 @@
 #include "scan.h"
 #include "mode.h"
 #include "menu.h"
+#include "tpl0501.h"
 #if __has_include("font_courier.h")
 #include "font_courier.h"		/* zelf maken, zie scripts/mkfont.py */
 #define HAVE_COURIER 1
@@ -629,7 +630,13 @@ void display_update()
 		snprintf(line, sizeof(line), "%3.0fW", mode_inverter_request());
 	put(FONT, D_BR, 56, 210, line);
 	put(font_mdi, D_BL, 64, 211, IC_RESISTOR);
-	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
+	{
+		/* weerstand L-W (met de eventuele parallelweerstand) */
+		float k = tpl0501_ohms(st.pot, st.pot_rpar)/1000;
+
+		snprintf(line, sizeof(line), k < 10 ? "%.2fk" : k < 100 ?
+				"%.1fk" : "%.0fk", k);
+	}
 	put(FONT, D_BR, 128, 210, line);
 
 	/* onderaan: modus en doel, of in plaats daarvan de meldingen onder

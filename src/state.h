@@ -44,6 +44,7 @@ struct state {
 
 	uint8_t pot;		/* TPL0501 code 0..255 */
 	uint8_t brightness;	/* display 0..255 */
+	float pot_rpar;		/* ohm parallel aan L-W, 0 = geen */
 };
 
 extern struct state st;

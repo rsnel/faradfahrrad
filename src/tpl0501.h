@@ -9,6 +9,20 @@
  */
 #include <Arduino.h>
 #include <SPI.h>
+#include "config.h"
+
+/* Weerstand tussen L en W bij code c, in ohm, volgens de datasheet:
+ * R_WL = c/256 x R_TOTAL (ideaal; stap 1 = 0.39 k bij 100 k), plus in
+ * serie de wiperweerstand (25..100 ohm, typ 25) en de terminalweerstand
+ * (50..150 ohm): samen POT_R_ZERO.  R_TOTAL zelf is 80..120 k (+-20 %),
+ * dus absoluut is dit een schatting; de verhouding tussen de codes klopt
+ * wel nauwkeurig.  rpar > 0: een weerstand parallel aan L-W. */
+static inline float tpl0501_ohms(uint8_t c, float rpar)
+{
+	float r = POT_R_ZERO + c*POT_OHMS/256;
+
+	return rpar > 0 ? r*rpar/(r + rpar) : r;
+}
 
 class TPL0501 {
 public:

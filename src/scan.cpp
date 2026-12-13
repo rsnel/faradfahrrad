@@ -5,6 +5,7 @@
 #include "state.h"
 #include "config.h"
 #include "scan.h"
+#include "tpl0501.h"
 #include "mode.h"
 
 enum phase { IDLE, ZERO, SETTLE, MEASURE };
@@ -94,7 +95,8 @@ void scan_stop(const char *why)
 static void report()
 {
 	logf("scan,%d,%.1f,%.1f,%.1f,%d,%.2f,%.3f,%.1f,%.2f,%.3f,%.1f,%.0f\n",
-			code, code*POT_OHMS/256/1000, avg(&p_on), avg(&v_on),
+			code, tpl0501_ohms(code, st.pot_rpar)/1000, avg(&p_on),
+			avg(&v_on),
 			p_on.n, avg(&gv), avg(&gi), avg(&gp), avg(&cv), avg(&ci),
 			avg(&cp), avg(&rpm));
 	table_scan_add(code, avg(&p_on));

@@ -291,11 +291,15 @@
 /* ---- TPL0501 ----
  * De chip start zelf altijd op 0x80 (midden); de firmware zet hem zo
  * vroeg mogelijk in setup() op POT_BOOT_CODE.  Code 0 = wiper bij L:
- * laagste weerstand tussen W en L (zo telt ook het display, code/256 x
- * POT_OHMS), 255 = wiper bij H.
+ * laagste weerstand tussen W en L, 255 = wiper bij H.  Display en scan
+ * rekenen de weerstand L-W uit met tpl0501_ohms() (src/tpl0501.h).
  */
 #define POT_BOOT_CODE  0
-#define POT_OHMS       100000.0f
+#define POT_OHMS       100000.0f	/* R_TOTAL, datasheet 80..120 k */
+#define POT_R_ZERO     125.0f		/* wiper (typ 25) + terminal (50..150) */
+/* optionele weerstand parallel aan L-W (ohm, 0 = geen); overschreven door
+ * 'pot rpar <ohm>' (NVS) */
+#define POT_R_PARALLEL 0.0f
 
 /* ---- on-grid totaal zolang er geen 'total reset/zet on' in NVS staat
  * (zoals oud: meterstand +947+2205 Wh) ---- */

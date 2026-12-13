@@ -123,7 +123,15 @@ slider "Display brightness" in Home Assistant, bewaard in NVS), `scan …` (zie 
   omvormertabel zet dat om in een potmetercode. De versterking schaalt met de geschatte capaciteit
   (`CV_KP_REL`, `CV_KI_REL` in `config.h`). Kan alleen met een bruikbare tabel; HA en `scan`
   blijven dan van de potmeter af. **Nog niet beproefd**, alleen gesimuleerd.
-- `modus` toont modus, instelpunt en tabel; de modus en het instelpunt staan in NVS.
+- `modus last [W]`: constante last (standaard 150 W). Het verbruik (opgewekt min opslag: on-grid
+  plus off-grid plus verliezen) blijft op het instelpunt doordat de on-grid omvormer bijregelt
+  (`CL_KI`). Onder `CL_V_LOW` (23 V) piept hij laag met "trap harder!": de fietser levert de last
+  niet. Is het verbruik met de omvormer op zijn laagste stand al te hoog (off-grid verbruikt meer,
+  of de omvormer levert op code 0 nog vermogen), dan staat er "min. te hoog!" op het display; kan
+  de omvormer niet meer opnemen, dan "max. bereikt!" (geen piep: de fietser kan er niets aan doen).
+  Ook alleen met een tabel. **Nog niet beproefd.**
+- `modus` toont modus, instelpunten en tabel; de modus en de instelpunten staan in NVS. `debug cv`
+  toont elke seconde wat de regelaar doet (in beide modi).
 
 Omvormertabel (code → on-grid W, in NVS):
 

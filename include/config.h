@@ -243,6 +243,17 @@
 #define CV_BEEP_DV      0.5f
 #define CV_BEEP_HOLD_S  3
 
+/* ---- modus last (constante last), zie src/mode.h ----
+ * NOG NIET BEPROEFD.  Per seconde schuift het on-grid vermogen CL_KI maal
+ * de fout (instelpunt min verbruik) op.  Onder CL_V_LOW piept hij laag
+ * (de fietser levert de last niet); CL_WARN_W is de marge voor de
+ * meldingen min. te hoog / max. bereikt. */
+#define CL_SETPOINT     150.0f
+#define CL_MAX_W        1000.0f
+#define CL_KI           0.5f
+#define CL_V_LOW        23.0f
+#define CL_WARN_W       10.0f
+
 /* ---- TPL0501 ----
  * De chip start zelf altijd op 0x80 (midden); de firmware zet hem zo
  * vroeg mogelijk in setup() op POT_BOOT_CODE.  Code 0 = wiper bij L:

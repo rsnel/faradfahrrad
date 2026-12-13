@@ -524,6 +524,11 @@ void display_update()
 			put(FONT, D_BL, 0, y, mode_complaint());
 			y += 12;
 		}
+		if (mode_warning()) {
+			fg = COL_HEAD;
+			put(FONT, D_BL, 0, y, mode_warning());
+			y += 12;
+		}
 		if (mode_status()) {
 			fg = COL_REST;
 			put(FONT, D_BL, 0, y, mode_status());

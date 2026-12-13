@@ -24,9 +24,11 @@ static struct table tab, scanned;
 static Preferences *pr;
 static void (*pot)(uint8_t, bool);
 static enum mode mode = MODE_FREE;
-static float setpoint = CV_SETPOINT;
+static float setpoint = CV_SETPOINT;	/* V, modus cv */
+static float cl_set = CL_SETPOINT;	/* W, modus last */
+static const char *const mode_name[] = { "vrij", "cv", "last" };
 static float p_target, e_prev = NAN;
-static const char *complaint;
+static const char *complaint, *warning, *warning_prev;
 static enum beep_pattern held;
 static int hold;
 static char status_line[24];
@@ -119,6 +121,16 @@ void table_scan_add(uint8_t code, float watt)
 	scanned.watt[scanned.n++] = watt;
 }
 
+static void show_mode()
+{
+	if (mode == MODE_CV)
+		logf("modus cv: instelpunt %.1f V\n", setpoint);
+	else if (mode == MODE_CL)
+		logf("modus last: instelpunt %.0f W\n", cl_set);
+	else
+		logln("modus vrij");
+}
+
 static void set_mode(enum mode m)
 {
 	mode = m;
@@ -126,12 +138,9 @@ static void set_mode(enum mode m)
 	e_prev = NAN;
 	pr->putUChar("modus", m);
 	pr->putFloat("cv_set", setpoint);
-	if (m == MODE_CV) {
-		logf("modus cv: instelpunt %.1f V\n", setpoint);
-		pot(0, true);		/* van onderaf beginnen */
-	} else {
-		logln("modus vrij");
-	}
+	pr->putFloat("cl_set", cl_set);
+	show_mode();
+	if (m != MODE_FREE) pot(0, true);	/* van onderaf beginnen */
 }
 
 void mode_begin(Preferences *prefs, void (*set_pot)(uint8_t, bool))
@@ -142,47 +151,75 @@ void mode_begin(Preferences *prefs, void (*set_pot)(uint8_t, bool))
 			tab.magic != TABLE_MAGIC || tab.n > TABLE_MAX)
 		memset(&tab, 0, sizeof(tab));
 	setpoint = pr->getFloat("cv_set", CV_SETPOINT);
+	cl_set = pr->getFloat("cl_set", CL_SETPOINT);
 	mode = (enum mode)pr->getUChar("modus", MODE_FREE);
-	if (mode == MODE_CV && !table_ok(&tab)) {
-		logln("modus: cv bewaard maar geen bruikbare tabel, dus vrij");
+	if (mode > MODE_CL) mode = MODE_FREE;
+	if (mode != MODE_FREE && !table_ok(&tab)) {
+		logf("modus: %s bewaard maar geen bruikbare tabel, dus vrij\n",
+				mode_name[mode]);
 		mode = MODE_FREE;
 	}
-	logf("modus %s, tabel %d punten\n", mode == MODE_CV ? "cv" : "vrij",
-			tab.n);
-	if (mode == MODE_CV) logf("modus cv: instelpunt %.1f V\n", setpoint);
+	logf("tabel %d punten\n", tab.n);
+	show_mode();
+}
+
+/* getal na "modus cv"/"modus last" (optioneel); false = fout gemeld */
+static bool parse_set(const char *a, float lo, float hi, float *out,
+		const char *what, const char *unit)
+{
+	char *end;
+	float v;
+
+	if (!*a) return true;
+	v = strtof(a, &end);
+	if (end == a || *end || !(v >= lo && v <= hi)) {
+		logf("modus %s: instelpunt tussen %.1f en %.1f %s\n", what, lo,
+				hi, unit);
+		return false;
+	}
+	*out = v;
+	return true;
+}
+
+static void start_mode(enum mode m)
+{
+	if (!table_ok(&tab)) {
+		logf("modus %s: eerst een omvormertabel ('scan', dan 'tabel "
+				"neem', of 'tabel zet')\n", mode_name[m]);
+		return;
+	}
+	if (scan_active()) scan_stop(m == MODE_CV ? "modus cv" : "modus last");
+	if (m == mode) {
+		/* alleen een nieuw instelpunt: de regelaar loopt door */
+		pr->putFloat("cv_set", setpoint);
+		pr->putFloat("cl_set", cl_set);
+		show_mode();
+		return;
+	}
+	set_mode(m);
 }
 
 bool mode_cmd(const char *c)
 {
 	if (!strcmp(c, "modus")) {
-		logf("modus %s, instelpunt cv %.1f V, tabel %d punten\n",
-				mode == MODE_CV ? "cv" : "vrij", setpoint, tab.n);
+		logf("modus %s, instelpunt cv %.1f V, last %.0f W, tabel %d "
+				"punten\n", mode_name[mode], setpoint, cl_set,
+				tab.n);
 	} else if (!strcmp(c, "modus vrij")) {
 		set_mode(MODE_FREE);
 	} else if (!strncmp(c, "modus cv", 8) && (c[8] == 0 || c[8] == ' ')) {
-		if (c[8]) {
-			char *end;
-			float v = strtof(c + 9, &end);
-
-			if (end == c + 9 || *end || v < CAP_ZERO_V + 1 ||
-					v > CAP_FULL_V - 0.5f) {
-				logf("modus cv: instelpunt tussen %.1f en %.1f V\n",
-						CAP_ZERO_V + 1, CAP_FULL_V - 0.5f);
-				return true;
-			}
-			setpoint = v;
-		}
-		if (!table_ok(&tab)) {
-			logln("modus cv: eerst een omvormertabel ('scan', dan "
-					"'tabel neem', of 'tabel zet')");
-			return true;
-		}
-		if (scan_active()) scan_stop("modus cv");
-		set_mode(MODE_CV);
+		if (parse_set(c + 8 + (c[8] != 0), CAP_ZERO_V + 1,
+					CAP_FULL_V - 0.5f, &setpoint, "cv", "V"))
+			start_mode(MODE_CV);
+	} else if (!strncmp(c, "modus last", 10) &&
+			(c[10] == 0 || c[10] == ' ')) {
+		if (parse_set(c + 10 + (c[10] != 0), 0, CL_MAX_W, &cl_set,
+					"last", "W"))
+			start_mode(MODE_CL);
 	} else if (!strcmp(c, "tabel") || !strcmp(c, "tabel toon")) {
 		table_show();
 	} else if (!strcmp(c, "tabel wis")) {
-		if (mode == MODE_CV) set_mode(MODE_FREE);
+		if (mode != MODE_FREE) set_mode(MODE_FREE);
 		memset(&tab, 0, sizeof(tab));
 		table_save();
 		logln("tabel gewist");
@@ -227,6 +264,57 @@ bool mode_cmd(const char *c)
 	return true;
 }
 
+/* modus cv: PI op de spanning */
+static void cv_step(enum beep_pattern *b)
+{
+	/* PI in snelheidsvorm, dt = 1 s: geen windup, het vermogen blijft
+	 * binnen de tabel */
+	float e = st.sysv - setpoint;
+	float vc = st.sysv*(isnan(st.cap_farad) || st.cap_farad <= 0 ?
+			CV_C_DEFAULT : st.cap_farad);
+
+	if (isnan(e_prev)) e_prev = e;
+	p_target += vc*(CV_KP_REL*(e - e_prev) + CV_KI_REL*e);
+	e_prev = e;
+	if (p_target < 0) p_target = 0;
+	if (p_target > table_pmax()) p_target = table_pmax();
+	uint8_t code = table_code(p_target);
+
+	if (code != st.pot) pot(code, false);
+	if (DBG(DBG_CV))
+		logf("cv: U %.2f V, fout %+.2f V, C %.2f F, doel "
+				"%.1f W, pot %u\n", st.sysv, e,
+				vc/st.sysv, p_target, code);
+	if (e > CV_BEEP_DV && p_target >= table_pmax())
+		*b = BEEP_HIGH;
+	else if (e < -CV_BEEP_DV && p_target <= 0)
+		*b = BEEP_LOW;
+}
+
+/* modus last: I-regelaar op het verbruik, dt = 1 s.  Het on-grid vermogen
+ * zit zelf in het verbruik, dus de regelaar schuift het vermogen bij met
+ * een deel van de fout. */
+static void cl_step(enum beep_pattern *b)
+{
+	float e;
+	uint8_t code;
+
+	if (st.sysv < CL_V_LOW) *b = BEEP_LOW;	/* fietser levert te weinig */
+	if (isnan(st.p_used)) return;		/* geen meting: vasthouden */
+	e = cl_set - st.p_used;
+	p_target += CL_KI*e;
+	if (p_target < 0) p_target = 0;
+	if (p_target > table_pmax()) p_target = table_pmax();
+	code = table_code(p_target);
+	if (code != st.pot) pot(code, false);
+	if (DBG(DBG_CV))
+		logf("last: verbruik %.1f W, fout %+.1f W, doel %.1f W, pot "
+				"%u\n", st.p_used, e, p_target, code);
+	if (e < -CL_WARN_W && p_target <= 0) warning = "min. te hoog!";
+	else if (e > CL_WARN_W && p_target >= table_pmax())
+		warning = "max. bereikt!";
+}
+
 void mode_tick()
 {
 	enum beep_pattern b = BEEP_NONE;
@@ -235,37 +323,22 @@ void mode_tick()
 	/* altijd: boven CAP_FULL_V moet de fietser rustiger aan doen */
 	if (!isnan(st.sysv) && st.sysv > CAP_FULL_V) b = BEEP_HIGH;
 
-	if (mode == MODE_CV && !scan_active()) {
+	warning = NULL;
+	if (mode != MODE_FREE && !scan_active()) {
 		if (!st.relay_on || isnan(st.sysv)) {
 			/* omvormer uit: opnieuw van onderaf beginnen */
 			p_target = 0;
 			e_prev = NAN;
 			if (st.pot) pot(0, false);
+		} else if (mode == MODE_CV) {
+			cv_step(&b);
 		} else {
-			/* PI in snelheidsvorm, dt = 1 s: geen windup, het
-			 * vermogen blijft binnen de tabel */
-			float e = st.sysv - setpoint;
-			float vc = st.sysv*(isnan(st.cap_farad) ||
-					st.cap_farad <= 0 ? CV_C_DEFAULT :
-					st.cap_farad);
-
-			if (isnan(e_prev)) e_prev = e;
-			p_target += vc*(CV_KP_REL*(e - e_prev) + CV_KI_REL*e);
-			e_prev = e;
-			if (p_target < 0) p_target = 0;
-			if (p_target > table_pmax()) p_target = table_pmax();
-			uint8_t code = table_code(p_target);
-
-			if (code != st.pot) pot(code, false);
-			if (DBG(DBG_CV))
-				logf("cv: U %.2f V, fout %+.2f V, C %.2f F, doel "
-						"%.1f W, pot %u\n", st.sysv, e,
-						vc/st.sysv, p_target, code);
-			if (e > CV_BEEP_DV && p_target >= table_pmax())
-				b = BEEP_HIGH;
-			else if (e < -CV_BEEP_DV && p_target <= 0)
-				b = BEEP_LOW;
+			cl_step(&b);
 		}
+	}
+	if (warning != warning_prev) {
+		if (warning) logf("modus %s: %s\n", mode_name[mode], warning);
+		warning_prev = warning;
 	}
 	/* een klacht blijft minstens CV_BEEP_HOLD_S staan, zodat de pieper
 	 * niet aan en uit flakkert rond de grens */
@@ -288,15 +361,25 @@ enum mode mode_get()
 
 bool mode_owns_pot()
 {
-	return mode == MODE_CV;
+	return mode != MODE_FREE;
 }
 
 const char *mode_status()
 {
-	if (mode != MODE_CV) return NULL;
-	snprintf(status_line, sizeof(status_line), "cv %.1fV %3.0fW", setpoint,
-			p_target);
+	if (mode == MODE_CV)
+		snprintf(status_line, sizeof(status_line), "cv %.1fV %3.0fW",
+				setpoint, p_target);
+	else if (mode == MODE_CL)
+		snprintf(status_line, sizeof(status_line), "last %.0fW %3.0fW",
+				cl_set, p_target);
+	else
+		return NULL;
 	return status_line;
+}
+
+const char *mode_warning()
+{
+	return warning;
 }
 
 const char *mode_complaint()

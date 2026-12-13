@@ -155,7 +155,20 @@ def main():
 
 	hist = os.path.expanduser("~/.faradfahrrad_history")
 	if ptk is not None:
-		session = ptk.PromptSession(history=FileHistory(hist + "_ptk"))
+		from prompt_toolkit.key_binding import KeyBindings
+		kb = KeyBindings()
+
+		@kb.add("c-c")
+		def _(event):
+			# Ctrl-C: regel leegmaken; op een lege regel stoppen
+			b = event.app.current_buffer
+			if b.text:
+				b.reset()
+			else:
+				event.app.exit(exception=EOFError)
+
+		session = ptk.PromptSession(history=FileHistory(hist + "_ptk"),
+				key_bindings=kb, enable_suspend=True)
 	elif readline is not None:
 		try:
 			readline.read_history_file(hist)
@@ -165,16 +178,13 @@ def main():
 	def read_line():
 		if ptk is None:
 			return input(prompt)
-		while True:
-			try:
-				return session.prompt(prompt)
-			except KeyboardInterrupt:
-				continue	# Ctrl-C: regel leeg, opnieuw
+		return session.prompt(prompt)
 
 	def run():
 		if tty:
 			show(f"# verbonden met {a.host}:{a.port}, node {a.node}; "
-					"'?' toont de commando's, Ctrl-D om te stoppen")
+					"'?' toont de commando's; stoppen met quit, "
+					"Ctrl-D of Ctrl-C op een lege regel")
 			if ptk is None:
 				show("# tip: pip install prompt_toolkit, dan verstoort "
 						"binnenkomende uitvoer de invoerregel niet")
@@ -187,6 +197,8 @@ def main():
 				break
 			if not line:
 				continue
+			if tty and line in ("quit", "exit", "q"):
+				break
 			if not connected.is_set():
 				show("# niet verbonden, commando niet verstuurd")
 				continue

@@ -193,7 +193,9 @@ de opstartlog van vóór de wifi (ringbuffer van 4 kB). Commando's gaan naar
 
 Zo kan een `scan` ook draaien zonder pc aan de USB.
 
-Of met de Python-client (`pip install paho-mqtt`); broker, poort, gebruiker en wachtwoord komen
+Of met de Python-client (`pip install paho-mqtt prompt_toolkit`; met prompt_toolkit komt binnenkomende
+uitvoer boven de invoerregel en blijft wat je aan het typen bent staan, zonder valt hij terug op
+readline); broker, poort, gebruiker en wachtwoord komen
 uit `include/config.h` en `include/secrets.h`:
 
     python3 scripts/console.py                       # interactief, met geschiedenis (pijltjes)

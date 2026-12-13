@@ -12,7 +12,9 @@
 #
 # Broker, poort, gebruiker, wachtwoord en nodenaam komen standaard uit
 # include/config.h en include/secrets.h; opties en de omgevingsvariabele
-# FARADFAHRRAD_MQTT_PASSWORD gaan voor.  Nodig: paho-mqtt (1.x of 2.x).
+# FARADFAHRRAD_MQTT_PASSWORD gaan voor.  Nodig: paho-mqtt (1.x of 2.x);
+# aanbevolen: prompt_toolkit, dan verstoort binnenkomende uitvoer de
+# invoerregel niet.
 
 import argparse
 import os
@@ -69,16 +71,30 @@ def main():
 	stopping = threading.Event()
 	lock = threading.Lock()
 
+	# interactief bij voorkeur prompt_toolkit: binnenkomende regels komen
+	# dan netjes boven de invoerregel, die blijft staan zoals hij was
+	# (cursorpositie, regels die afbreken).  Anders readline: werkt, maar
+	# een binnenkomende regel kan de invoerregel even verstoren.
 	readline = None
+	ptk = None
 	if tty:
 		try:
-			import readline
+			import prompt_toolkit as ptk
+			from prompt_toolkit.history import FileHistory
+			from prompt_toolkit.patch_stdout import patch_stdout
 		except ImportError:
-			pass
+			ptk = None
+			try:
+				import readline
+			except ImportError:
+				pass
 	prompt = "> " if tty else ""
 
 	def show(line):
 		"""regel tonen zonder de invoerregel kapot te maken"""
+		if ptk is not None:
+			print(line)	# patch_stdout zet het boven de prompt
+			return
 		with lock:
 			if readline is not None:
 				buf = readline.get_line_buffer()
@@ -138,22 +154,35 @@ def main():
 		return
 
 	hist = os.path.expanduser("~/.faradfahrrad_history")
-	if readline is not None:
+	if ptk is not None:
+		session = ptk.PromptSession(history=FileHistory(hist + "_ptk"))
+	elif readline is not None:
 		try:
 			readline.read_history_file(hist)
 		except OSError:
 			pass
-	if tty:
-		show(f"# verbonden met {a.host}:{a.port}, node {a.node}; "
-				"'?' toont de commando's, Ctrl-D om te stoppen")
-	try:
+
+	def read_line():
+		if ptk is None:
+			return input(prompt)
 		while True:
 			try:
-				line = input(prompt).strip()
+				return session.prompt(prompt)
+			except KeyboardInterrupt:
+				continue	# Ctrl-C: regel leeg, opnieuw
+
+	def run():
+		if tty:
+			show(f"# verbonden met {a.host}:{a.port}, node {a.node}; "
+					"'?' toont de commando's, Ctrl-D om te stoppen")
+			if ptk is None:
+				show("# tip: pip install prompt_toolkit, dan verstoort "
+						"binnenkomende uitvoer de invoerregel niet")
+		while True:
+			try:
+				line = read_line().strip()
 			except EOFError:
-				if tty:
-					print()
-				else:
+				if not tty:
 					time.sleep(a.wait)	# uitvoer afwachten
 				break
 			if not line:
@@ -164,9 +193,18 @@ def main():
 			if not tty:
 				show("> " + line)	# zichtbaar in een log
 			c.publish(t_in, line)
+
+	try:
+		if ptk is not None:
+			with patch_stdout():
+				run()
+		else:
+			run()
 	except KeyboardInterrupt:
-		print()
+		pass
 	finally:
+		if tty:
+			print()
 		if readline is not None:
 			try:
 				readline.write_history_file(hist)

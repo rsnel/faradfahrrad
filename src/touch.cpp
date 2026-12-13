@@ -29,7 +29,7 @@ static bool reg_read(uint8_t reg, uint8_t *buf, uint8_t n)
 	Wire.beginTransmission(CST816_ADDR);
 	Wire.write(reg);
 	if (Wire.endTransmission(false) != 0) return false;
-	if (Wire.requestFrom(CST816_ADDR, n) != n) return false;
+	if (Wire.requestFrom((uint8_t)CST816_ADDR, n) != n) return false;
 	for (i = 0; i < n; i++) buf[i] = Wire.read();
 	return true;
 }

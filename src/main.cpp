@@ -616,7 +616,7 @@ static void cap_cycle()
 
 #if CAP_CHARGE == 1
 	float ig = meter_gen.valid && meter_gen.vrms > 0 ?
-		meter_gen.power/meter_gen.vrms : NAN;
+		st.gen_p/meter_gen.vrms : NAN;
 
 	i = ig - ic;
 #else
@@ -625,7 +625,7 @@ static void cap_cycle()
 	capest_update(i, v, CYCLE_S);
 
 	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
-	st.p_gen = meter_gen.valid ? meter_gen.power : NAN;
+	st.p_gen = meter_gen.valid ? st.gen_p : NAN;
 #if CAP_CHARGE == 1
 	st.p_stored = st.p_gen - meter_cap.power;
 #else
@@ -943,12 +943,33 @@ void loop()
 	/* DC-meters: DRDY elke ~1 s, gewoon pollen */
 	if (meter_gen.poll()) {
 		st.gen_v = meter_gen.vrms;
-		st.gen_i = meter_gen.current;
-		st.gen_p = meter_gen.power;
+		/* stroom loopt alleen uit de generator: negatief is ruis of een
+		 * fout (shunt verkeerd om, offset); niet meetellen, en melden
+		 * als het meer dan ruis is (GEN_I_NEG_WARN, GEN_NEG_CYCLES
+		 * cycli achter elkaar) */
+		{
+			static int neg;
+			bool bad;
+
+			if (meter_gen.current < -GEN_I_NEG_WARN) neg++;
+			else neg = 0;
+			bad = neg >= GEN_NEG_CYCLES;
+			if (bad != st.gen_neg)
+				logf("gen: %s\n", bad ? "NEGATIVE CURRENT "
+						"(check shunt direction or 'cal i')" :
+						"current no longer negative");
+			st.gen_neg = bad;
+			if (bad && neg == GEN_NEG_CYCLES)
+				logf("gen: %.3f A\n", meter_gen.current);
+		}
+		st.gen_i = meter_gen.current > 0 ? meter_gen.current : 0;
+		st.gen_p = meter_gen.power > 0 ? meter_gen.power : 0;
+		if (isnan(meter_gen.current)) st.gen_i = NAN;
+		if (isnan(meter_gen.power)) st.gen_p = NAN;
 		add_wh(&st.gen_wh, st.gen_p, &t_gen_wh, "gen");
 		if (DBG(DBG_CS))
 			logf("cs gen: %.3f V %.3f A %.2f W status %06lx %s\n",
-					st.gen_v, st.gen_i, st.gen_p,
+					st.gen_v, meter_gen.current, meter_gen.power,
 					(unsigned long)meter_gen.status,
 					CS5460A::flags(meter_gen.status));
 #if AH_TEST == 1

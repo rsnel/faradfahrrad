@@ -237,6 +237,13 @@
 #define VDIFF_MAX_V     0.5f
 #define VDIFF_MAX_REL   0.03f
 
+/* ---- gen: stroom alleen uit de generator ----
+ * Negatieve stroom wordt als 0 geteld (stroom, vermogen, Wh, opwek); onder
+ * -GEN_I_NEG_WARN ampère, GEN_NEG_CYCLES cycli achter elkaar, volgt een
+ * melding (ruis rond 0 niet). */
+#define GEN_I_NEG_WARN  0.3f
+#define GEN_NEG_CYCLES  3
+
 /* ---- energie in de condensator ----
  * Op het display staat bij "cap" de energie in de condensator ten opzichte
  * van CAP_ZERO_V (het 0%-punt van de oude laadbalk): E = C/2 (V^2 - V0^2),

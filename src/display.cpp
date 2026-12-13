@@ -638,7 +638,7 @@ void display_update()
 		float y = 226;
 
 		if (!mode_complaint() && !mode_warning() && !scan_status() &&
-				!st.vdiff_bad && !st.warning) {
+				!st.vdiff_bad && !st.gen_neg && !st.warning) {
 			fg = COL_REST;
 			put(FONT, D_BL, 0, y, mode_status());
 		}
@@ -662,6 +662,11 @@ void display_update()
 			snprintf(line, sizeof(line), "gen-cap %sV!",
 					fmt(a, 4, 1, st.gen_v - st.cap_v));
 			put(FONT, D_BL, 0, y, line);
+			y += 12;
+		}
+		if (st.gen_neg) {
+			fg = TFT_RED;
+			put(FONT, D_BL, 0, y, "gen I < 0!");
 			y += 12;
 		}
 		if (st.warning) {

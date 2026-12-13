@@ -35,6 +35,8 @@ struct state {
 	float cap_v, cap_i, cap_p;	/* bij de condensator */
 	double gen_wh, cap_wh;		/* energie sinds de start, uit P x t */
 	bool vdiff_bad;			/* gen en cap verschillen te veel */
+	bool gen_neg;			/* gen meet (meer dan ruis) negatieve
+					 * stroom; gen_i/gen_p staan dan op 0 */
 	float cap_farad;		/* geschatte capaciteit, NAN = onbekend */
 	float cap_e_wh;			/* energie t.o.v. CAP_ZERO_V, NAN = onbekend */
 	float p_gen, p_stored, p_used;	/* W: opgewekt, naar de condensator

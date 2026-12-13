@@ -236,6 +236,17 @@ bool mode_cmd(const char *c)
 					"points (%d)\n", scanned.n);
 			return true;
 		}
+		/* de scan stopt bij SCAN_PMAX of met 'scan stop': alle hogere
+		 * codes geven minstens zoveel als de laatste (te veel), dus een
+		 * punt op 255 met hetzelfde vermogen; zo blijft de regelaar op
+		 * of onder de laatste gemeten code */
+		if (t.code[t.n - 1] < 255 && t.n < TABLE_MAX) {
+			t.code[t.n] = 255;
+			t.watt[t.n] = t.watt[t.n - 1];
+			logf("table take: codes %u..255 assumed %.1f W (as the "
+					"last)\n", t.code[t.n - 1] + 1, t.watt[t.n]);
+			t.n++;
+		}
 		tab = t;
 		table_save();
 		table_show();

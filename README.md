@@ -139,7 +139,9 @@ slider "Display brightness" in Home Assistant, bewaard in NVS), `scan …` (zie 
 Omvormertabel (code → on-grid W, in NVS):
 
 - `scan …`, daarna `table take`: de meetpunten van de laatste scan worden de tabel (gesorteerd,
-  vermogen niet-dalend gemaakt).
+  vermogen niet-dalend gemaakt) Stopte de scan voor code 255 (bij 250 W of met `scan stop`), dan
+  geldt voor alle hogere codes hetzelfde vermogen als de laatste (te veel): de tabel krijgt een
+  punt op 255 met dat vermogen, zodat de regelaars niet boven de laatste gemeten code komen.
 - `table set <code> <W>`: één punt toevoegen of vervangen; `table show`, `table clear`.
 
 Pieper (passieve piëzo van `PIN_BEEP`, rij 15 F-J, naar GND; `-1` = geen pieper): snel en hoog

@@ -49,7 +49,8 @@ float mode_inverter_request();
  * instelpunt (0.5 V), last het instelpunt (10 W) */
 void mode_step(int dir);
 bool mode_owns_pot();		/* cv/last: HA en scan blijven van de potmeter af */
-const char *mode_status();	/* regel voor het display (cv/last), of NULL */
+const char *mode_status();	/* modus en doel: "cv 28.0V", "last 150W",
+				 * "vrij 120W" (zonder tabel "vrij pot 16") */
 const char *mode_complaint();	/* melding voor de fietser (piept), of NULL */
 const char *mode_warning();	/* melding over de regeling (piept niet) */
 

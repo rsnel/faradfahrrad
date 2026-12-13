@@ -449,14 +449,16 @@ bool mode_owns_pot()
 
 const char *mode_status()
 {
+	float w = mode_inverter_request();
+
 	if (mode == MODE_CV)
-		snprintf(status_line, sizeof(status_line), "cv %.1fV %3.0fW",
-				setpoint, p_target);
+		snprintf(status_line, sizeof(status_line), "cv %.1fV", setpoint);
 	else if (mode == MODE_CL)
-		snprintf(status_line, sizeof(status_line), "last %.0fW %3.0fW",
-				cl_set, p_target);
+		snprintf(status_line, sizeof(status_line), "last %.0fW", cl_set);
+	else if (!isnan(w))
+		snprintf(status_line, sizeof(status_line), "vrij %.0fW", w);
 	else
-		return NULL;
+		snprintf(status_line, sizeof(status_line), "vrij pot %u", st.pot);
 	return status_line;
 }
 

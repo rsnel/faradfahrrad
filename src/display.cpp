@@ -632,10 +632,16 @@ void display_update()
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
 	put(FONT, D_BR, 128, 210, line);
 
-	/* meldingen onder elkaar */
+	/* onderaan: modus en doel, of in plaats daarvan de meldingen onder
+	 * elkaar */
 	{
 		float y = 226;
 
+		if (!mode_complaint() && !mode_warning() && !scan_status() &&
+				!st.vdiff_bad && !st.warning) {
+			fg = COL_REST;
+			put(FONT, D_BL, 0, y, mode_status());
+		}
 		if (mode_complaint()) {
 			fg = TFT_RED;
 			put(FONT, D_BL, 0, y, mode_complaint());
@@ -644,11 +650,6 @@ void display_update()
 		if (mode_warning()) {
 			fg = COL_HEAD;
 			put(FONT, D_BL, 0, y, mode_warning());
-			y += 12;
-		}
-		if (mode_status()) {
-			fg = COL_REST;
-			put(FONT, D_BL, 0, y, mode_status());
 			y += 12;
 		}
 		if (scan_status()) {

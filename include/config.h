@@ -154,20 +154,25 @@
 
 /* ---- touchscreen (CST816), zie src/touch.h en src/menu.h ----
  * Alleen op de borden met touch; het bord zonder touch en het LCD-bord
- * hebben er geen.  Ruwe coördinaten gaan met TOUCH_FLIP_* naar het
- * scherm (passend bij DISP_ROTATION 2).  De knop bovenaan geeft de chip
- * als een aanraking buiten het beeld: TOUCH_BTN_* is een GOK, nakijken
- * met 'debug touch aan' en op de knop drukken. */
+ * hebben er geen.  Ruwe coördinaten gaan met TOUCH_SWAP_XY en
+ * TOUCH_FLIP_* naar het scherm (passend bij DISP_ROTATION 2).  De knop
+ * bovenaan geeft de chip als een aanraking buiten het beeld (TOUCH_BTN_*,
+ * ruwe coördinaten).  Nakijken met 'debug touch aan'. */
 #if !defined(BOARD_LCD) && !defined(BOARD_NOTOUCH) && !USE_OLED
 #define HAS_TOUCH       1
 #else
 #define HAS_TOUCH       0
 #endif
-#define TOUCH_FLIP_X    1
+/* gemeten op de amoled-ts (debug touch, 13-12-2026): de chip geeft
+ * liggende coördinaten, x langs de lange kant (0 onderaan, 518 bovenaan
+ * het beeld), y langs de korte kant (4 links, 239 rechts); de knop geeft
+ * x 600, y 120.  Dus eerst x en y verwisselen, dan de lange as spiegelen. */
+#define TOUCH_SWAP_XY   1
+#define TOUCH_FLIP_X    0    /* na het verwisselen */
 #define TOUCH_FLIP_Y    1
-#define TOUCH_BTN_X0    0
+#define TOUCH_BTN_X0    536  /* ruw: voorbij de lange kant van het beeld */
 #define TOUCH_BTN_X1    1000
-#define TOUCH_BTN_Y0    536
+#define TOUCH_BTN_Y0    0
 #define TOUCH_BTN_Y1    1000
 
 /* ---- proef: CS5460A als Ah-teller (docs/CS5460A_Ah_counter.md) ----

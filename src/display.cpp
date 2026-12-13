@@ -378,8 +378,9 @@ bool display_touch_button(int16_t rx, int16_t ry)
 
 bool display_touch_units(int16_t rx, int16_t ry, float *x, float *y)
 {
-	int px = TOUCH_FLIP_X ? DW - 1 - rx : rx;
-	int py = TOUCH_FLIP_Y ? DH - 1 - ry : ry;
+	int a = TOUCH_SWAP_XY ? ry : rx, b = TOUCH_SWAP_XY ? rx : ry;
+	int px = TOUCH_FLIP_X ? DW - 1 - a : a;
+	int py = TOUCH_FLIP_Y ? DH - 1 - b : b;
 
 	if (px < 0 || px >= DW || py < 0 || py >= DH) return false;
 	*x = px/S;

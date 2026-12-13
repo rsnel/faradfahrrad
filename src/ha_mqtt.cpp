@@ -172,7 +172,7 @@ static void on_message(char *topic, uint8_t *payload, unsigned int len)
 		/* regeleinde van mosquitto_pub -l e.d. eraf */
 		while (len && (buf[len - 1] == '\n' || buf[len - 1] == '\r'))
 			buf[--len] = '\0';
-		logf("> %s\n", buf);
+		/* geen echo: de client toont het commando zelf */
 		if (cmd_cb) cmd_cb(buf);
 	} else if (!strcmp(topic, TOPIC_POT_CMD)) {
 		v = lroundf(atof(buf));

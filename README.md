@@ -170,19 +170,20 @@ stand), en in Home Assistant met een schakelaar per subsysteem (configuratie-ent
 | naam | meldt |
 |------|-------|
 | `pzem` | elke Modbus-vraag aan de PZEM's: geen antwoord (met het verstuurde frame), te weinig bytes, verkeerde kop of Modbus-foutantwoord, CRC-fout (met de ontvangen bytes), of de gelezen waarden |
-| `cs` | elke meetcyclus van gen en cap: V, A, W en het statusregister |
+| `cs` | elke meetcyclus van gen en cap: V, A, W en het statusregister; in de status de registers |
 | `cv` | elke seconde in modus cv: spanning, fout, C, doelvermogen, potmeter |
 | `mqtt` | binnenkomende MQTT-berichten (behalve de console) |
 | `wifi` | extra regel in de status: status, ssid, kanaal, bssid |
 
-De statusregel (elke 10 s) toont ook altijd per PZEM of hij antwoordt en de tellers: ok, geen
-antwoord, te kort, verkeerde kop, CRC-fout.
+De statusregel (elke 10 s) toont altijd of de PZEM's antwoorden (`pzem on ok off --`). Met
+`debug cs` komen daar de registers van beide CS5460A's bij, met `debug pzem` per PZEM de tellers:
+ok, geen antwoord, te kort, verkeerde kop, CRC-fout.
 
 ## Console via MQTT
 
 Alles wat op de USB-console komt, gaat ook naar `faradfahrrad/console/out` (niet retained), ook
 de opstartlog van vóór de wifi (ringbuffer van 4 kB). Commando's gaan naar
-`faradfahrrad/console/in`; de firmware herhaalt ze als `> commando` in de uitvoer.
+`faradfahrrad/console/in`; de firmware herhaalt ze niet (de Python-client toont ze zelf).
 
     mosquitto_sub -h 192.168.4.1 -t faradfahrrad/console/out | tee console.log
     mosquitto_pub -h 192.168.4.1 -t faradfahrrad/console/in -m "cal toon"

@@ -66,7 +66,6 @@ def main():
 	interactive = not a.cmd
 	tty = interactive and sys.stdin.isatty()
 	connected = threading.Event()
-	sent = []		# interactief verstuurd, echo nog niet gezien
 	stopping = threading.Event()
 	lock = threading.Lock()
 
@@ -102,14 +101,7 @@ def main():
 			show(f"# {a.node} is {text}")
 		else:
 			for line in text.split("\n"):
-				# de firmware herhaalt elk commando als "> commando";
-				# interactief staat het al op het scherm
-				with lock:
-					echo = bool(sent) and line == "> " + sent[0]
-					if echo:
-						sent.pop(0)
-				if not echo:
-					show(line)
+				show(line)
 
 	def on_disconnect(c, userdata, *rest):
 		connected.clear()
@@ -137,6 +129,7 @@ def main():
 	if not interactive:
 		time.sleep(0.3)		# eerst de abonnementen
 		for cmd in a.cmd:
+			show("> " + cmd)
 			c.publish(t_in, cmd)
 		time.sleep(a.wait)
 		stopping.set()
@@ -168,10 +161,8 @@ def main():
 			if not connected.is_set():
 				show("# niet verbonden, commando niet verstuurd")
 				continue
-			if tty:
-				with lock:
-					sent.append(line)
-					del sent[:-20]
+			if not tty:
+				show("> " + line)	# zichtbaar in een log
 			c.publish(t_in, line)
 	except KeyboardInterrupt:
 		print()

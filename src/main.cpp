@@ -643,16 +643,19 @@ static void print_status()
 	if (st.wifi_ok)
 		logf(" (%s, %d dBm)",
 				WiFi.localIP().toString().c_str(), st.wifi_rssi);
-	logf(" | mqtt %s:%d %s | pot %u | gen %s cap %s | U %.1f V\n",
+	logf(" | mqtt %s:%d %s | pot %u | gen %s cap %s | pzem on %s off %s"
+			" | U %.1f V\n",
 			MQTT_BROKER, MQTT_PORT, st.mqtt_ok ? "ok" : "--",
 			st.pot, st.gen_ok ? "ok" : "--", st.cap_ok ? "ok" : "--",
-			st.sysv);
+			st.ongrid.valid ? "ok" : "--",
+			st.offgrid.valid ? "ok" : "--", st.sysv);
 	logf("        condensator: C %.4f F (%d cycli), E %+.2f Wh t.o.v. %.1f V\n",
 			st.cap_farad, capest_samples(), st.cap_e_wh, CAP_ZERO_V);
-	if (meter_gen.ok) meter_gen.report();
-	if (meter_cap.ok) meter_cap.report();
+	/* details per meter alleen met 'debug cs' / 'debug pzem' */
+	if (DBG(DBG_CS) && meter_gen.ok) meter_gen.report();
+	if (DBG(DBG_CS) && meter_cap.ok) meter_cap.report();
 	/* PZEM's: tellers sinds de start (ok/time-out/te kort/kop/CRC) */
-	for (int a = 1; a <= PZEM_MAX_ADDR; a++) {
+	for (int a = 1; DBG(DBG_PZEM) && a <= PZEM_MAX_ADDR; a++) {
 		const struct pzem_stats &p = pzem_stats[a];
 		const struct pzem_values &v = a == 1 ? st.ongrid : st.offgrid;
 

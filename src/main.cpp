@@ -415,7 +415,8 @@ static const char *const help_text[] = {
 	"overig:",
 	" helder <0-255>                 helderheid display (NVS)",
 	" debug                          debugstand tonen",
-	" debug <naam>|alles aan|uit     debug: pzem cs cv mqtt wifi (NVS)",
+	" debug <naam>|alles aan|uit     aan/uit, bewaard in NVS; namen:",
+	"                                pzem cs cv mqtt wifi status condensator",
 	" pin <gpio> 0|1                 headerpin vast zetten (daarna resetten)",
 };
 
@@ -638,19 +639,25 @@ static void wifi_watch()
 /* elke 10 s een statusregel op de console */
 static void print_status()
 {
-	logf("status: wifi %s",
-			st.wifi_ok ? "ok" : "--");
-	if (st.wifi_ok)
-		logf(" (%s, %d dBm)",
-				WiFi.localIP().toString().c_str(), st.wifi_rssi);
-	logf(" | mqtt %s:%d %s | pot %u | gen %s cap %s | pzem on %s off %s"
-			" | U %.1f V\n",
-			MQTT_BROKER, MQTT_PORT, st.mqtt_ok ? "ok" : "--",
-			st.pot, st.gen_ok ? "ok" : "--", st.cap_ok ? "ok" : "--",
-			st.ongrid.valid ? "ok" : "--",
-			st.offgrid.valid ? "ok" : "--", st.sysv);
-	logf("        condensator: C %.4f F (%d cycli), E %+.2f Wh t.o.v. %.1f V\n",
-			st.cap_farad, capest_samples(), st.cap_e_wh, CAP_ZERO_V);
+	if (DBG(DBG_STATUS)) {
+		char wifi[40] = "--";
+
+		if (st.wifi_ok)
+			snprintf(wifi, sizeof(wifi), "ok (%s, %d dBm)",
+					WiFi.localIP().toString().c_str(),
+					st.wifi_rssi);
+		logf("status: wifi %s | mqtt %s:%d %s | pot %u | gen %s cap %s"
+				" | pzem on %s off %s | U %.1f V\n", wifi,
+				MQTT_BROKER, MQTT_PORT, st.mqtt_ok ? "ok" : "--",
+				st.pot, st.gen_ok ? "ok" : "--",
+				st.cap_ok ? "ok" : "--",
+				st.ongrid.valid ? "ok" : "--",
+				st.offgrid.valid ? "ok" : "--", st.sysv);
+	}
+	if (DBG(DBG_COND))
+		logf("condensator: C %.4f F (%d cycli), E %+.2f Wh t.o.v. "
+				"%.1f V\n", st.cap_farad, capest_samples(),
+				st.cap_e_wh, CAP_ZERO_V);
 	/* details per meter alleen met 'debug cs' / 'debug pzem' */
 	if (DBG(DBG_CS) && meter_gen.ok) meter_gen.report();
 	if (DBG(DBG_CS) && meter_cap.ok) meter_cap.report();
@@ -659,7 +666,7 @@ static void print_status()
 		const struct pzem_stats &p = pzem_stats[a];
 		const struct pzem_values &v = a == 1 ? st.ongrid : st.offgrid;
 
-		logf("        pzem %d (%s): %s, ok %lu, geen antwoord %lu, "
+		logf("pzem %d (%s): %s, ok %lu, geen antwoord %lu, "
 				"te kort %lu, kop %lu, crc %lu\n", a,
 				a == 1 ? "on-grid" : "off-grid",
 				v.valid ? "antwoordt" : "--",
@@ -668,7 +675,7 @@ static void print_status()
 				(unsigned long)p.bad_crc);
 	}
 	if (DBG(DBG_WIFI))
-		logf("        wifi: status %d, ssid %s, kanaal %d, bssid %s\n",
+		logf("wifi: status %d, ssid %s, kanaal %d, bssid %s\n",
 				(int)WiFi.status(), WiFi.SSID().c_str(),
 				WiFi.channel(), WiFi.BSSIDstr().c_str());
 }

@@ -5,7 +5,9 @@
 #include "ha_mqtt.h"
 #include "debug.h"
 
-uint32_t debug_mask;
+#define DEBUG_DEFAULT	((1u << DBG_STATUS) | (1u << DBG_COND))
+
+uint32_t debug_mask = DEBUG_DEFAULT;
 static Preferences *pr;
 
 static const struct {
@@ -16,6 +18,8 @@ static const struct {
 	{ "cv", "Debug cv-regelaar" },
 	{ "mqtt", "Debug MQTT (binnenkomend)" },
 	{ "wifi", "Debug wifi" },
+	{ "status", "Debug statusregel" },
+	{ "condensator", "Debug condensatorregel" },
 };
 
 const char *debug_name(int s)
@@ -31,7 +35,7 @@ const char *debug_label(int s)
 void debug_begin(Preferences *prefs)
 {
 	pr = prefs;
-	debug_mask = pr->getUInt("debug", 0) & ((1u << DBG_N) - 1);
+	debug_mask = pr->getUInt("debug", DEBUG_DEFAULT) & ((1u << DBG_N) - 1);
 	if (debug_mask) {
 		int s;
 
@@ -59,13 +63,13 @@ static void show()
 	int s;
 
 	for (s = 0; s < DBG_N; s++)
-		logf("debug %-5s %s\n", sys[s].name, DBG(s) ? "aan" : "uit");
+		logf("debug %-11s %s\n", sys[s].name, DBG(s) ? "aan" : "uit");
 }
 
 /* debug | debug <naam>|alles aan|uit */
 bool debug_cmd(const char *c)
 {
-	char name[16], val[8];
+	char name[16], val[8];		/* namen hoogstens 15 tekens */
 	int s, n;
 
 	if (strncmp(c, "debug", 5) || (c[5] && c[5] != ' ')) return false;

@@ -165,7 +165,8 @@ via MQTT (zie hieronder).
 
 Per subsysteem aan/uit met `debug <naam> aan|uit` (of `debug alles aan|uit`; `debug` toont de
 stand), en in Home Assistant met een schakelaar per subsysteem (configuratie-entiteiten
-"Debug …"). De stand staat in NVS, dus ook het opstarten is te volgen.
+"Debug …"). De stand staat in NVS, dus ook het opstarten is te volgen; zonder bewaarde stand
+staan alleen `status` en `condensator` aan. Alle meldingen beginnen vooraan de regel.
 
 | naam | meldt |
 |------|-------|
@@ -174,6 +175,8 @@ stand), en in Home Assistant met een schakelaar per subsysteem (configuratie-ent
 | `cv` | elke seconde in modus cv: spanning, fout, C, doelvermogen, potmeter |
 | `mqtt` | binnenkomende MQTT-berichten (behalve de console) |
 | `wifi` | extra regel in de status: status, ssid, kanaal, bssid |
+| `status` | de statusregel elke 10 s (standaard aan) |
+| `condensator` | de condensatorregel elke 10 s: C, aantal cycli, energie t.o.v. 21 V (standaard aan) |
 
 De statusregel (elke 10 s) toont altijd of de PZEM's antwoorden (`pzem on ok off --`). Met
 `debug cs` komen daar de registers van beide CS5460A's bij, met `debug pzem` per PZEM de tellers:

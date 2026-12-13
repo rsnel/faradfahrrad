@@ -4,7 +4,8 @@
 /*
  * Debugmeldingen per subsysteem aan/uit: console 'debug <naam> aan|uit'
  * en een schakelaar per subsysteem in Home Assistant.  De stand staat in
- * NVS, zodat ook het opstarten te volgen is.
+ * NVS, zodat ook het opstarten te volgen is.  Zonder bewaarde stand staan
+ * alleen de status- en condensatorregel aan (DEBUG_DEFAULT).
  */
 #include <stdint.h>
 #include <Preferences.h>
@@ -15,6 +16,8 @@ enum debug_sys {
 	DBG_CV,		/* regelaar van modus cv */
 	DBG_MQTT,	/* binnenkomende MQTT-berichten (uitgaande gaan zelf via de log) */
 	DBG_WIFI,	/* wifi-status elke 10 s */
+	DBG_STATUS,	/* statusregel elke 10 s */
+	DBG_COND,	/* condensatorregel elke 10 s */
 	DBG_N
 };
 

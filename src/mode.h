@@ -21,11 +21,11 @@
  *         CL_V_LOW, dan piept hij laag.  Is de last al met de omvormer op
  *         zijn laagste stand te hoog (off-grid verbruikt meer dan het
  *         instelpunt, of de omvormer levert op code 0 nog vermogen), dan
- *         staat er "min. te hoog!"; kan de omvormer niet meer opnemen,
- *         dan "max. bereikt!".  Ook alleen met een tabel.
+ *         staat er "min too high!"; kan de omvormer niet meer opnemen,
+ *         dan "max reached!".  Ook alleen met een tabel.
  *
  * De omvormertabel (potmetercode -> on-grid vermogen) komt uit een scan
- * ('tabel neem') of met de hand ('tabel zet'), en staat in NVS.
+ * ('table take') of met de hand ('table set'), en staat in NVS.
  *
  * NOG NIET BEPROEFD: de regelparameters (CV_*, CL_*) zijn een eerste gok.
  */
@@ -35,7 +35,7 @@
 enum mode { MODE_FREE, MODE_CV, MODE_CL };
 
 void mode_begin(Preferences *prefs, void (*set_pot)(uint8_t code, bool log));
-bool mode_cmd(const char *c);	/* "modus ..." en "tabel ...": true = herkend */
+bool mode_cmd(const char *c);	/* "mode ..." en "table ...": true = herkend */
 void mode_tick();		/* 1x per seconde, na de relaisregeling */
 enum mode mode_get();
 float mode_cv_setpoint();	/* V */
@@ -49,11 +49,11 @@ float mode_inverter_request();
  * instelpunt (0.5 V), last het instelpunt (10 W) */
 void mode_step(int dir);
 bool mode_owns_pot();		/* cv/last: HA en scan blijven van de potmeter af */
-const char *mode_status();	/* modus en doel: "cv 28.0V", "last 150W",
-				 * "vrij 120W" (zonder tabel "vrij pot 16") */
+const char *mode_status();	/* modus en doel: "cv 28.0V", "load 150W",
+				 * "free 120W" (zonder tabel "free pot 16") */
 const char *mode_complaint();	/* melding voor de fietser (piept), of NULL */
 const char *mode_warning();	/* melding over de regeling (piept niet) */
 
-/* door scan.cpp: meetpunten van de laatste scan, voor 'tabel neem' */
+/* door scan.cpp: meetpunten van de laatste scan, voor 'table take' */
 void table_scan_clear();
 void table_scan_add(uint8_t code, float watt);

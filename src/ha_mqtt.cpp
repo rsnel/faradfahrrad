@@ -75,7 +75,7 @@ static const struct ha_sensor sensors[] = {
 
 static const char dev_json[] =
 	"\"dev\":{\"ids\":[\"" NODE_NAME "\"],\"name\":\"Fa(hr)rad\","
-	"\"mdl\":\"T-Display-S3\",\"mf\":\"zelfbouw\"},"
+	"\"mdl\":\"T-Display-S3\",\"mf\":\"home-made\"},"
 	"\"avty_t\":\"" TOPIC_AVAIL "\"";
 
 static void publish_discovery()
@@ -124,6 +124,10 @@ static void publish_discovery()
 			"\"ic\":\"mdi:brightness-6\",%s}", dev_json);
 	mqtt.publish("homeassistant/number/" NODE_NAME "/brightness/config",
 			payload, true);
+
+	/* oude naam van de debugschakelaar 'capacitor': entiteit weghalen */
+	mqtt.publish("homeassistant/switch/" NODE_NAME "/debug_condensator/config",
+			"", true);
 
 	/* een schakelaar per debug-subsysteem */
 	for (int s = 0; s < DBG_N; s++) {
@@ -209,15 +213,15 @@ void ha_loop()
 		st.mqtt_ok = false;
 		if (millis() - last_attempt < 5000) return;
 		last_attempt = millis();
-		logf("mqtt: verbinden met %s:%d\n", MQTT_BROKER, MQTT_PORT);
+		logf("mqtt: connecting to %s:%d\n", MQTT_BROKER, MQTT_PORT);
 		if (!mqtt.connect(NODE_NAME, MQTT_USER[0] ? MQTT_USER : NULL,
 				MQTT_PASSWORD[0] ? MQTT_PASSWORD : NULL,
 				TOPIC_AVAIL, 0, true, "offline")) {
 			/* state: -4 timeout, -2 geen verbinding, 4/5 login geweigerd */
-			logf("mqtt: mislukt, state %d\n", mqtt.state());
+			logf("mqtt: failed, state %d\n", mqtt.state());
 			return;
 		}
-		logln("mqtt: verbonden");
+		logln("mqtt: connected");
 		mqtt.publish(TOPIC_AVAIL, "online", true);
 		mqtt.subscribe(TOPIC_POT_CMD);
 		mqtt.subscribe(TOPIC_BRIGHT_CMD);

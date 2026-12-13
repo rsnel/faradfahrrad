@@ -42,8 +42,8 @@ void beep_begin()
 void beep_set(enum beep_pattern p)
 {
 	if (p == cur) return;
-	logf("pieper: %s\n", p == BEEP_HIGH ? "te hoog (rustiger trappen)" :
-			p == BEEP_LOW ? "te laag (harder trappen)" : "stil");
+	logf("beeper: %s\n", p == BEEP_HIGH ? "too high (pedal softer)" :
+			p == BEEP_LOW ? "too low (pedal harder)" : "quiet");
 	cur = p;
 	t0 = millis();
 	tone(pat[p].hz);

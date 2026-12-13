@@ -6,9 +6,9 @@
 # <node>/console/in, de uitvoer komt van <node>/console/out.
 #
 #   python3 scripts/console.py                  # interactief
-#   python3 scripts/console.py -c "cal toon"    # één commando, dan stoppen
-#   python3 scripts/console.py -c "trip wis" -c modus -w 3
-#   echo "cal toon" | python3 scripts/console.py   # commando's van stdin
+#   python3 scripts/console.py -c "cal show"    # één commando, dan stoppen
+#   python3 scripts/console.py -c "trip reset" -c modus -w 3
+#   echo "cal show" | python3 scripts/console.py   # commando's van stdin
 #
 # Broker, poort, gebruiker, wachtwoord en nodenaam komen standaard uit
 # include/config.h en include/secrets.h; opties en de omgevingsvariabele
@@ -26,7 +26,7 @@ import time
 try:
 	import paho.mqtt.client as mqtt
 except ImportError:
-	sys.exit("paho-mqtt ontbreekt: pip install paho-mqtt")
+	sys.exit("paho-mqtt missing: pip install paho-mqtt")
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -49,7 +49,7 @@ def defines(*names):
 
 def main():
 	d = defines("config.h", "secrets.h")
-	ap = argparse.ArgumentParser(description="MQTT-console van de Fa(hr)rad")
+	ap = argparse.ArgumentParser(description="MQTT console of the Fa(hr)rad")
 	ap.add_argument("--host", default=d.get("MQTT_BROKER", "localhost"))
 	ap.add_argument("--port", type=int, default=d.get("MQTT_PORT", 1883))
 	ap.add_argument("--user", default=d.get("MQTT_USER", ""))
@@ -57,9 +57,9 @@ def main():
 			"FARADFAHRRAD_MQTT_PASSWORD", d.get("MQTT_PASSWORD", "")))
 	ap.add_argument("--node", default=d.get("NODE_NAME", "faradfahrrad"))
 	ap.add_argument("-c", "--cmd", action="append", default=[],
-			help="commando sturen en daarna stoppen (mag vaker)")
+			help="send command and quit afterwards (repeatable)")
 	ap.add_argument("-w", "--wait", type=float, default=2.0,
-			help="met -c: zoveel seconden uitvoer afwachten (standaard 2)")
+			help="with -c: wait this many seconds for output (default 2)")
 	a = ap.parse_args()
 
 	t_in = a.node + "/console/in"
@@ -122,7 +122,7 @@ def main():
 	def on_disconnect(c, userdata, *rest):
 		connected.clear()
 		if not stopping.is_set():
-			show("# mqtt: verbinding weg, opnieuw proberen…")
+			show("# mqtt: connection lost, retrying…")
 
 	if hasattr(mqtt, "CallbackAPIVersion"):	# paho-mqtt 2.x
 		c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -136,11 +136,11 @@ def main():
 	try:
 		c.connect(a.host, a.port, keepalive=30)
 	except OSError as e:
-		sys.exit(f"mqtt: kan {a.host}:{a.port} niet bereiken: {e}")
+		sys.exit(f"mqtt: cannot reach {a.host}:{a.port}: {e}")
 	c.loop_start()
 	if not connected.wait(5):
 		c.loop_stop()
-		sys.exit(f"mqtt: geen verbinding met {a.host}:{a.port}")
+		sys.exit(f"mqtt: no connection to {a.host}:{a.port}")
 
 	if not interactive:
 		time.sleep(0.3)		# eerst de abonnementen
@@ -182,12 +182,12 @@ def main():
 
 	def run():
 		if tty:
-			show(f"# verbonden met {a.host}:{a.port}, node {a.node}; "
-					"'?' toont de commando's; stoppen met quit, "
-					"Ctrl-D of Ctrl-C op een lege regel")
+			show(f"# connected to {a.host}:{a.port}, node {a.node}; "
+					"'?' lists the commands; quit with quit, "
+					"Ctrl-D or Ctrl-C on an empty line")
 			if ptk is None:
-				show("# tip: pip install prompt_toolkit, dan verstoort "
-						"binnenkomende uitvoer de invoerregel niet")
+				show("# tip: pip install prompt_toolkit, then incoming "
+						"output does not disturb the input line")
 		while True:
 			try:
 				line = read_line().strip()
@@ -200,7 +200,7 @@ def main():
 			if tty and line in ("quit", "exit", "q"):
 				break
 			if not connected.is_set():
-				show("# niet verbonden, commando niet verstuurd")
+				show("# not connected, command not sent")
 				continue
 			if not tty:
 				show("> " + line)	# zichtbaar in een log

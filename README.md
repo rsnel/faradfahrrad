@@ -84,6 +84,9 @@ DC− (= GND) ───┴───────── VIN−
 
 ## Kalibreren via de console
 
+De firmware zelf (display, consolecommando's en -meldingen, Home Assistant) is Engelstalig;
+`help` op de console geeft alle commando's.
+
 Typ in de USB-console (`pio device monitor`); de waarden komen in het flashgeheugen (NVS) en
 worden na elke start en elke chipreset teruggezet.
 
@@ -91,58 +94,58 @@ worden na elke start en elke chipreset teruggezet.
 |---|---|---|
 | `cal v` | DC+ van beide delers aan GND | offsetkalibratie spanningskanalen (chip) |
 | `cal i` | geen stroom door beide shunts | offsetkalibratie stroomkanalen (chip) |
-| `cal vschaal gen\|cap <V>` | echte spanning erop, multimeter meet `<V>` | VGAIN zo dat de meting `<V>` wordt |
-| `cal ischaal gen\|cap <A>` | bekende stroom `<A>` | IGAIN zo dat de meting `<A>` wordt |
-| `cal shunt gen\|cap <mV> <mOhm>` | stroom loopt, multimeter meet `<mV>` over de shunt van `<mOhm>` | als `cal ischaal` met I = mV/mOhm |
+| `cal vscale gen\|cap <V>` | echte spanning erop, multimeter meet `<V>` | VGAIN zo dat de meting `<V>` wordt |
+| `cal iscale gen\|cap <A>` | bekende stroom `<A>` | IGAIN zo dat de meting `<A>` wordt |
+| `cal shunt gen\|cap <mV> <mOhm>` | stroom loopt, multimeter meet `<mV>` over de shunt van `<mOhm>` | als `cal iscale` met I = mV/mOhm |
 | `cal rshunt gen\|cap <mOhm>` | altijd | IGAIN = nominale shuntwaarde (zonder meting) |
-| `cal toon` | | offsets en schalen laten zien |
-| `cal wis` | | alles terug naar `include/config.h` |
+| `cal show` | | offsets en schalen laten zien |
+| `cal clear` | | alles terug naar `include/config.h` |
 
 Energietellers per omvormer (on/off-grid), uit de meterstand van de PZEM's. Die tellen zelf door,
 ook over een herstart van de ESP heen.
 
-- **trip** begint na elke herstart op 0 en wordt niet bewaard. `trip wis` zet beide op 0,
-  `trip wis on` of `trip wis off` één ervan.
-- **tot** loopt vanaf een beginstand die in NVS staat en dus een herstart overleeft. `tot wis [on|off]`
-  zet het totaal op 0, `tot zet on|off <Wh>` op een gekozen waarde. Zonder bewaarde beginstand is
+- **trip** begint na elke herstart op 0 en wordt niet bewaard. `trip reset` zet beide op 0,
+  `trip reset on` of `trip reset off` één ervan.
+- **tot** loopt vanaf een beginstand die in NVS staat en dus een herstart overleeft. `total reset [on|off]`
+  zet het totaal op 0, `total set on|off <Wh>` op een gekozen waarde. Zonder bewaarde beginstand is
   on-grid tot = meterstand + `TOTAL_OFFSET_WH` (zoals de oude firmware) en off-grid tot = meterstand.
 - De PZEM telt in hele Wh; trip en tot staan tot 9999 Wh in hele Wh, daarboven in kWh.
 - Na de start staan vermogen, trip en tot op `----` tot de PZEM antwoordt. Valt een PZEM weg
   (on-grid: handschakelaar uit, dan heeft hij geen voeding), dan wordt zijn vermogen `----` en
   blijven trip en tot op de laatst bekende meterstand staan.
 
-Verder: `cap wis` (capaciteitsschatting opnieuw), `helder <0-255>` (helderheid van het display, ook als
+Verder: `cap reset` (capaciteitsschatting opnieuw), `brightness <0-255>` (helderheid van het display, ook als
 slider "Display brightness" in Home Assistant, bewaard in NVS), `scan …` (zie onder).
 
-### Modus: vrij of constante spanning (cv)
+### Modus: free, constante spanning (cv) of constante last (load)
 
-- `modus vrij` (standaard): de fietser, Home Assistant of een scan bepaalt de potmeter; de fietser
+- `mode free` (standaard): de fietser, Home Assistant of een scan bepaalt de potmeter; de fietser
   let zelf op de spanning.
-- `modus cv [V]`: constante spanning (standaard 28.0 V). Boven het instelpunt gaat de on-grid
+- `mode cv [V]`: constante spanning (standaard 28.0 V). Boven het instelpunt gaat de on-grid
   omvormer omhoog, eronder omlaag. Een PI-regelaar berekent het gewenste vermogen; de
   omvormertabel zet dat om in een potmetercode. De versterking schaalt met de geschatte capaciteit
   (`CV_KP_REL`, `CV_KI_REL` in `config.h`). Kan alleen met een bruikbare tabel; HA en `scan`
   blijven dan van de potmeter af. **Nog niet beproefd**, alleen gesimuleerd.
-- `modus last [W]`: constante last (standaard 150 W). Het verbruik (opgewekt min opslag: on-grid
+- `mode load [W]`: constante last (standaard 150 W). Het verbruik (opgewekt min opslag: on-grid
   plus off-grid plus verliezen) blijft op het instelpunt doordat de on-grid omvormer bijregelt
-  (`CL_KI`). Onder `CL_V_LOW` (23 V) piept hij laag met "trap harder!": de fietser levert de last
+  (`CL_KI`). Onder `CL_V_LOW` (23 V) piept hij laag met "pedal harder!": de fietser levert de last
   niet. Is het verbruik met de omvormer op zijn laagste stand al te hoog (off-grid verbruikt meer,
-  of de omvormer levert op code 0 nog vermogen), dan staat er "min. te hoog!" op het display; kan
-  de omvormer niet meer opnemen, dan "max. bereikt!" (geen piep: de fietser kan er niets aan doen).
+  of de omvormer levert op code 0 nog vermogen), dan staat er "min too high!" op het display; kan
+  de omvormer niet meer opnemen, dan "max reached!" (geen piep: de fietser kan er niets aan doen).
   Ook alleen met een tabel. **Nog niet beproefd.**
-- `modus` toont modus, instelpunten en tabel; de modus en de instelpunten staan in NVS. `debug cv`
+- `mode` toont modus, instelpunten en tabel; de modus en de instelpunten staan in NVS. `debug cv`
   toont elke seconde wat de regelaar doet (in beide modi).
 
 Omvormertabel (code → on-grid W, in NVS):
 
-- `scan …`, daarna `tabel neem`: de meetpunten van de laatste scan worden de tabel (gesorteerd,
+- `scan …`, daarna `table take`: de meetpunten van de laatste scan worden de tabel (gesorteerd,
   vermogen niet-dalend gemaakt).
-- `tabel zet <code> <W>`: één punt toevoegen of vervangen; `tabel toon`, `tabel wis`.
+- `table set <code> <W>`: één punt toevoegen of vervangen; `table show`, `table clear`.
 
 Pieper (passieve piëzo van `PIN_BEEP`, rij 15 F-J, naar GND; `-1` = geen pieper): snel en hoog
-met "trap zachter!" op het display als de spanning boven 29 V komt, of in modus cv te hoog is
-terwijl de omvormer al op zijn maximum staat; langzaam en laag met "trap harder!" als de spanning
-in modus cv te laag is terwijl de omvormer al op 0 staat. Een melding blijft minstens 3 s staan.
+met "pedal softer!" op het display als de spanning boven 29 V komt, of in mode cv te hoog is
+terwijl de omvormer al op zijn maximum staat; langzaam en laag met "pedal harder!" als de spanning
+in mode cv te laag is terwijl de omvormer al op 0 staat. Een melding blijft minstens 3 s staan.
 
 Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
 seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.
@@ -172,29 +175,29 @@ via MQTT (zie hieronder).
 ## Touchscreen: instellingenscherm
 
 Op de borden met touchscreen (`t-display-s3-amoled-ts`, `t-display-s3`) opent de knop bovenaan
-het touchscreen een instellingenscherm: modus (`vrij`, `cv`, `last`; zonder omvormertabel zijn
-cv en last grijs), het instelpunt met `-`/`+` (cv 0.5 V, last 10 W per stap; vasthouden herhaalt)
+het touchscreen een instellingenscherm: modus (`free`, `cv`, `load`; zonder omvormertabel zijn
+cv en load grijs), het instelpunt met `-`/`+` (cv 0.5 V, load 10 W per stap; vasthouden herhaalt)
 en de helderheid. Wijzigingen gaan meteen in, net als de consolecommando's (NVS, Home Assistant).
 Nog eens op de knop, of 15 s niets aanraken: terug naar het gewone scherm. `menu` op de console
 doet hetzelfde als de knop.
 
-Op het gewone scherm: verticaal vegen is één stap omhoog (veeg omhoog) of omlaag. In modus vrij
+Op het gewone scherm: verticaal vegen is één stap omhoog (veeg omhoog) of omlaag. In mode free
 verandert dat het on-grid vermogen met 10 W (via de omvormertabel; zonder tabel 8 potmetercodes),
-in cv het instelpunt met 0.5 V, in last met 10 W. De onderste regel toont het gevraagde on-grid
-vermogen (vrij: volgens de tabel bij de huidige potmeterstand; cv/last: het doel van de regelaar),
+in cv het instelpunt met 0.5 V, in load met 10 W. De onderste regel toont het gevraagde on-grid
+vermogen (free: volgens de tabel bij de huidige potmeterstand; cv/load: het doel van de regelaar),
 zonder tabel de potmetercode.
 
 De touchcontroller (CST816, I2C 0x15 op GPIO3/2) en vooral de plek van de knop zijn nog niet
-nagekeken. Eerst: `i2c` (moet 0x15 vinden), dan `debug touch aan`, op de knop en in de hoeken
+nagekeken. Eerst: `i2c` (moet 0x15 vinden), dan `debug touch on`, op de knop en in de hoeken
 drukken en de ruwe x/y bekijken. Klopt de knop of de spiegeling niet, pas dan `TOUCH_BTN_*` en
 `TOUCH_FLIP_*` in `config.h` aan.
 
 ## Debugmeldingen
 
-Per subsysteem aan/uit met `debug <naam> aan|uit` (of `debug alles aan|uit`; `debug` toont de
+Per subsysteem aan/uit met `debug <name> on|off` (of `debug all on|off`; `debug` toont de
 stand), en in Home Assistant met een schakelaar per subsysteem (configuratie-entiteiten
 "Debug …"). De stand staat in NVS, dus ook het opstarten is te volgen; zonder bewaarde stand
-staan alleen `status` en `condensator` aan. Alle meldingen beginnen vooraan de regel.
+staan alleen `status` en `capacitor` aan. Alle meldingen beginnen vooraan de regel.
 
 | naam | meldt |
 |------|-------|
@@ -202,11 +205,11 @@ staan alleen `status` en `condensator` aan. Alle meldingen beginnen vooraan de r
 | `cs` | elke meetcyclus (1/s) van gen en cap: V, A, W en het statusregister |
 | `touch` | elke aanraking met de ruwe x/y van de touchcontroller (bij aan/los en bij 8 px verschuiven) |
 | `csreg` | elke 10 s per CS5460A: status, versie, config, cyclus, aantal cycli en herstarts |
-| `cv` | elke seconde in modus cv: spanning, fout, C, doelvermogen, potmeter |
+| `cv` | elke seconde in mode cv: spanning, fout, C, doelvermogen, potmeter |
 | `mqtt` | binnenkomende MQTT-berichten (behalve de console) |
 | `wifi` | extra regel in de status: status, ssid, kanaal, bssid |
 | `status` | de statusregel elke 10 s (standaard aan) |
-| `condensator` | de condensatorregel elke 10 s: C, aantal cycli, energie t.o.v. 21 V (standaard aan) |
+| `capacitor` | de condensatorregel elke 10 s: C, aantal cycli, energie t.o.v. 21 V (standaard aan) |
 
 De statusregel (elke 10 s) toont altijd of de PZEM's antwoorden (`pzem on ok off --`). Met
 `debug csreg` komen daar de registers van beide CS5460A's bij, met `debug pzem` per PZEM de tellers:
@@ -219,7 +222,7 @@ de opstartlog van vóór de wifi (ringbuffer van 4 kB). Commando's gaan naar
 `faradfahrrad/console/in`; de firmware herhaalt ze niet (de Python-client toont ze zelf).
 
     mosquitto_sub -h 192.168.4.1 -t faradfahrrad/console/out | tee console.log
-    mosquitto_pub -h 192.168.4.1 -t faradfahrrad/console/in -m "cal toon"
+    mosquitto_pub -h 192.168.4.1 -t faradfahrrad/console/in -m "cal show"
 
 Zo kan een `scan` ook draaien zonder pc aan de USB.
 
@@ -229,7 +232,7 @@ readline); broker, poort, gebruiker en wachtwoord komen
 uit `include/config.h` en `include/secrets.h`:
 
     python3 scripts/console.py                       # interactief, met geschiedenis (pijltjes)
-    python3 scripts/console.py -c "cal toon"         # één commando; -w 3 = 3 s uitvoer afwachten
+    python3 scripts/console.py -c "cal show"         # één commando; -w 3 = 3 s uitvoer afwachten
     python3 scripts/console.py | tee console.log     # alleen meelezen en bewaren
 
 `--host`, `--port`, `--user`, `--password` (of `FARADFAHRRAD_MQTT_PASSWORD`) en `--node` gaan voor.

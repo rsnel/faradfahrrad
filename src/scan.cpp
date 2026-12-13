@@ -47,7 +47,7 @@ const char *scan_status()
 {
 	if (ph == IDLE) return NULL;
 	snprintf(status_line, sizeof(status_line), "scan %d/%d %s", code, last,
-			ph == ZERO ? "0" : ph == SETTLE ? "wacht" : "meet");
+			ph == ZERO ? "0" : ph == SETTLE ? "wait" : "meas");
 	return status_line;
 }
 
@@ -63,7 +63,7 @@ void scan_start(int from, int to, int s, int zero_s, int settle_s, int meas_s)
 	if (to > 255) to = 255;
 	if (s < 1) s = 1;
 	if (from > to || zero_s < 0 || settle_s < 0 || meas_s < 1) {
-		logln("scan: ongeldige parameters");
+		logln("scan: invalid parameters");
 		return;
 	}
 	code = from;
@@ -72,8 +72,8 @@ void scan_start(int from, int to, int s, int zero_s, int settle_s, int meas_s)
 	zero_ms = zero_s*1000;
 	settle_ms = settle_s*1000;
 	meas_ms = meas_s*1000;
-	logf("scan: code %d t/m %d, stap %d, %d s op 0, %d s wachten, %d s "
-			"meten; stopt bij %.0f W on-grid\n", from, to, s, zero_s,
+	logf("scan: code %d to %d, step %d, %d s at 0, %d s wait, %d s "
+			"measure; stops at %.0f W on-grid\n", from, to, s, zero_s,
 			settle_s, meas_s, SCAN_PMAX);
 	logln("scan,code,kohm,ongrid_W,ongrid_V,n,gen_V,gen_A,gen_W,"
 			"cap_V,cap_A,cap_W,rpm");
@@ -87,8 +87,8 @@ void scan_stop(const char *why)
 	if (ph == IDLE) return;
 	ph = IDLE;
 	pot(0);
-	logf("scan: gestopt (%s), potmeter op 0; 'tabel neem' maakt er de "
-			"omvormertabel van\n", why);
+	logf("scan: stopped (%s), pot at 0; 'table take' turns it into "
+			"the inverter table\n", why);
 }
 
 static void report()
@@ -137,11 +137,11 @@ void scan_poll()
 		if (now - t_phase < (uint32_t)meas_ms) return;
 		report();
 		if (avg(&p_on) >= SCAN_PMAX) {
-			scan_stop("on-grid vermogen bereikt");
+			scan_stop("on-grid power reached");
 			return;
 		}
 		if (code + step > last) {
-			scan_stop("laatste code");
+			scan_stop("last code");
 			return;
 		}
 		code += step;

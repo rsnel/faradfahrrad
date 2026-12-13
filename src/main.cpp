@@ -87,7 +87,7 @@ static void capest_save(const char *why);
 static void relay(bool on)
 {
 	/* relais gaat uit: moment om de condensatorschatting te bewaren */
-	if (st.relay_on && !on) capest_save("relais uit");
+	if (st.relay_on && !on) capest_save("relay off");
 	st.relay_on = on;
 	digitalWrite(PIN_RELAY, on ? LOW : HIGH);
 }
@@ -113,16 +113,16 @@ static void brightness_set(uint8_t level)
 	if (prefs.getUChar("helder", level ^ 1) != level)
 		prefs.putUChar("helder", level);
 	ha_publish_brightness();
-	logf("helderheid: %u\n", level);
+	logf("brightness: %u\n", level);
 }
 
 /* potmeter vanuit Home Assistant: een lopende scan gaat dan voor */
 static void pot_from_ha(uint8_t code)
 {
 	if (scan_active() || mode_owns_pot()) {
-		logf("pot %u uit HA genegeerd: %s\n", code, scan_active() ?
-				"er loopt een scan ('scan stop')" :
-				"modus cv regelt de potmeter ('modus vrij')");
+		logf("pot %u from HA ignored: %s\n", code, scan_active() ?
+				"a scan is running ('scan stop')" :
+				"the mode controls the pot ('mode free')");
 		ha_publish_pot();	/* slider terug op de echte waarde */
 		return;
 	}
@@ -204,15 +204,15 @@ static void safe_mode_msg()
 	int i;
 
 	if (board_found >= 0) {
-		logf("VEILIGE STAND: dit is het bord '%s', maar deze build "
-				"is voor '%s'. Flash: pio run -e %s -t upload\n",
+		logf("SAFE MODE: this is board '%s', but this build "
+				"is for '%s'. Flash: pio run -e %s -t upload\n",
 				boards[board_found].id, BOARD_ID,
 				boards[board_found].env);
 		return;
 	}
 	for (i = 0; i < N_BOARDS && strcmp(boards[i].id, BOARD_ID); i++);
-	logf("VEILIGE STAND: onbekend bord (MAC %s). Is dit het bord '%s', "
-			"zet dan in include/secrets.h:\n  #define MAC_%s \"%s\"\n",
+	logf("SAFE MODE: unknown board (MAC %s). If this is board '%s', "
+			"put in include/secrets.h:\n  #define MAC_%s \"%s\"\n",
 			board_mac, BOARD_ID, i < N_BOARDS ? boards[i].macname : "?",
 			board_mac);
 }
@@ -261,12 +261,12 @@ static void cal_show()
 			CS5460A::off_frac(meter_gen.ioff),
 			CS5460A::off_frac(meter_cap.voff),
 			CS5460A::off_frac(meter_cap.ioff));
-	logf("schaal: gen VGAIN %.6f IGAIN %.6f, cap VGAIN %.6f IGAIN %.6f\n",
+	logf("scale: gen VGAIN %.6f IGAIN %.6f, cap VGAIN %.6f IGAIN %.6f\n",
 			meter_gen.vgain, meter_gen.igain,
 			meter_cap.vgain, meter_cap.igain);
 }
 
-/* "cal vschaal gen 24.31": de meting nu moet 24.31 V zijn */
+/* "cal vscale gen 24.31": de meting nu moet 24.31 V zijn */
 static void cal_scale(char what, const char *which, float actual)
 {
 	CS5460A *m = !strcmp(which, "gen") ? &meter_gen :
@@ -274,37 +274,37 @@ static void cal_scale(char what, const char *which, float actual)
 	float meas;
 
 	if (!m || !(actual > 0)) {
-		logln("gebruik: cal vschaal gen|cap <volt> of "
-				"cal ischaal gen|cap <ampère>");
+		logln("usage: cal vscale gen|cap <volt> or "
+				"cal iscale gen|cap <ampere>");
 		return;
 	}
 	if (!m->valid) {
-		logf("%s heeft nog geen meting\n", which);
+		logf("%s has no measurement yet\n", which);
 		return;
 	}
 	meas = what == 'v' ? m->vrms : m->irms;
 	if (!(meas > 0)) {
-		logf("%s meet nu 0, kan de schaal niet bepalen\n", which);
+		logf("%s reads 0 now, cannot determine the scale\n", which);
 		return;
 	}
 	if (what == 'v') {
 		m->set_gain(m->vgain*meas/actual, m->igain);
-		logf("%s: %.3f V gemeten, %.3f V echt -> VGAIN %.6f\n",
+		logf("%s: %.3f V measured, %.3f V actual -> VGAIN %.6f\n",
 				which, meas, actual, m->vgain);
 	} else {
 		m->set_gain(m->vgain, m->igain*meas/actual);
-		logf("%s: %.3f A gemeten, %.3f A echt -> IGAIN %.6f\n",
+		logf("%s: %.3f A measured, %.3f A actual -> IGAIN %.6f\n",
 				which, meas, actual, m->igain);
 	}
 	m->valid = false;
 	cal_save();
 }
 
-/* trip wis [on|off], tot wis [on|off], tot zet on|off <Wh> */
+/* trip reset [on|off], total reset [on|off], total set on|off <Wh> */
 static void meter_cmd(const char *c)
 {
-	bool tot = c[1] == 'o', zet = !strncmp(c, "tot zet ", 8);
-	const char *w = c + (tot ? 7 : 8);
+	bool tot = c[0] == 't' && c[1] == 'o', set = !strncmp(c, "total set ", 10);
+	const char *w = c + (set ? 10 : tot ? 11 : 10);
 	long wh = 0;
 	bool on = true, off = true;
 
@@ -313,21 +313,21 @@ static void meter_cmd(const char *c)
 		off = false; w += 2;
 	} else if (!strncmp(w, "off", 3) && (w[3] == 0 || w[3] == ' ')) {
 		on = false; w += 3;
-	} else if (zet || *w) {
-		logln("gebruik: trip wis [on|off], tot wis [on|off], "
-				"tot zet on|off <Wh>");
+	} else if (set || *w) {
+		logln("usage: trip reset [on|off], total reset [on|off], "
+				"total set on|off <Wh>");
 		return;
 	}
-	if (zet) {
+	if (set) {
 		char *end;
 
 		wh = strtol(w, &end, 10);
 		if (end == w || *end) {
-			logln("gebruik: tot zet on|off <Wh>");
+			logln("usage: total set on|off <Wh>");
 			return;
 		}
 	} else if (*w) {
-		logln("gebruik: trip wis [on|off], tot wis [on|off]");
+		logln("usage: trip reset [on|off], total reset [on|off]");
 		return;
 	}
 	for (int k = 0; k < 2; k++) {
@@ -336,18 +336,18 @@ static void meter_cmd(const char *c)
 
 		if (!(k ? off : on)) continue;
 		if (!g.init) {
-			logf("%s: nog geen meterstand van de PZEM\n", name);
+			logf("%s: no reading from the PZEM yet\n", name);
 			continue;
 		}
 		if (!tot) {
 			g.trip0 = g.wh;
-			logf("trip %s op 0 (meterstand %lld Wh)\n", name,
+			logf("trip %s reset to 0 (meter %lld Wh)\n", name,
 					(long long)g.wh);
 			continue;
 		}
 		g.tot0 = g.wh - wh;
 		prefs.putInt(k ? "off_tot0" : "on_tot0", (int32_t)g.tot0);
-		logf("tot %s op %ld Wh (meterstand %lld Wh), bewaard\n",
+		logf("total %s set to %ld Wh (meter %lld Wh), saved\n",
 				name, wh, (long long)g.wh);
 	}
 }
@@ -367,24 +367,24 @@ static void pin_cmd(const char *a)
 
 	for (i = 0; i < sizeof(ok)/sizeof(ok[0]) && ok[i] != g; i++);
 	if (*end || (v != 0 && v != 1) || i == sizeof(ok)/sizeof(ok[0])) {
-		logln("gebruik: pin <gpio> 0|1 (alleen headerpinnen; "
-				"daarna resetten)");
+		logln("usage: pin <gpio> 0|1 (header pins only; "
+				"reset afterwards)");
 		return;
 	}
 #ifdef BOARD_LCD
 	if (g == 15) {
-		logln("pin 15: LCD-voeding, niet aanraken");
+		logln("pin 15: LCD power, leave alone");
 		return;
 	}
 #else
 	if (g == 17 || g == 18 || g == 21) {
-		logf("pin %ld: intern (display/touch) op dit bord\n", g);
+		logf("pin %ld: internal (display/touch) on this board\n", g);
 		return;
 	}
 #endif
 	pinMode(g, OUTPUT);
 	digitalWrite(g, v);
-	logf("pin %ld: %ld (vast; reset om terug te gaan)\n", g, v);
+	logf("pin %ld: %ld (forced; reset to undo)\n", g, v);
 }
 
 /* tijd van de laatste DRDY per meter; de tijd tussen twee uitlezingen
@@ -393,42 +393,42 @@ static uint32_t t_gen_wh, t_cap_wh;
 
 /* alle consolecommando's; ook na een onbekend commando */
 static const char *const help_text[] = {
-	"commando's:",
-	" help, ?                        deze lijst",
-	"kalibratie (NVS):",
-	" cal toon                       kalibratie tonen",
-	" cal v | cal i                  offset spanning | stroom (ingang op 0)",
-	" cal vschaal gen|cap <V>        spanningsschaal uit gemeten spanning",
-	" cal ischaal gen|cap <A>        stroomschaal uit gemeten stroom",
-	" cal shunt gen|cap <mV> <mOhm>  stroomschaal uit shuntspanning",
-	" cal rshunt gen|cap <mOhm>      stroomschaal uit shuntweerstand",
-	" cal wis                        kalibratie wissen",
-	"tellers:",
-	" trip wis [on|off]              trip op 0 (niet bewaard)",
-	" tot wis [on|off]               totaal op 0 (NVS)",
-	" tot zet on|off <Wh>            totaal op een waarde (NVS)",
-	" cap wis                        capaciteitsschatting opnieuw",
-	"omvormer:",
-	" modus                          modus, instelpunt en tabel tonen",
-	" modus vrij                     potmeter vrij (HA, scan, hand)",
-	" modus cv [V]                   constante spanning (NVS)",
-	" modus last [W]                 constant verbruik (NVS)",
-	" tabel [toon]                   omvormertabel tonen",
-	" tabel neem                     laatste scan wordt de tabel",
-	" tabel zet <code> <W>           punt toevoegen of vervangen",
-	" tabel wis                      tabel wissen",
-	" scan [van tot stap nul_s wacht_s meet_s]",
-	"                                potmeter-scan (standaard 0 255 1 3 8 4)",
-	" scan stop                      scan afbreken",
-	"overig:",
-	" helder <0-255>                 helderheid display (NVS)",
-	" debug                          debugstand tonen",
-	" debug <naam>|alles aan|uit     aan/uit, bewaard in NVS; namen:",
+	"commands:",
+	" help, ?                        this list",
+	"calibration (NVS):",
+	" cal show                       show calibration",
+	" cal v | cal i                  voltage | current offset (input at 0)",
+	" cal vscale gen|cap <V>         voltage scale from measured voltage",
+	" cal iscale gen|cap <A>         current scale from measured current",
+	" cal shunt gen|cap <mV> <mOhm>  current scale from shunt voltage",
+	" cal rshunt gen|cap <mOhm>      current scale from shunt resistance",
+	" cal clear                      clear calibration",
+	"counters:",
+	" trip reset [on|off]            trip to 0 (not saved)",
+	" total reset [on|off]           total to 0 (NVS)",
+	" total set on|off <Wh>          total to a value (NVS)",
+	" cap reset                      restart capacitance estimate",
+	"inverter:",
+	" mode                           show mode, setpoints and table",
+	" mode free                      pot free (HA, scan, by hand)",
+	" mode cv [V]                    constant voltage (NVS)",
+	" mode load [W]                  constant load (NVS)",
+	" table [show]                   show inverter table",
+	" table take                     last scan becomes the table",
+	" table set <code> <W>           add or replace a point",
+	" table clear                    clear the table",
+	" scan [from to step zero_s wait_s meas_s]",
+	"                                pot scan (default 0 255 1 3 8 4)",
+	" scan stop                      abort scan",
+	"other:",
+	" brightness <0-255>             display brightness (NVS)",
+	" debug                          show debug settings",
+	" debug <name>|all on|off        on/off, saved in NVS; names:",
 	"                                pzem cs csreg cv mqtt wifi status",
-	"                                condensator touch",
-	" menu                           instellingenscherm open/dicht",
-	" i2c                            I2C-bus scannen (touch: 0x15)",
-	" pin <gpio> 0|1                 headerpin vast zetten (daarna resetten)",
+	"                                capacitor touch",
+	" menu                           settings screen open/close",
+	" i2c                            scan I2C bus (touch: 0x15)",
+	" pin <gpio> 0|1                 force a header pin (reset afterwards)",
 };
 
 static void console_help()
@@ -444,21 +444,21 @@ static void console_cmd(const char *c)
 	} else if (!strcmp(c, "cal v") || !strcmp(c, "cal i")) {
 		bool v = c[4] == 'v';
 
-		logf("offsetkalibratie %s: de %s moet nu 0 zijn\n",
-				v ? "spanning" : "stroom",
-				v ? "ingang van beide delers (DC+ aan GND)" :
-				"stroom door beide shunts");
+		logf("offset calibration %s: the %s must be 0 now\n",
+				v ? "voltage" : "current",
+				v ? "input of both dividers (DC+ to GND)" :
+				"current through both shunts");
 		meter_gen.calibrate_offset(v, !v);
 		meter_cap.calibrate_offset(v, !v);
 		t_gen_wh = t_cap_wh = 0;	/* stilstand is geen gemiste cyclus */
 		cal_save();
 		cal_show();
-	} else if (!strncmp(c, "cal vschaal ", 12) ||
-			!strncmp(c, "cal ischaal ", 12)) {
+	} else if (!strncmp(c, "cal vscale ", 11) ||
+			!strncmp(c, "cal iscale ", 11)) {
 		char which[8] = "";
 		float actual = NAN;
 
-		sscanf(c + 12, "%7s %f", which, &actual);
+		sscanf(c + 11, "%7s %f", which, &actual);
 		cal_scale(c[4], which, actual);
 	} else if (!strncmp(c, "cal shunt ", 10)) {
 		/* "cal shunt gen 37.5 1.5": multimeter meet nu 37.5 mV over een
@@ -468,7 +468,7 @@ static void console_cmd(const char *c)
 
 		sscanf(c + 10, "%7s %f %f", which, &mv, &mohm);
 		if (!(mv > 0) || !(mohm > 0)) {
-			logln("gebruik: cal shunt gen|cap <mV over de shunt> "
+			logln("usage: cal shunt gen|cap <mV across the shunt> "
 					"<shunt in mOhm>");
 			return;
 		}
@@ -485,7 +485,7 @@ static void console_cmd(const char *c)
 		m = !strcmp(which, "gen") ? &meter_gen :
 			!strcmp(which, "cap") ? &meter_cap : NULL;
 		if (!m || !(mohm > 0)) {
-			logln("gebruik: cal rshunt gen|cap <shunt in mOhm>");
+			logln("usage: cal rshunt gen|cap <shunt in mOhm>");
 			return;
 		}
 		/* IGAIN = shuntweerstand in ohm; het teken blijft */
@@ -493,23 +493,24 @@ static void console_cmd(const char *c)
 		m->valid = false;
 		logf("%s: IGAIN %.6f (shunt %.4f mOhm)\n", which, m->igain, mohm);
 		cal_save();
-	} else if (!strncmp(c, "trip wis", 8) || !strncmp(c, "tot wis", 7) ||
-			!strncmp(c, "tot zet ", 8)) {
+	} else if (!strncmp(c, "trip reset", 10) ||
+			!strncmp(c, "total reset", 11) ||
+			!strncmp(c, "total set ", 10)) {
 		meter_cmd(c);
-	} else if (!strcmp(c, "cap wis")) {
+	} else if (!strcmp(c, "cap reset")) {
 		prefs.remove("cap_farad");
 		prefs.remove("capest");
 		capest_begin(CAP_FARAD_INIT);
 		st.cap_farad = capest_farad();
-		logln("capest: bewaarde capaciteit gewist, schatting begint opnieuw");
+		logln("capest: saved capacitance cleared, estimate starts over");
 	} else if (!strcmp(c, "scan stop")) {
-		scan_stop("commando");
-	} else if (!strncmp(c, "helder ", 7)) {
+		scan_stop("command");
+	} else if (!strncmp(c, "brightness ", 11)) {
 		char *end;
-		long v = strtol(c + 7, &end, 10);
+		long v = strtol(c + 11, &end, 10);
 
-		if (end == c + 7 || *end || v < 0 || v > 255)
-			logln("gebruik: helder <0-255>");
+		if (end == c + 11 || *end || v < 0 || v > 255)
+			logln("usage: brightness <0-255>");
 		else
 			brightness_set(v);
 	} else if (!strcmp(c, "i2c")) {
@@ -525,7 +526,7 @@ static void console_cmd(const char *c)
 		/* modus en tabel: mode.cpp */
 	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ') &&
 			mode_owns_pot()) {
-		logln("scan: eerst 'modus vrij'");
+		logln("scan: first 'mode free'");
 	} else if (!strncmp(c, "scan", 4) && (c[4] == 0 || c[4] == ' ')) {
 		/* scan [van tot stap nul_s wacht_s meet_s] */
 		int a[6] = { 0, 255, 1, 3, 8, 4 };
@@ -533,9 +534,9 @@ static void console_cmd(const char *c)
 		sscanf(c + 4, "%d %d %d %d %d %d", &a[0], &a[1], &a[2], &a[3],
 				&a[4], &a[5]);
 		scan_start(a[0], a[1], a[2], a[3], a[4], a[5]);
-	} else if (!strcmp(c, "cal toon")) {
+	} else if (!strcmp(c, "cal show")) {
 		cal_show();
-	} else if (!strcmp(c, "cal wis")) {
+	} else if (!strcmp(c, "cal clear")) {
 		meter_gen.voff = meter_gen.ioff = 0;
 		meter_cap.voff = meter_cap.ioff = 0;
 		meter_gen.set_gain(GEN_VGAIN, GEN_IGAIN);
@@ -546,7 +547,7 @@ static void console_cmd(const char *c)
 		t_gen_wh = t_cap_wh = 0;
 		cal_show();
 	} else if (c[0]) {
-		logf("onbekend commando '%s'\n", c);
+		logf("unknown command '%s'\n", c);
 		console_help();
 	}
 }
@@ -581,7 +582,7 @@ static void add_wh(double *wh, float p, uint32_t *t, const char *name)
 	if (!isnan(p))
 		*wh += (double)p*CYCLE_S/3600.;
 	if (*t && now - *t > (uint32_t)(1500*CYCLE_S))
-		logf("%s: %lu ms tussen twee cycli, %ld cyclus/cycli gemist\n",
+		logf("%s: %lu ms between two cycles, %ld cycle(s) missed\n",
 				name, (unsigned long)(now - *t),
 				lround((now - *t)/(1000*CYCLE_S)) - 1);
 	*t = now;
@@ -601,7 +602,7 @@ static void capest_save(const char *why)
 	t_last = millis();
 	capest_get(&cs);
 	prefs.putBytes("capest", &cs, sizeof(cs));
-	logf("capest: toestand bewaard (%s), C = %.4f F (%d cycli)\n", why,
+	logf("capest: state saved (%s), C = %.4f F (%d cycles)\n", why,
 			cs.farad, capest_samples());
 }
 
@@ -645,12 +646,12 @@ static void wifi_watch()
 	if (s == prev) return;
 	prev = s;
 	if (s == WL_CONNECTED)
-		logf("wifi: verbonden met %s, ip %s, rssi %d dBm\n",
+		logf("wifi: connected to %s, ip %s, rssi %d dBm\n",
 				WiFi.SSID().c_str(),
 				WiFi.localIP().toString().c_str(), WiFi.RSSI());
 	else
 		/* 1 ssid niet gevonden, 4 mislukt, 5 verbinding weg, 6 niet verbonden */
-		logf("wifi: niet verbonden (status %d)\n", (int)s);
+		logf("wifi: not connected (status %d)\n", (int)s);
 }
 
 /* elke 10 s een statusregel op de console */
@@ -672,7 +673,7 @@ static void print_status()
 				st.offgrid.valid ? "ok" : "--", st.sysv);
 	}
 	if (DBG(DBG_COND))
-		logf("condensator: C %.4f F (%d cycli), E %+.2f Wh t.o.v. "
+		logf("capacitor: C %.4f F (%d cycles), E %+.2f Wh relative to "
 				"%.1f V\n", st.cap_farad, capest_samples(),
 				st.cap_e_wh, CAP_ZERO_V);
 	/* details per meter alleen met 'debug csreg' / 'debug pzem' */
@@ -683,16 +684,16 @@ static void print_status()
 		const struct pzem_stats &p = pzem_stats[a];
 		const struct pzem_values &v = a == 1 ? st.ongrid : st.offgrid;
 
-		logf("pzem %d (%s): %s, ok %lu, geen antwoord %lu, "
-				"te kort %lu, kop %lu, crc %lu\n", a,
+		logf("pzem %d (%s): %s, ok %lu, no reply %lu, "
+				"short %lu, header %lu, crc %lu\n", a,
 				a == 1 ? "on-grid" : "off-grid",
-				v.valid ? "antwoordt" : "--",
+				v.valid ? "answers" : "--",
 				(unsigned long)p.ok, (unsigned long)p.timeout,
 				(unsigned long)p.short_rx, (unsigned long)p.bad_hdr,
 				(unsigned long)p.bad_crc);
 	}
 	if (DBG(DBG_WIFI))
-		logf("wifi: status %d, ssid %s, kanaal %d, bssid %s\n",
+		logf("wifi: status %d, ssid %s, channel %d, bssid %s\n",
 				(int)WiFi.status(), WiFi.SSID().c_str(),
 				WiFi.channel(), WiFi.BSSIDstr().c_str());
 }
@@ -724,10 +725,10 @@ static void read_sysv()
 		st.sysv = isnan(c) ? g : c;
 	}
 	if (bad != st.vdiff_bad)
-		logf("spanning gen %.2f V, cap %.2f V: %s\n", g, c,
-				bad ? "TE VEEL VERSCHIL (deler of meter nakijken)" :
-				isnan(g) || isnan(c) ? "geen vergelijking meer" :
-				"weer gelijk");
+		logf("voltage gen %.2f V, cap %.2f V: %s\n", g, c,
+				bad ? "TOO MUCH DIFFERENCE (check divider or meter)" :
+				isnan(g) || isnan(c) ? "no comparison anymore" :
+				"equal again");
 	st.vdiff_bad = bad;
 }
 
@@ -763,7 +764,7 @@ static void tick_1s()
 	 * omvormer met de handschakelaar uit staat. */
 	if (st.relay_on) st.seconds++;
 
-	/* modus cv: potmeter bijregelen; en de pieper */
+	/* mode cv: potmeter bijregelen; en de pieper */
 	mode_tick();
 }
 
@@ -799,7 +800,7 @@ void setup()
 #ifndef BOARD_LCD
 		/* het SCK-draadje H8-H10 van het LCD-bord mag hier niet zitten */
 		if (bridge_present())
-			st.warning = "brug H8-H10 weg!";
+			st.warning = "remove H8-H10!";
 #endif
 		spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
 
@@ -824,7 +825,7 @@ void setup()
 		prefs.begin("faradfahrrad", false);
 		st.brightness = prefs.getUChar("helder", DISP_BRIGHTNESS);
 		display_begin();
-		display_splash("opstarten");
+		display_splash("starting");
 	}
 
 	/* USB-CDC: even wachten tot er een monitor luistert, anders is de
@@ -832,8 +833,8 @@ void setup()
 	while (!Serial && millis() < 3000) delay(10);
 	delay(200);
 	logf("Fa(hr)rad start, reset reason %d\n", (int)esp_reset_reason());
-	logf("build %s, bord %s (MAC %s)\n", BOARD_ID,
-			board_found >= 0 ? boards[board_found].id : "onbekend", board_mac);
+	logf("build %s, board %s (MAC %s)\n", BOARD_ID,
+			board_found >= 0 ? boards[board_found].id : "unknown", board_mac);
 	if (!board_ok) {
 		safe_mode_msg();
 		wifi_begin();
@@ -849,11 +850,11 @@ void setup()
 	st.rpm = 0;
 
 
-	logf("spi ok, pot: %u (opstartwaarde)\n", st.pot);
+	logf("spi ok, pot: %u (boot value)\n", st.pot);
 	if (st.warning)
-		logln("LET OP: rij 8 en 10 (F-J) zijn doorverbonden; het "
-				"draadje H8-H10 hoort alleen bij het LCD-bord. GPIO12 "
-				"blijft ingang, maar haal het draadje weg.");
+		logln("WARNING: rows 8 and 10 (F-J) are connected; the "
+				"H8-H10 wire is only for the LCD board. GPIO12 "
+				"stays an input, but remove the wire.");
 	/* offsetkalibratie uit NVS; begin() schrijft hem in de chips */
 	/* totaaltellers: zonder bewaarde stand on-grid zoals de oude
 	 * firmware (meterstand + TOTAL_OFFSET_WH), off-grid de meterstand */
@@ -873,7 +874,7 @@ void setup()
 		capest_begin(CAP_FARAD_INIT);
 		if (prefs.getBytes("capest", &cs, sizeof(cs)) == sizeof(cs) &&
 				capest_set(&cs))
-			logf("capest: toestand uit NVS, C = %.4f F (%d cycli)\n",
+			logf("capest: state from NVS, C = %.4f F (%d cycles)\n",
 					capest_farad(), capest_samples());
 	}
 	st.cap_farad = capest_farad();
@@ -882,7 +883,7 @@ void setup()
 			prefs.getFloat("gen_igain", GEN_IGAIN));
 	meter_cap.set_gain(prefs.getFloat("cap_vgain", CAP_VGAIN),
 			prefs.getFloat("cap_igain", CAP_IGAIN));
-	logf("offsets uit NVS: gen V %.5f I %.5f, cap V %.5f I %.5f (FS)\n",
+	logf("offsets from NVS: gen V %.5f I %.5f, cap V %.5f I %.5f (FS)\n",
 			CS5460A::off_frac(meter_gen.voff),
 			CS5460A::off_frac(meter_gen.ioff),
 			CS5460A::off_frac(meter_cap.voff),
@@ -902,15 +903,13 @@ void setup()
 	pinMode(PIN_RPM, INPUT_PULLUP);
 	attachInterrupt(digitalPinToInterrupt(PIN_RPM), rpm_isr, RISING);
 
-	logln("pzem/rpm ok, wifi starten");
+	logln("pzem/rpm ok, starting wifi");
 	display_splash("wifi");
 	wifi_begin();
 	ota_begin();
 	scan_begin(pot_set);
 	ha_begin(pot_from_ha, console_cmd, brightness_set);
-	logln("setup klaar; console: 'cal v', 'cal i', 'cal vschaal gen|cap <V>', "
-			"'cal ischaal gen|cap <A>', 'cal shunt gen|cap <mV> <mOhm>', "
-			"'cal rshunt gen|cap <mOhm>', 'cal toon', 'cal wis'");
+	logln("setup done; 'help' lists the console commands");
 }
 
 void loop()

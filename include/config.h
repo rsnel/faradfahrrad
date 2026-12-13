@@ -157,7 +157,7 @@
  * hebben er geen.  Ruwe coördinaten gaan met TOUCH_SWAP_XY en
  * TOUCH_FLIP_* naar het scherm (passend bij DISP_ROTATION 2).  De knop
  * bovenaan geeft de chip als een aanraking buiten het beeld (TOUCH_BTN_*,
- * ruwe coördinaten).  Nakijken met 'debug touch aan'. */
+ * ruwe coördinaten).  Nakijken met 'debug touch on'. */
 #if !defined(BOARD_LCD) && !defined(BOARD_NOTOUCH) && !USE_OLED
 #define HAS_TOUCH       1
 #else
@@ -187,7 +187,7 @@
 #define AH_TEST_VFORCE  0.5f
 
 /* ---- display ---- */
-/* helderheid 0..255 zolang er niets in NVS staat ('helder', HA-slider) */
+/* helderheid 0..255 zolang er niets in NVS staat ('brightness', HA-slider) */
 #define DISP_BRIGHTNESS 160
 /* staand: 2 = USB-C boven (zoals in de breadboard-tekening), 0 = USB onder */
 #define DISP_ROTATION   2
@@ -251,7 +251,7 @@
 #define CAP_FARAD_INIT  0.0f
 #define CAP_CHARGE      0
 
-/* ---- modus cv (constante spanning), zie src/mode.h ----
+/* ---- mode cv (constante spanning), zie src/mode.h ----
  * NOG NIET BEPROEFD.  De regelversterking schaalt met de geschatte
  * capaciteit: een vermogensverschil dP verandert de spanning met
  * dP/(V*C) per seconde, dus KP = CV_KP_REL*V*C en KI = CV_KI_REL*V*C
@@ -266,7 +266,7 @@
 #define CV_BEEP_DV      0.5f
 #define CV_BEEP_HOLD_S  3
 
-/* ---- modus last (constante last), zie src/mode.h ----
+/* ---- mode load (constante last), zie src/mode.h ----
  * NOG NIET BEPROEFD.  Per seconde schuift het on-grid vermogen CL_KI maal
  * de fout (instelpunt min verbruik) op.  Onder CL_V_LOW piept hij laag
  * (de fietser levert de last niet); CL_WARN_W is de marge voor de
@@ -286,6 +286,6 @@
 #define POT_BOOT_CODE  0
 #define POT_OHMS       100000.0f
 
-/* ---- on-grid totaal zolang er geen 'tot wis/zet on' in NVS staat
+/* ---- on-grid totaal zolang er geen 'total reset/zet on' in NVS staat
  * (zoals oud: meterstand +947+2205 Wh) ---- */
 #define TOTAL_OFFSET_WH (947 + 2205)

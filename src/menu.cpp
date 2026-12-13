@@ -48,7 +48,7 @@ void menu_toggle()
 	open_ = !open_;
 	t_touch = millis();
 	pressed = -1;
-	logf("menu %s\n", open_ ? "open" : "dicht");
+	logf("menu %s\n", open_ ? "open" : "closed");
 }
 
 static void cmd(const char *fmt, float v)
@@ -66,13 +66,13 @@ static void action(int b)
 
 	switch (b) {
 	case MB_FREE:
-		if (mode_get() != MODE_FREE) mode_cmd("modus vrij");
+		if (mode_get() != MODE_FREE) mode_cmd("mode free");
 		break;
 	case MB_CV:
 	case MB_CL:
 		if (!mode_table_ok()) break;	/* grijs */
 		if (mode_get() != (b == MB_CV ? MODE_CV : MODE_CL))
-			mode_cmd(b == MB_CV ? "modus cv" : "modus last");
+			mode_cmd(b == MB_CV ? "mode cv" : "mode load");
 		break;
 	case MB_SET_DN:
 	case MB_SET_UP:
@@ -80,12 +80,12 @@ static void action(int b)
 			v = mode_cv_setpoint() + (b == MB_SET_UP ? .5f : -.5f);
 			if (v < CAP_ZERO_V + 1) v = CAP_ZERO_V + 1;
 			if (v > CAP_FULL_V - .5f) v = CAP_FULL_V - .5f;
-			if (v != mode_cv_setpoint()) cmd("modus cv %.1f", v);
+			if (v != mode_cv_setpoint()) cmd("mode cv %.1f", v);
 		} else if (mode_get() == MODE_CL) {
 			v = mode_cl_setpoint() + (b == MB_SET_UP ? 10 : -10);
 			if (v < 0) v = 0;
 			if (v > CL_MAX_W) v = CL_MAX_W;
-			if (v != mode_cl_setpoint()) cmd("modus last %.0f", v);
+			if (v != mode_cl_setpoint()) cmd("mode load %.0f", v);
 		}
 		break;
 	case MB_BR_DN:

@@ -14,12 +14,12 @@ static const struct {
 	const char *name, *label;
 } sys[DBG_N] = {
 	{ "pzem", "Debug PZEM (Modbus)" },
-	{ "cs", "Debug CS5460A per cyclus" },
-	{ "cv", "Debug cv-regelaar" },
-	{ "mqtt", "Debug MQTT (binnenkomend)" },
+	{ "cs", "Debug CS5460A per cycle" },
+	{ "cv", "Debug mode regulator" },
+	{ "mqtt", "Debug MQTT (incoming)" },
 	{ "wifi", "Debug wifi" },
-	{ "status", "Debug statusregel" },
-	{ "condensator", "Debug condensatorregel" },
+	{ "status", "Debug status line" },
+	{ "capacitor", "Debug capacitor line" },
 	{ "csreg", "Debug CS5460A-registers (10 s)" },
 	{ "touch", "Debug touchscreen" },
 };
@@ -41,7 +41,7 @@ void debug_begin(Preferences *prefs)
 	if (debug_mask) {
 		int s;
 
-		logf("debug aan:");
+		logf("debug on:");
 		for (s = 0; s < DBG_N; s++)
 			if (DBG(s)) logf(" %s", sys[s].name);
 		logf("\n");
@@ -56,7 +56,7 @@ void debug_set(int s, bool on)
 		debug_mask = m;
 		pr->putUInt("debug", m);
 	}
-	logf("debug %s %s\n", sys[s].name, on ? "aan" : "uit");
+	logf("debug %s %s\n", sys[s].name, on ? "on" : "off");
 	ha_publish_debug(s);
 }
 
@@ -65,10 +65,10 @@ static void show()
 	int s;
 
 	for (s = 0; s < DBG_N; s++)
-		logf("debug %-11s %s\n", sys[s].name, DBG(s) ? "aan" : "uit");
+		logf("debug %-11s %s\n", sys[s].name, DBG(s) ? "on" : "off");
 }
 
-/* debug | debug <naam>|alles aan|uit */
+/* debug | debug <name>|all on|off */
 bool debug_cmd(const char *c)
 {
 	char name[16], val[8];		/* namen hoogstens 15 tekens */
@@ -80,18 +80,18 @@ bool debug_cmd(const char *c)
 		return true;
 	}
 	n = sscanf(c + 6, "%15s %7s", name, val);
-	if (n != 2 || (strcmp(val, "aan") && strcmp(val, "uit"))) {
-		logf("gebruik: debug [<naam>|alles aan|uit]; namen:");
+	if (n != 2 || (strcmp(val, "on") && strcmp(val, "off"))) {
+		logf("usage: debug [<name>|all on|off]; names:");
 		for (s = 0; s < DBG_N; s++) logf(" %s", sys[s].name);
 		logf("\n");
 		return true;
 	}
 	for (s = 0; s < DBG_N; s++)
-		if (!strcmp(name, "alles") || !strcmp(name, sys[s].name))
-			debug_set(s, val[0] == 'a');
-	if (strcmp(name, "alles")) {
+		if (!strcmp(name, "all") || !strcmp(name, sys[s].name))
+			debug_set(s, val[1] == 'n');
+	if (strcmp(name, "all")) {
 		for (s = 0; s < DBG_N && strcmp(name, sys[s].name); s++);
-		if (s == DBG_N) logf("debug: onbekend subsysteem '%s'\n", name);
+		if (s == DBG_N) logf("debug: unknown subsystem '%s'\n", name);
 	}
 	return true;
 }

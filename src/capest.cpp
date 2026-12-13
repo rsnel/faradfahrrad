@@ -63,8 +63,8 @@ void capest_update(float i, float v, float t)
 		sign = -sign;
 		sq = -sq;
 		sqv = -sqv;
-		logln("capest: stroom in de condensator staat andersom; teken "
-				"omgedraaid");
+		logln("capest: capacitor current is reversed; sign "
+				"flipped");
 		return;
 	}
 	if (a < 1e-6) return;			/* > 1 MF: onzin */

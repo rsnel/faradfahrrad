@@ -141,7 +141,7 @@ bool CS5460A::begin()
 		delay(2);
 	}
 	if (i == 50) {
-		logf("cs5460a cs=%d: geen antwoord (config=%06lx)\n",
+		logf("cs5460a cs=%d: no reply (config=%06lx)\n",
 				cs, (unsigned long)v);
 		ok = false;
 		return false;
@@ -158,15 +158,15 @@ bool CS5460A::begin()
 		if (off > 0x7FFFFF) off = 0x7FFFFF;
 		if (off < -0x800000) off = -0x800000;
 		write(REG_VDCOFF, (uint32_t)off & 0xFFFFFF);
-		logf("cs5460a cs=%d: spanning geforceerd op %.3f FS "
-				"(VDCoff schrijven %06lx, terug %06lx)\n", cs, vforce,
+		logf("cs5460a cs=%d: voltage forced to %.3f FS "
+				"(VDCoff written %06lx, read back %06lx)\n", cs, vforce,
 				(unsigned long)((uint32_t)off & 0xFFFFFF),
 				(unsigned long)read(REG_VDCOFF));
 	}
 	cmd(CMD_POWER_UP);
 	cmd(CMD_START_CONT);
 
-	logf("cs5460a cs=%d: ok, versie %lu\n", cs,
+	logf("cs5460a cs=%d: ok, version %lu\n", cs,
 			(unsigned long)((read(REG_STATUS) >> 6) & 7));
 	t_cycle = millis();
 	ok = true;
@@ -183,8 +183,8 @@ bool CS5460A::poll()
 		 * gereset (zwevende RESET-pin, voedingsdip) en staat hij stil:
 		 * melden en opnieuw starten. */
 		if (millis() - t_cycle > CYCLE_TIMEOUT_MS) {
-			logf("cs5460a cs=%d: geen meetcyclus in %lu ms, "
-					"opnieuw starten\n", cs,
+			logf("cs5460a cs=%d: no measurement cycle in %lu ms, "
+					"restarting\n", cs,
 					(unsigned long)(millis() - t_cycle));
 			report();
 			restarts++;
@@ -215,8 +215,8 @@ void CS5460A::report()
 
 	/* config moet K1 (+ GI) zijn en de cyclus CS5460_CYCLE_COUNT; staat
 	 * er 000001 / 000fa0, dan is de chip gereset */
-	logf("cs5460a cs=%d: status %06lx %s versie %lu, "
-			"config %06lx, cyclus %lu, cycli %lu, herstarts %lu\n",
+	logf("cs5460a cs=%d: status %06lx %s version %lu, "
+			"config %06lx, cycle %lu, cycles %lu, restarts %lu\n",
 			cs, (unsigned long)s,
 			flags(s),
 			(unsigned long)((s >> 6) & 7), (unsigned long)c,
@@ -232,12 +232,12 @@ const char *CS5460A::flags(uint32_t s)
 
 	n = snprintf(buf, sizeof(buf), "[%s%s%s%s%s%s%s%s",
 			s & ST_DRDY ? "DRDY " : "", s & ST_CRDY ? "CRDY " : "",
-			s & ST_IOR ? "I-buiten-bereik " : "",
-			s & ST_VOR ? "V-buiten-bereik " : "",
-			s & ST_IOD ? "I-oscilleert " : "",
-			s & ST_VOD ? "V-oscilleert " : "",
-			s & ST_LSD ? "LSD(lage voeding) " : "",
-			s & ST_IC ? "" : "IC(ongeldig commando) ");
+			s & ST_IOR ? "I-out-of-range " : "",
+			s & ST_VOR ? "V-out-of-range " : "",
+			s & ST_IOD ? "I-oscillates " : "",
+			s & ST_VOD ? "V-oscillates " : "",
+			s & ST_LSD ? "LSD(low supply) " : "",
+			s & ST_IC ? "" : "IC(invalid command) ");
 	if (n > 1 && n < (int)sizeof(buf) && buf[n - 1] == ' ') n--;
 	snprintf(buf + n, sizeof(buf) - n, "]");
 	return buf;
@@ -252,8 +252,8 @@ bool CS5460A::calibrate_offset(bool v, bool i)
 
 	if (!ok || (!v && !i)) return false;
 	if (v && !isnan(vforce)) {
-		logf("cs5460a cs=%d: spanning is geforceerd (AH_TEST), niet "
-				"kalibreren\n", cs);
+		logf("cs5460a cs=%d: voltage is forced (AH_TEST), not "
+				"calibrating\n", cs);
 		return false;
 	}
 
@@ -271,7 +271,7 @@ bool CS5460A::calibrate_offset(bool v, bool i)
 	t0 = millis();
 	while (!(read(REG_STATUS) & ST_DRDY)) {
 		if (millis() - t0 > CYCLE_TIMEOUT_MS) {
-			logf("cs5460a cs=%d: kalibratie niet klaar binnen %lu ms\n",
+			logf("cs5460a cs=%d: calibration not done within %lu ms\n",
 					cs, (unsigned long)CYCLE_TIMEOUT_MS);
 			cmd(CMD_START_CONT);
 			t_cycle = millis();
@@ -281,9 +281,9 @@ bool CS5460A::calibrate_offset(bool v, bool i)
 	}
 	if (v) voff = read(REG_VDCOFF);
 	if (i) ioff = read(REG_IDCOFF);
-	if (v) logf("cs5460a cs=%d: offset spanning %.5f FS (%06lx)\n", cs,
+	if (v) logf("cs5460a cs=%d: voltage offset %.5f FS (%06lx)\n", cs,
 			off_frac(voff), (unsigned long)voff);
-	if (i) logf("cs5460a cs=%d: offset stroom %.5f FS (%06lx)\n", cs,
+	if (i) logf("cs5460a cs=%d: current offset %.5f FS (%06lx)\n", cs,
 			off_frac(ioff), (unsigned long)ioff);
 
 	write(REG_STATUS, 0xFFFFFF);

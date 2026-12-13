@@ -75,7 +75,7 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 	if (n == 0) {
 		stats(addr)->timeout++;
 		if (DBG(DBG_PZEM))
-			logf("pzem %u: geen antwoord in %lu ms (tx %s) [%lu x]\n",
+			logf("pzem %u: no reply in %lu ms (tx %s) [%lu x]\n",
 					addr, (unsigned long)(millis() - start),
 					hex(tx, sizeof(tx), req, sizeof(req)),
 					(unsigned long)stats(addr)->timeout);
@@ -85,7 +85,7 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 	if (n < (int)sizeof(buf)) {
 		stats(addr)->short_rx++;
 		if (DBG(DBG_PZEM))
-			logf("pzem %u: %d van 25 bytes: %s\n", addr, n,
+			logf("pzem %u: %d of 25 bytes: %s\n", addr, n,
 					hex(rx, sizeof(rx), buf, n));
 		v->valid = false;
 		return false;
@@ -94,8 +94,8 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 		stats(addr)->bad_hdr++;
 		/* 0x84 = Modbus-foutantwoord, buf[2] is dan de foutcode */
 		if (DBG(DBG_PZEM))
-			logf("pzem %u: verkeerde kop (adres %u, functie %02x, "
-					"lengte %u): %s\n", addr, buf[0], buf[1],
+			logf("pzem %u: wrong header (address %u, function %02x, "
+					"length %u): %s\n", addr, buf[0], buf[1],
 					buf[2], hex(rx, sizeof(rx), buf, n));
 		v->valid = false;
 		return false;
@@ -104,7 +104,7 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 	if (buf[23] != (crc & 0xFF) || buf[24] != (crc >> 8)) {
 		stats(addr)->bad_crc++;
 		if (DBG(DBG_PZEM))
-			logf("pzem %u: CRC fout (%02x%02x, verwacht %04x): %s\n",
+			logf("pzem %u: CRC error (%02x%02x, expected %04x): %s\n",
 					addr, buf[24], buf[23], crc,
 					hex(rx, sizeof(rx), buf, n));
 		v->valid = false;
@@ -134,7 +134,7 @@ bool pzem_read(uint8_t addr, struct pzem_values *v)
 		logf("pzem %u: %.1f V %.3f A %.1f W %lu Wh %.1f Hz pf %.2f%s%s\n",
 				addr, v->voltage, v->current, power,
 				(unsigned long)energy, v->frequency, v->pf,
-				power > 1000.f ? " (vermogen weggefilterd)" : "",
-				energy > 1000000 ? " (stand weggefilterd)" : "");
+				power > 1000.f ? " (power filtered out)" : "",
+				energy > 1000000 ? " (reading filtered out)" : "");
 	return true;
 }

@@ -198,7 +198,7 @@ void display_begin()
 	digitalWrite(PIN_DISP_EN, HIGH);
 	delay(20);
 
-	if (!lcd.init()) logln("display: init mislukt");
+	if (!lcd.init()) logln("display: init failed");
 	/* staand; 2 = omgekeerd, USB-C boven zoals in de breadboard-tekening */
 	lcd.setRotation(DISP_ROTATION);
 	/* AMOLED: commando 0x51; LCD: PWM op de backlight */
@@ -214,7 +214,7 @@ void display_begin()
 		canvas.setPsram(false);
 		canvas.setColorDepth(8);
 		if (!canvas.createSprite(DW, DH))
-			logln("display: geen geheugen voor de sprite");
+			logln("display: no memory for the sprite");
 	}
 
 #if USE_OLED
@@ -361,11 +361,11 @@ void display_splash(const char *msg)
 	put(FONT, D_BC, 64, c + 27, "Fahrrad");
 	hline(30, 97, c + 32);
 	fg = COL_REST;
-	put(FONT, D_BC, 64, c + 47, "netstroom-");
-	put(FONT, D_BC, 64, c + 60, "hometrainer");
+	put(FONT, D_BC, 64, c + 47, "grid-tied");
+	put(FONT, D_BC, 64, c + 60, "home trainer");
 	if (msg) put(FONT_SMALL, D_BC, 64, h - 22, msg);
 	fg = lgfx::color565(0x60, 0x60, 0x60);
-	put(FONT_SMALL, D_BC, 64, h - 8, "bord " BOARD_ID ", GPLv3");
+	put(FONT_SMALL, D_BC, 64, h - 8, "board " BOARD_ID ", GPLv3");
 	canvas.pushSprite(0, 0);
 }
 
@@ -419,26 +419,26 @@ static void draw_menu()
 	canvas.fillScreen(TFT_BLACK);
 	yoff = 0;
 	fg = COL_HEAD;
-	put(FONT, D_BC, 64, 14, "instellingen");
+	put(FONT, D_BC, 64, 14, "settings");
 	hline(0, 127, 19);
 
 	fg = COL_REST;
-	put(FONT, D_BL, 0, 36, "modus");
-	menu_button(MB_FREE, "vrij", m == MODE_FREE, false);
+	put(FONT, D_BL, 0, 36, "mode");
+	menu_button(MB_FREE, "free", m == MODE_FREE, false);
 	menu_button(MB_CV, "cv", m == MODE_CV, !tab);
-	menu_button(MB_CL, "last", m == MODE_CL, !tab);
+	menu_button(MB_CL, "load", m == MODE_CL, !tab);
 
 	fg = COL_REST;
 	if (m == MODE_FREE) {
-		put(FONT, D_BL, 0, 86, "potmeter vrij");
-		put(FONT_SMALL, D_BC, 64, 112, "via HA, scan of console");
+		put(FONT, D_BL, 0, 86, "pot free");
+		put(FONT_SMALL, D_BC, 64, 112, "via HA, scan or console");
 		if (!tab) {
-			put(FONT_SMALL, D_BC, 64, 128, "geen tabel: cv en last");
-			put(FONT_SMALL, D_BC, 64, 140, "pas na scan + tabel neem");
+			put(FONT_SMALL, D_BC, 64, 128, "no table: cv and load");
+			put(FONT_SMALL, D_BC, 64, 140, "after scan + table take");
 		}
 	} else {
-		put(FONT, D_BL, 0, 86, m == MODE_CV ? "cv: spanning" :
-				"last: verbruik");
+		put(FONT, D_BL, 0, 86, m == MODE_CV ? "cv: voltage" :
+				"load: power");
 		menu_button(MB_SET_DN, "-", false, false);
 		menu_button(MB_SET_UP, "+", false, false);
 		if (m == MODE_CV)
@@ -448,14 +448,14 @@ static void draw_menu()
 		fg = COL_HEAD;
 		put(FONT, D_BC, 64, 113, line);
 		fg = COL_REST;
-		put(FONT_SMALL, D_BC, 64, 140, m == MODE_CV ? "stap 0.5 V" :
-				"stap 10 W");
+		put(FONT_SMALL, D_BC, 64, 140, m == MODE_CV ? "step 0.5 V" :
+				"step 10 W");
 	}
 	fg = lgfx::color565(0x3a, 0x3a, 0x3a);
 	hline(0, 127, 156);
 
 	fg = COL_REST;
-	put(FONT, D_BL, 0, 174, "helderheid");
+	put(FONT, D_BL, 0, 174, "brightness");
 	menu_button(MB_BR_DN, "-", false, false);
 	menu_button(MB_BR_UP, "+", false, false);
 	canvas.drawRect((int)(38*S), (int)(192*S), (int)(52*S), (int)(11*S), COL_REST);
@@ -465,8 +465,8 @@ static void draw_menu()
 	hline(0, 127, 224);
 
 	fg = COL_REST;
-	put(FONT_SMALL, D_BC, 64, 244, "knop boven: terug");
-	put(FONT_SMALL, D_BC, 64, 256, "na 15 s vanzelf");
+	put(FONT_SMALL, D_BC, 64, 244, "top button: back");
+	put(FONT_SMALL, D_BC, 64, 256, "or wait 15 s");
 	if (mode_complaint()) {
 		fg = TFT_RED;
 		put(FONT, D_BC, 64, 278, mode_complaint());
@@ -557,7 +557,7 @@ void display_update()
 
 	/* ---- de omvormers naast elkaar: on-grid (mast) links, off-grid
 	 * (bliksem) rechts; per omvormer vermogen, trip (sinds de start) en
-	 * totaal (sinds 'tot wis', bewaard in NVS) ---- */
+	 * totaal (sinds 'total reset', bewaard in NVS) ---- */
 	put(font_mdi, D_BL, 0, 64, IC_TOWER);
 	put(FONT, D_BL, 16, 63, "on");
 	put(font_mdi, D_BL, 66, 64, IC_LIGHTNING);
@@ -610,13 +610,13 @@ void display_update()
 	/* vermogensbalans: opgewekt = opgeslagen + verbruikt */
 	hline(0, 127, 156);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_gen));
-	put(FONT, D_BL, 0, 169, "opwek");
+	put(FONT, D_BL, 0, 169, "produced");
 	put(FONT, D_BR, 128, 169, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_stored));
-	put(FONT, D_BL, 0, 181, "opslag");
+	put(FONT, D_BL, 0, 181, "stored");
 	put(FONT, D_BR, 128, 181, line);
 	snprintf(line, sizeof(line), "%sW", fmt(a, 5, 0, st.p_used));
-	put(FONT, D_BL, 0, 193, "verbruik");
+	put(FONT, D_BL, 0, 193, "consumed");
 	put(FONT, D_BR, 128, 193, line);
 
 	/* potmeter: gevraagd on-grid vermogen (zonder tabel de code) en de

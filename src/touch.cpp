@@ -51,8 +51,8 @@ void touch_begin()
 	present = reg_read(REG_CHIPID, &id, 1);
 	if (!present) {
 		/* de chip slaapt soms al; een aanraking maakt hem wakker */
-		logf("touch: geen antwoord op I2C 0x%02x (SDA %d, SCL %d); "
-				"'i2c' scant de bus\n", CST816_ADDR,
+		logf("touch: no reply on I2C 0x%02x (SDA %d, SCL %d); "
+				"'i2c' scans the bus\n", CST816_ADDR,
 				PIN_OLED_SDA, PIN_OLED_SCL);
 		return;
 	}
@@ -60,7 +60,7 @@ void touch_begin()
 	reg_write(REG_DISAUTOSLEEP, 1);
 	logf("touch: CST816 chip-id %02x (%s), firmware %02x\n", id,
 			id == 0xB4 ? "CST816S" : id == 0xB5 ? "CST816T" :
-			id == 0xB6 ? "CST816D" : "onbekend", fw);
+			id == 0xB6 ? "CST816D" : "unknown", fw);
 #endif
 }
 
@@ -85,7 +85,7 @@ bool touch_read(int16_t *x, int16_t *y)
 		if (!present) {
 			present = true;
 			reg_write(REG_DISAUTOSLEEP, 1);
-			logln("touch: CST816 antwoordt nu");
+			logln("touch: CST816 answers now");
 		}
 		down = (r[1] & 0x0F) != 0;
 		*x = ((r[2] & 0x0F) << 8) | r[3];
@@ -95,7 +95,7 @@ bool touch_read(int16_t *x, int16_t *y)
 	 * verschuift */
 	if (DBG(DBG_TOUCH) && (down != was || (down &&
 				(abs(*x - lx) >= 8 || abs(*y - ly) >= 8)))) {
-		logf("touch: %s x %d y %d (ruw)\n", down ? "aan" : "los", *x, *y);
+		logf("touch: %s x %d y %d (raw)\n", down ? "down" : "up", *x, *y);
 		lx = *x;
 		ly = *y;
 	}
@@ -121,5 +121,5 @@ void touch_i2c_scan()
 			n++;
 		}
 	}
-	logf(n ? "\n" : " niets gevonden\n");
+	logf(n ? "\n" : " nothing found\n");
 }

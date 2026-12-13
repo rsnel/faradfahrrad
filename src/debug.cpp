@@ -21,6 +21,7 @@ static const struct {
 	{ "status", "Debug statusregel" },
 	{ "condensator", "Debug condensatorregel" },
 	{ "csreg", "Debug CS5460A-registers (10 s)" },
+	{ "touch", "Debug touchscreen" },
 };
 
 const char *debug_name(int s)

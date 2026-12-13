@@ -34,6 +34,8 @@
 #include "mode.h"
 #include "beep.h"
 #include "debug.h"
+#include "touch.h"
+#include "menu.h"
 #include "capest.h"
 
 struct state st;
@@ -423,7 +425,9 @@ static const char *const help_text[] = {
 	" debug                          debugstand tonen",
 	" debug <naam>|alles aan|uit     aan/uit, bewaard in NVS; namen:",
 	"                                pzem cs csreg cv mqtt wifi status",
-	"                                condensator",
+	"                                condensator touch",
+	" menu                           instellingenscherm open/dicht",
+	" i2c                            I2C-bus scannen (touch: 0x15)",
 	" pin <gpio> 0|1                 headerpin vast zetten (daarna resetten)",
 };
 
@@ -508,6 +512,11 @@ static void console_cmd(const char *c)
 			logln("gebruik: helder <0-255>");
 		else
 			brightness_set(v);
+	} else if (!strcmp(c, "i2c")) {
+		touch_i2c_scan();
+	} else if (!strcmp(c, "menu")) {
+		menu_toggle();
+		display_update();
 	} else if (!strncmp(c, "pin ", 4)) {
 		pin_cmd(c + 4);
 	} else if (debug_cmd(c)) {
@@ -852,6 +861,7 @@ void setup()
 	st.off.tot0 = prefs.getInt("off_tot0", 0);
 	debug_begin(&prefs);
 	mode_begin(&prefs, pot_write);
+	menu_begin(brightness_set);
 	beep_begin();
 	meter_gen.voff = prefs.getUInt("gen_voff", 0);
 	meter_gen.ioff = prefs.getUInt("gen_ioff", 0);
@@ -887,6 +897,7 @@ void setup()
 	st.cap_ok = meter_cap.begin();
 
 	pzem_begin(Serial1, PIN_PZEM_RX, PIN_PZEM_TX);
+	touch_begin();
 
 	pinMode(PIN_RPM, INPUT_PULLUP);
 	attachInterrupt(digitalPinToInterrupt(PIN_RPM), rpm_isr, RISING);
@@ -923,6 +934,7 @@ void loop()
 	ha_loop();
 
 	console_poll();
+	if (menu_poll()) display_update();
 	scan_poll();
 	beep_poll();
 	wifi_watch();

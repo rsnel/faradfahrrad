@@ -19,6 +19,7 @@ enum debug_sys {
 	DBG_STATUS,	/* statusregel elke 10 s */
 	DBG_COND,	/* condensatorregel elke 10 s */
 	DBG_CSREG,	/* registerregel per CS5460A elke 10 s (traag) */
+	DBG_TOUCH,	/* aanrakingen met ruwe coördinaten */
 	DBG_N
 };
 

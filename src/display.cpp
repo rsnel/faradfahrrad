@@ -9,6 +9,7 @@
 #include "font_mdi.h"
 #include "scan.h"
 #include "mode.h"
+#include "menu.h"
 #if __has_include("font_courier.h")
 #include "font_courier.h"		/* zelf maken, zie scripts/mkfont.py */
 #define HAVE_COURIER 1
@@ -368,6 +369,113 @@ void display_splash(const char *msg)
 	canvas.pushSprite(0, 0);
 }
 
+/* ---- touch: ruwe coördinaten naar het scherm ---- */
+bool display_touch_button(int16_t rx, int16_t ry)
+{
+	return rx >= TOUCH_BTN_X0 && rx <= TOUCH_BTN_X1 &&
+		ry >= TOUCH_BTN_Y0 && ry <= TOUCH_BTN_Y1;
+}
+
+bool display_touch_units(int16_t rx, int16_t ry, float *x, float *y)
+{
+	int px = TOUCH_FLIP_X ? DW - 1 - rx : rx;
+	int py = TOUCH_FLIP_Y ? DH - 1 - ry : ry;
+
+	if (px < 0 || px >= DW || py < 0 || py >= DH) return false;
+	*x = px/S;
+	*y = py/S;
+	return true;
+}
+
+/* ---- instellingenscherm (menu.cpp) ---- */
+static void menu_button(int b, const char *label, bool on, bool grey)
+{
+	const struct menu_rect &r = menu_rect[b];
+	int x0 = (int)(r.x0*S + .5f), y0 = (int)(r.y0*S + .5f);
+	int w = (int)((r.x1 + 1)*S + .5f) - x0, h = (int)((r.y1 + 1)*S + .5f) - y0;
+	uint16_t c = grey ? lgfx::color565(0x50, 0x50, 0x50) :
+		on ? COL_HEAD : COL_REST;
+
+	if (on || menu_pressed() == b)
+		canvas.fillRoundRect(x0, y0, w, h, (int)(3*S),
+				menu_pressed() == b ? lgfx::color565(0x30, 0x50, 0x60) :
+				lgfx::color565(0x4a, 0x44, 0x00));
+	canvas.drawRoundRect(x0, y0, w, h, (int)(3*S), c);
+	canvas.drawRoundRect(x0 + 1, y0 + 1, w - 2, h - 2, (int)(3*S), c);
+	fg = c;
+	put(FONT, textdatum_t::middle_center, (r.x0 + r.x1 + 1)/2.f,
+			(r.y0 + r.y1 + 1)/2.f, label);
+}
+
+static void draw_menu()
+{
+	const textdatum_t D_BL = textdatum_t::baseline_left;
+	const textdatum_t D_BC = textdatum_t::baseline_center;
+	enum mode m = mode_get();
+	bool tab = mode_table_ok();
+	char line[24];
+
+	canvas.fillScreen(TFT_BLACK);
+	yoff = 0;
+	fg = COL_HEAD;
+	put(FONT, D_BC, 64, 14, "instellingen");
+	hline(0, 127, 19);
+
+	fg = COL_REST;
+	put(FONT, D_BL, 0, 36, "modus");
+	menu_button(MB_FREE, "vrij", m == MODE_FREE, false);
+	menu_button(MB_CV, "cv", m == MODE_CV, !tab);
+	menu_button(MB_CL, "last", m == MODE_CL, !tab);
+
+	fg = COL_REST;
+	if (m == MODE_FREE) {
+		put(FONT, D_BL, 0, 86, "potmeter vrij");
+		put(FONT_SMALL, D_BC, 64, 112, "via HA, scan of console");
+		if (!tab) {
+			put(FONT_SMALL, D_BC, 64, 128, "geen tabel: cv en last");
+			put(FONT_SMALL, D_BC, 64, 140, "pas na scan + tabel neem");
+		}
+	} else {
+		put(FONT, D_BL, 0, 86, m == MODE_CV ? "cv: spanning" :
+				"last: verbruik");
+		menu_button(MB_SET_DN, "-", false, false);
+		menu_button(MB_SET_UP, "+", false, false);
+		if (m == MODE_CV)
+			snprintf(line, sizeof(line), "%.1fV", mode_cv_setpoint());
+		else
+			snprintf(line, sizeof(line), "%.0fW", mode_cl_setpoint());
+		fg = COL_HEAD;
+		put(FONT, D_BC, 64, 113, line);
+		fg = COL_REST;
+		put(FONT_SMALL, D_BC, 64, 140, m == MODE_CV ? "stap 0.5 V" :
+				"stap 10 W");
+	}
+	fg = lgfx::color565(0x3a, 0x3a, 0x3a);
+	hline(0, 127, 156);
+
+	fg = COL_REST;
+	put(FONT, D_BL, 0, 174, "helderheid");
+	menu_button(MB_BR_DN, "-", false, false);
+	menu_button(MB_BR_UP, "+", false, false);
+	canvas.drawRect((int)(38*S), (int)(192*S), (int)(52*S), (int)(11*S), COL_REST);
+	canvas.fillRect((int)(38*S), (int)(192*S),
+			(int)(52*S*st.brightness/255), (int)(11*S), COL_REST);
+	fg = lgfx::color565(0x3a, 0x3a, 0x3a);
+	hline(0, 127, 224);
+
+	fg = COL_REST;
+	put(FONT_SMALL, D_BC, 64, 244, "knop boven: terug");
+	put(FONT_SMALL, D_BC, 64, 256, "na 15 s vanzelf");
+	if (mode_complaint()) {
+		fg = TFT_RED;
+		put(FONT, D_BC, 64, 278, mode_complaint());
+	} else if (mode_warning()) {
+		fg = COL_HEAD;
+		put(FONT, D_BC, 64, 278, mode_warning());
+	}
+	canvas.pushSprite(0, 0);
+}
+
 void display_update()
 {
 	char a[16], b[16], line[32];
@@ -376,6 +484,10 @@ void display_update()
 	if (splash_t) {
 		if (millis() - splash_t < SPLASH_MS) return;
 		splash_t = 0;
+	}
+	if (menu_is_open()) {
+		draw_menu();
+		return;
 	}
 	float p5 = perc(st.sysv, 6, 29);
 	float p21 = perc(st.sysv, CAP_ZERO_V, CAP_FULL_V);

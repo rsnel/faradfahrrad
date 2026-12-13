@@ -169,6 +169,20 @@ labvoeding op de bus), anders meet je de bron mee. Met de standaardinstelling du
 `scan 96 160 1` rond het interessante gebied. Opslaan: `pio device monitor | tee scan.log`, of
 via MQTT (zie hieronder).
 
+## Touchscreen: instellingenscherm
+
+Op de borden met touchscreen (`t-display-s3-amoled-ts`, `t-display-s3`) opent de knop bovenaan
+het touchscreen een instellingenscherm: modus (`vrij`, `cv`, `last`; zonder omvormertabel zijn
+cv en last grijs), het instelpunt met `-`/`+` (cv 0.5 V, last 10 W per stap; vasthouden herhaalt)
+en de helderheid. Wijzigingen gaan meteen in, net als de consolecommando's (NVS, Home Assistant).
+Nog eens op de knop, of 15 s niets aanraken: terug naar het gewone scherm. `menu` op de console
+doet hetzelfde als de knop.
+
+De touchcontroller (CST816, I2C 0x15 op GPIO3/2) en vooral de plek van de knop zijn nog niet
+nagekeken. Eerst: `i2c` (moet 0x15 vinden), dan `debug touch aan`, op de knop en in de hoeken
+drukken en de ruwe x/y bekijken. Klopt de knop of de spiegeling niet, pas dan `TOUCH_BTN_*` en
+`TOUCH_FLIP_*` in `config.h` aan.
+
 ## Debugmeldingen
 
 Per subsysteem aan/uit met `debug <naam> aan|uit` (of `debug alles aan|uit`; `debug` toont de
@@ -180,6 +194,7 @@ staan alleen `status` en `condensator` aan. Alle meldingen beginnen vooraan de r
 |------|-------|
 | `pzem` | elke Modbus-vraag aan de PZEM's: geen antwoord (met het verstuurde frame), te weinig bytes, verkeerde kop of Modbus-foutantwoord, CRC-fout (met de ontvangen bytes), of de gelezen waarden |
 | `cs` | elke meetcyclus (1/s) van gen en cap: V, A, W en het statusregister |
+| `touch` | elke aanraking met de ruwe x/y van de touchcontroller (bij aan/los en bij 8 px verschuiven) |
 | `csreg` | elke 10 s per CS5460A: status, versie, config, cyclus, aantal cycli en herstarts |
 | `cv` | elke seconde in modus cv: spanning, fout, C, doelvermogen, potmeter |
 | `mqtt` | binnenkomende MQTT-berichten (behalve de console) |

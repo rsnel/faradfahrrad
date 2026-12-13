@@ -359,6 +359,21 @@ enum mode mode_get()
 	return mode;
 }
 
+float mode_cv_setpoint()
+{
+	return setpoint;
+}
+
+float mode_cl_setpoint()
+{
+	return cl_set;
+}
+
+bool mode_table_ok()
+{
+	return table_ok(&tab);
+}
+
 bool mode_owns_pot()
 {
 	return mode != MODE_FREE;

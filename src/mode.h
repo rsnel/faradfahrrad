@@ -38,6 +38,9 @@ void mode_begin(Preferences *prefs, void (*set_pot)(uint8_t code, bool log));
 bool mode_cmd(const char *c);	/* "modus ..." en "tabel ...": true = herkend */
 void mode_tick();		/* 1x per seconde, na de relaisregeling */
 enum mode mode_get();
+float mode_cv_setpoint();	/* V */
+float mode_cl_setpoint();	/* W */
+bool mode_table_ok();		/* cv en last mogelijk */
 bool mode_owns_pot();		/* cv/last: HA en scan blijven van de potmeter af */
 const char *mode_status();	/* regel voor het display (cv/last), of NULL */
 const char *mode_complaint();	/* melding voor de fietser (piept), of NULL */

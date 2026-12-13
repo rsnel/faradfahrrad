@@ -149,8 +149,26 @@
 #ifdef BOARD_LCD
 #define PIN_LCD_POWER  15    /* LCD-voeding, nodig bij voeding via 5V-pin */
 #else
-#define PIN_TOUCH_INT  21    /* CST816, nog niet gebruikt */
+#define PIN_TOUCH_INT  21    /* CST816, nog niet gebruikt (we pollen) */
 #endif
+
+/* ---- touchscreen (CST816), zie src/touch.h en src/menu.h ----
+ * Alleen op de borden met touch; het bord zonder touch en het LCD-bord
+ * hebben er geen.  Ruwe coördinaten gaan met TOUCH_FLIP_* naar het
+ * scherm (passend bij DISP_ROTATION 2).  De knop bovenaan geeft de chip
+ * als een aanraking buiten het beeld: TOUCH_BTN_* is een GOK, nakijken
+ * met 'debug touch aan' en op de knop drukken. */
+#if !defined(BOARD_LCD) && !defined(BOARD_NOTOUCH) && !USE_OLED
+#define HAS_TOUCH       1
+#else
+#define HAS_TOUCH       0
+#endif
+#define TOUCH_FLIP_X    1
+#define TOUCH_FLIP_Y    1
+#define TOUCH_BTN_X0    0
+#define TOUCH_BTN_X1    1000
+#define TOUCH_BTN_Y0    536
+#define TOUCH_BTN_Y1    1000
 
 /* ---- proef: CS5460A als Ah-teller (docs/CS5460A_Ah_counter.md) ----
  * 0 = uit, 1 = gen (CS5460A #2), 2 = cap (#1).  Kortsluit VIN+ en VIN-

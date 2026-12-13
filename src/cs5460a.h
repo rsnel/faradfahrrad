@@ -16,7 +16,16 @@ class CS5460A {
 public:
 	CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50);
 
-	bool begin();		/* true als de chip antwoordt */
+	/* true als de chip antwoordt; start = false: ingesteld maar stil,
+	 * starten met start() of start_together() */
+	bool begin(bool start = true);
+	void halt();		/* metingen stoppen (Power-Up/Halt) */
+	void start();		/* continu meten vanaf nu */
+	/* twee chips vlak na elkaar starten (enkele us), zodat hun
+	 * meetcycli over dezelfde periode gaan; eerst allebei stil */
+	static void start_together(CS5460A &a, CS5460A &b);
+	bool restart_pending;	/* poll() heeft hem opnieuw ingesteld maar
+				 * niet gestart: de aanroeper start beide */
 
 	/* Ah-teller-proef (docs/CS5460A_Ah_counter.md): spanningsingang op
 	 * 0 V, vaste spanning via het DC-offsetregister, als fractie van de
@@ -29,14 +38,14 @@ public:
 	 * elke reset.  Bepalen met calibrate_offset() terwijl de ingang op
 	 * 0 staat (spanning: deler-ingang aan GND; stroom: geen stroom). */
 	uint32_t voff = 0, ioff = 0;
-	bool calibrate_offset(bool v, bool i);
+	bool calibrate_offset(bool v, bool i);	/* laat de chip stil achter */
 	static float off_frac(uint32_t r) { return sext24(r)/8388608.f; }
 
 	/* schaal (deler, shunt): ingangsspanning per V en per A */
 	void set_gain(float vg, float ig);
 	float vgain, igain;
-	bool poll();
-	static const char *flags(uint32_t status);	/* "[DRDY CRDY ...]" */		/* true als er een nieuwe meetcyclus binnen is */
+	bool poll();		/* true als er een nieuwe meetcyclus binnen is */
+	static const char *flags(uint32_t status);	/* "[DRDY CRDY ...]" */
 
 	bool ok;		/* chip gevonden en geïnitialiseerd */
 	bool valid;		/* er is minstens één meting */

@@ -114,7 +114,7 @@ void CS5460A::write(uint8_t reg, uint32_t val)
 	spi.endTransaction();
 }
 
-bool CS5460A::begin()
+bool CS5460A::begin(bool start_now)
 {
 	int i;
 	uint32_t v = 0;
@@ -164,13 +164,40 @@ bool CS5460A::begin()
 				(unsigned long)read(REG_VDCOFF));
 	}
 	cmd(CMD_POWER_UP);
-	cmd(CMD_START_CONT);
+	if (start_now) cmd(CMD_START_CONT);
 
 	logf("cs5460a cs=%d: ok, version %lu\n", cs,
 			(unsigned long)((read(REG_STATUS) >> 6) & 7));
 	t_cycle = millis();
 	ok = true;
 	return true;
+}
+
+void CS5460A::halt()
+{
+	if (ok) cmd(CMD_POWER_UP);
+}
+
+void CS5460A::start()
+{
+	if (!ok) return;
+	write(REG_STATUS, 0xFFFFFF);
+	cmd(CMD_START_CONT);
+	t_cycle = millis();
+	restart_pending = false;
+}
+
+void CS5460A::start_together(CS5460A &a, CS5460A &b)
+{
+	a.halt();
+	b.halt();
+	if (a.ok) a.write(REG_STATUS, 0xFFFFFF);
+	if (b.ok) b.write(REG_STATUS, 0xFFFFFF);
+	/* de twee startcommando's direct na elkaar: één byte per chip */
+	if (a.ok) a.cmd(CMD_START_CONT);
+	if (b.ok) b.cmd(CMD_START_CONT);
+	a.t_cycle = b.t_cycle = millis();
+	a.restart_pending = b.restart_pending = false;
 }
 
 bool CS5460A::poll()
@@ -190,7 +217,9 @@ bool CS5460A::poll()
 			restarts++;
 			valid = false;
 			vrms = irms = power = current = NAN;
-			begin();
+			begin(false);	/* de aanroeper start hem samen met de
+					 * andere (start_together) */
+			restart_pending = true;
 			t_cycle = millis();
 		}
 		return false;
@@ -260,8 +289,7 @@ bool CS5460A::calibrate_offset(bool v, bool i)
 	/* eerst een schone chip (software-reset, opgeslagen offsets terug):
 	 * zet ook een door een fout commando veranderd versterkingsregister
 	 * weer op 1 */
-	if (!begin()) return false;
-	cmd(CMD_POWER_UP);		/* stoppen */
+	if (!begin(false)) return false;	/* stil */
 	delay(10);
 	if (v) write(REG_VDCOFF, 0);
 	if (i) write(REG_IDCOFF, 0);
@@ -273,7 +301,7 @@ bool CS5460A::calibrate_offset(bool v, bool i)
 		if (millis() - t0 > CYCLE_TIMEOUT_MS) {
 			logf("cs5460a cs=%d: calibration not done within %lu ms\n",
 					cs, (unsigned long)CYCLE_TIMEOUT_MS);
-			cmd(CMD_START_CONT);
+			cmd(CMD_POWER_UP);	/* stil; de aanroeper start */
 			t_cycle = millis();
 			return false;
 		}
@@ -287,7 +315,7 @@ bool CS5460A::calibrate_offset(bool v, bool i)
 			off_frac(ioff), (unsigned long)ioff);
 
 	write(REG_STATUS, 0xFFFFFF);
-	cmd(CMD_START_CONT);
+	cmd(CMD_POWER_UP);		/* stil; de aanroeper start (samen) */
 	t_cycle = millis();
 	valid = false;			/* oude waarden niet meer gebruiken */
 	return true;

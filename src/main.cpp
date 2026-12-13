@@ -391,6 +391,28 @@ static void pin_cmd(const char *a)
  * dient alleen om gemiste cycli te melden (0 = niet melden) */
 static uint32_t t_gen_wh, t_cap_wh;
 
+/* Beide CS5460A's samen (opnieuw) starten, zodat hun meetcycli over
+ * dezelfde periode gaan en opwek min opslag het verbruik van dezelfde
+ * seconde is.  Elk heeft een eigen kristal (enkele tientallen ppm), dus
+ * ze lopen langzaam uit elkaar: CS_RESYNC_S.  Het lopende deel van een
+ * cyclus gaat bij het herstarten verloren; die energie wordt geschat met
+ * het laatste vermogen. */
+static uint32_t t_sync;
+
+static void cs_sync(const char *why)
+{
+	uint32_t now = millis();
+
+	if (t_gen_wh && !isnan(st.gen_p))
+		st.gen_wh += (double)st.gen_p*(now - t_gen_wh)/3.6e6;
+	if (t_cap_wh && !isnan(st.cap_p))
+		st.cap_wh += (double)st.cap_p*(now - t_cap_wh)/3.6e6;
+	CS5460A::start_together(meter_gen, meter_cap);
+	t_gen_wh = t_cap_wh = 0;	/* geen 'cycles missed' */
+	t_sync = now;
+	if (DBG(DBG_CS)) logf("cs: gen and cap started together (%s)\n", why);
+}
+
 /* alle consolecommando's; ook na een onbekend commando */
 static const char *const help_text[] = {
 	"commands:",
@@ -453,6 +475,7 @@ static void console_cmd(const char *c)
 		meter_gen.calibrate_offset(v, !v);
 		meter_cap.calibrate_offset(v, !v);
 		t_gen_wh = t_cap_wh = 0;	/* stilstand is geen gemiste cyclus */
+		cs_sync("after calibration");
 		cal_save();
 		cal_show();
 	} else if (!strncmp(c, "cal vscale ", 11) ||
@@ -567,9 +590,10 @@ static void console_cmd(const char *c)
 		meter_gen.set_gain(GEN_VGAIN, GEN_IGAIN);
 		meter_cap.set_gain(CAP_VGAIN, CAP_IGAIN);
 		cal_save();
-		meter_gen.begin();
-		meter_cap.begin();
+		meter_gen.begin(false);
+		meter_cap.begin(false);
 		t_gen_wh = t_cap_wh = 0;
+		cs_sync("after cal clear");
 		cal_show();
 	} else if (c[0]) {
 		logf("unknown command '%s'\n", c);
@@ -920,8 +944,9 @@ void setup()
 	meter_cap.force_voltage(AH_TEST_VFORCE);
 #endif
 	display_splash("meters");
-	st.gen_ok = meter_gen.begin();
-	st.cap_ok = meter_cap.begin();
+	st.gen_ok = meter_gen.begin(false);
+	st.cap_ok = meter_cap.begin(false);
+	cs_sync("boot");
 
 	pzem_begin(Serial1, PIN_PZEM_RX, PIN_PZEM_TX);
 	touch_begin();
@@ -1025,8 +1050,20 @@ void loop()
 	/* niet gevonden bij opstarten (bijv. 5V-kant nog niet gevoed)? later opnieuw */
 	if (now - t_retry >= 10000) {
 		t_retry = now;
-		if (!meter_gen.ok) st.gen_ok = meter_gen.begin();
-		if (!meter_cap.ok) st.cap_ok = meter_cap.begin();
+		if ((!meter_gen.ok && (st.gen_ok = meter_gen.begin(false))) |
+				(!meter_cap.ok && (st.cap_ok = meter_cap.begin(false))))
+			cs_sync("meter found");
+	}
+
+	/* een meter herstart (poll) of tijd voor de periodieke
+	 * hersynchronisatie: beide samen opnieuw starten.  Periodiek alleen
+	 * vlak na een meetcyclus van beide, dan valt er bijna niets weg. */
+	if (meter_gen.restart_pending || meter_cap.restart_pending) {
+		cs_sync("meter restarted");
+	} else if (CS_RESYNC_S && now - t_sync >= CS_RESYNC_S*1000UL &&
+			((now - t_gen_wh < 100 && now - t_cap_wh < 100) ||
+			 now - t_sync >= CS_RESYNC_S*1000UL + 10000)) {
+		cs_sync("periodic");
 	}
 
 	if (now - t_sysv >= 250) {

@@ -152,6 +152,18 @@ in mode cv te laag is terwijl de omvormer al op 0 staat. Een melding blijft mins
 Volgorde: eerst `cal v` (en `cal i`), dan pas de schaal. Wacht na het aansluiten een paar
 seconden tot de meting stabiel is; de schaal wordt uit de laatste meetcyclus bepaald.
 
+## Gen en cap meten dezelfde seconde
+
+De twee CS5460A's worden samen gestart (vlak na elkaar, enkele µs), bij het opstarten, na `cal v`/
+`cal i`/`cal clear`, na een herstart van een meter en elke `CS_RESYNC_S` (600) seconden. Zo meten ze
+over dezelfde periode en is opwek min opslag het verbruik van die seconde. Elke module heeft een
+eigen kristal; twee kristallen van ±50 ppm lopen hoogstens 0.1 ms per seconde uit elkaar, na 600 s
+dus hoogstens 60 ms. Het periodiek herstarten gebeurt vlak na een meetcyclus van beide; het stukje
+cyclus dat daarbij wegvalt, telt mee met het laatste vermogen. `debug cs` meldt elke herstart.
+
+Helemaal zonder uitlopen: de CPUCLK-uitgang van de ene CS5460A naar XIN van de andere (en het
+kristal van die tweede weg), dan lopen ze op één klok.
+
 ## Potmeter: weerstand L-W en parallelweerstand
 
 De omvormer hangt aan L en W van de TPL0501 (A59 en A60 op de breadboardtekening). Volgens de

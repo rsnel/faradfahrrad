@@ -227,6 +227,11 @@
 #define CAP_VGAIN   0.00675f
 #define CAP_IGAIN   0.001f
 #define CAP_GAIN50  1
+/* beide CS5460A's elke zoveel seconden samen opnieuw starten (0 = alleen
+ * bij het opstarten, na kalibratie en na een herstart): twee kristallen
+ * van +-50 ppm lopen hoogstens 0.1 ms per seconde uit elkaar, dus na
+ * 600 s hoogstens 60 ms van de 1000 */
+#define CS_RESYNC_S     600
 /* aantal samples per meetcyclus; bij 4.096 MHz kristal = 4000 per seconde */
 #define CS5460_CYCLE_COUNT 4000
 

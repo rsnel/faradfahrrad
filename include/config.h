@@ -232,6 +232,13 @@
  * van +-50 ppm lopen hoogstens 0.1 ms per seconde uit elkaar, dus na
  * 600 s hoogstens 60 ms van de 1000 */
 #define CS_RESYNC_S     600
+/* SPI naar de CS5460A's: langzaam en met zwakke flanken.  Op de
+ * hometrainer (lange draden naast dynamo en omvormers) las config na de
+ * reset soms 000002 in plaats van 000001: één bit verschoven, dus een
+ * extra klokflank door rinkelen op SCK.  Lagere klok en de zwakste
+ * uitgangsstroom (0 = ~5 mA, 3 = ~40 mA) maken de flanken trager. */
+#define CS_SPI_HZ       200000
+#define CS_SPI_DRIVE    0
 /* aantal samples per meetcyclus; bij 4.096 MHz kristal = 4000 per seconde */
 #define CS5460_CYCLE_COUNT 4000
 

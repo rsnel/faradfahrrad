@@ -19,6 +19,7 @@
 #include <esp_mac.h>
 #include <WiFi.h>
 #include <SPI.h>
+#include <driver/gpio.h>
 #include <ArduinoOTA.h>
 #include <Preferences.h>
 #include "log.h"
@@ -443,6 +444,7 @@ static const char *const help_text[] = {
 	"                                pot scan (default 0 255 1 3 8 4)",
 	" scan stop                      abort scan",
 	"other:",
+	" cs test [gen|cap] [n]          SPI write/read-back test (default 200)",
 	" brightness <0-255>             display brightness (NVS)",
 	" debug                          show debug settings",
 	" debug <name>|all on|off        on/off, saved in NVS; names:",
@@ -582,6 +584,32 @@ static void console_cmd(const char *c)
 		sscanf(c + 4, "%d %d %d %d %d %d", &a[0], &a[1], &a[2], &a[3],
 				&a[4], &a[5]);
 		scan_start(a[0], a[1], a[2], a[3], a[4], a[5]);
+	} else if (!strncmp(c, "cs test", 7) && (!c[7] || c[7] == ' ')) {
+		/* "cs test", "cs test gen", "cs test cap 1000" */
+		char which[8] = "";
+		int n = 200;
+
+		sscanf(c + 7, "%7s %d", which, &n);
+		if (isdigit((unsigned char)which[0])) {
+			n = atoi(which);
+			which[0] = '\0';
+		}
+		if (n < 1) n = 1;
+		if (n > 100000) n = 100000;
+		if (which[0] && strcmp(which, "gen") && strcmp(which, "cap")) {
+			logln("usage: cs test [gen|cap] [n]");
+			return;
+		}
+		if (!which[0] || !strcmp(which, "gen")) {
+			meter_gen.spitest(n);
+			st.gen_ok = meter_gen.ok;
+		}
+		if (!which[0] || !strcmp(which, "cap")) {
+			meter_cap.spitest(n);
+			st.cap_ok = meter_cap.ok;
+		}
+		t_gen_wh = t_cap_wh = 0;
+		cs_sync("after cs test");
 	} else if (!strcmp(c, "cal show")) {
 		cal_show();
 	} else if (!strcmp(c, "cal clear")) {
@@ -852,6 +880,12 @@ void setup()
 			st.warning = "remove H8-H10!";
 #endif
 		spi.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, -1);
+		/* zwakke flanken tegen rinkelen op de lange draden, zie
+		 * CS_SPI_DRIVE; na spi.begin(), dat de pinnen instelt */
+		gpio_set_drive_capability((gpio_num_t)PIN_SPI_SCK,
+				(gpio_drive_cap_t)CS_SPI_DRIVE);
+		gpio_set_drive_capability((gpio_num_t)PIN_SPI_MOSI,
+				(gpio_drive_cap_t)CS_SPI_DRIVE);
 
 		pot.begin(POT_BOOT_CODE);
 		st.pot = POT_BOOT_CODE;

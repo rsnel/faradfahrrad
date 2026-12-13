@@ -50,7 +50,7 @@
  * duurt CS5460_CYCLE_COUNT/4000 s */
 #define CYCLE_TIMEOUT_MS	(3000UL + CS5460_CYCLE_COUNT/4UL)
 
-static const SPISettings cs_spi(1000000, MSBFIRST, SPI_MODE0);
+static const SPISettings cs_spi(CS_SPI_HZ, MSBFIRST, SPI_MODE0);
 
 CS5460A::CS5460A(SPIClass &spi, int cs, float vgain, float igain, bool gain50)
 	: ok(false), valid(false), vrms(NAN), irms(NAN), power(NAN),
@@ -141,8 +141,10 @@ bool CS5460A::begin(bool start_now)
 		delay(2);
 	}
 	if (i == 50) {
-		logf("cs5460a cs=%d: no reply (config=%06lx)\n",
-				cs, (unsigned long)v);
+		logf("cs5460a cs=%d: no reply (config=%06lx)%s\n",
+				cs, (unsigned long)v, v == 0x000002 ?
+				", one bit shifted: extra clock edge on SCK? "
+				"try 'cs test'" : "");
 		ok = false;
 		return false;
 	}
@@ -235,6 +237,45 @@ bool CS5460A::poll()
 
 	write(REG_STATUS, status);	/* gezette vlaggen wissen (write-1-to-clear) */
 	return true;
+}
+
+/* SPI-proef: patronen naar het cycle-count-register schrijven en terug
+ * lezen.  Komt het steeds één bit naar links terug, dan ziet de chip een
+ * extra klokflank (rinkelen op SCK); willekeurig fout wijst eerder op
+ * MISO, de voeding of massa.  Werkt ook als begin() mislukte; laat de
+ * chip opnieuw ingesteld en stil achter (de aanroeper start). */
+bool CS5460A::spitest(int n)
+{
+	static const uint32_t pat[] = { 0x0A5A5A, 0x15A5A5, 0x000001,
+		0x800000, 0x0F0F0F, 0xF0F0F0 };
+	int i, good = 0, left = 0, right = 0, other = 0;
+	uint32_t p, got, bad_p = 0, bad_got = 0;
+
+	cmd(CMD_POWER_UP);	/* metingen stil */
+	for (i = 0; i < n; i++) {
+		p = pat[i%(sizeof(pat)/sizeof(pat[0]))];
+		write(REG_CYCLE_COUNT, p);
+		got = read(REG_CYCLE_COUNT);
+		if (got == p) good++;
+		else {
+			if (got == ((p << 1) & 0xFFFFFF)) left++;
+			else if (got == p >> 1) right++;
+			else other++;
+			if (!bad_got && got != p) {
+				bad_p = p;
+				bad_got = got;
+			}
+		}
+	}
+	logf("cs5460a cs=%d: spi test %d/%d ok, %d shifted left "
+			"(extra clock edge), %d shifted right, %d other\n",
+			cs, good, n, left, right, other);
+	if (good != n)
+		logf("cs5460a cs=%d: first error: wrote %06lx read %06lx\n",
+				cs, (unsigned long)bad_p,
+				(unsigned long)bad_got);
+	begin(false);		/* cycle count en de rest weer goed */
+	return good == n;
 }
 
 void CS5460A::report()

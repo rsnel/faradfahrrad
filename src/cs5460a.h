@@ -58,6 +58,7 @@ public:
 	uint32_t restarts;	/* herstarts omdat de meetcycli uitbleven */
 
 	void report();		/* status en config leesbaar op de console */
+	bool spitest(int n);	/* n keer schrijven/teruglezen, zie .cpp */
 
 private:
 	uint32_t read(uint8_t reg);

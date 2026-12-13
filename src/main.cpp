@@ -385,9 +385,51 @@ static void pin_cmd(const char *a)
 	logf("pin %ld: %ld (vast; reset om terug te gaan)\n", g, v);
 }
 
+/* alle consolecommando's; ook na een onbekend commando */
+static const char *const help_text[] = {
+	"commando's:",
+	" help, ?                        deze lijst",
+	"kalibratie (NVS):",
+	" cal toon                       kalibratie tonen",
+	" cal v | cal i                  offset spanning | stroom (ingang op 0)",
+	" cal vschaal gen|cap <V>        spanningsschaal uit gemeten spanning",
+	" cal ischaal gen|cap <A>        stroomschaal uit gemeten stroom",
+	" cal shunt gen|cap <mV> <mOhm>  stroomschaal uit shuntspanning",
+	" cal rshunt gen|cap <mOhm>      stroomschaal uit shuntweerstand",
+	" cal wis                        kalibratie wissen",
+	"tellers:",
+	" trip wis [on|off]              trip op 0 (niet bewaard)",
+	" tot wis [on|off]               totaal op 0 (NVS)",
+	" tot zet on|off <Wh>            totaal op een waarde (NVS)",
+	" cap wis                        capaciteitsschatting opnieuw",
+	"omvormer:",
+	" modus                          modus, instelpunt en tabel tonen",
+	" modus vrij | modus cv [V]      vrij of constante spanning (NVS)",
+	" tabel [toon]                   omvormertabel tonen",
+	" tabel neem                     laatste scan wordt de tabel",
+	" tabel zet <code> <W>           punt toevoegen of vervangen",
+	" tabel wis                      tabel wissen",
+	" scan [van tot stap nul_s wacht_s meet_s]",
+	"                                potmeter-scan (standaard 0 255 1 3 8 4)",
+	" scan stop                      scan afbreken",
+	"overig:",
+	" helder <0-255>                 helderheid display (NVS)",
+	" debug                          debugstand tonen",
+	" debug <naam>|alles aan|uit     debug: pzem cs cv mqtt wifi (NVS)",
+	" pin <gpio> 0|1                 headerpin vast zetten (daarna resetten)",
+};
+
+static void console_help()
+{
+	for (size_t i = 0; i < sizeof(help_text)/sizeof(help_text[0]); i++)
+		logln(help_text[i]);
+}
+
 static void console_cmd(const char *c)
 {
-	if (!strcmp(c, "cal v") || !strcmp(c, "cal i")) {
+	if (!strcmp(c, "help") || !strcmp(c, "?")) {
+		console_help();
+	} else if (!strcmp(c, "cal v") || !strcmp(c, "cal i")) {
 		bool v = c[4] == 'v';
 
 		logf("offsetkalibratie %s: de %s moet nu 0 zijn\n",
@@ -485,16 +527,8 @@ static void console_cmd(const char *c)
 		meter_cap.begin();
 		cal_show();
 	} else if (c[0]) {
-		logf("onbekend commando '%s'; ken: cal v, cal i, "
-				"cal vschaal gen|cap <V>, cal ischaal gen|cap <A>, "
-				"cal shunt gen|cap <mV> <mOhm>, cal rshunt gen|cap "
-				"<mOhm>, cal toon, cal wis, trip wis [on|off], tot wis "
-				"[on|off], tot zet on|off <Wh>, cap wis, helder <0-255>, "
-				"debug [<naam>|alles aan|uit], "
-				"modus [vrij|cv "
-				"[V]], tabel [toon|wis|neem|zet <code> <W>], "
-				"scan [van tot stap nul_s "
-				"wacht_s meet_s], scan stop\n", c);
+		logf("onbekend commando '%s'\n", c);
+		console_help();
 	}
 }
 
@@ -746,6 +780,8 @@ void setup()
 		st.pot = POT_BOOT_CODE;
 	}
 
+	/* groot genoeg voor 'help' in één keer; logf gooit weg wat niet past */
+	Serial.setTxBufferSize(4096);
 	Serial.begin(115200);
 #if ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
 	/* Hangt de USB aan een pc maar luistert er geen terminal, dan loopt

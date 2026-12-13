@@ -385,6 +385,10 @@ static void pin_cmd(const char *a)
 	logf("pin %ld: %ld (vast; reset om terug te gaan)\n", g, v);
 }
 
+/* tijd van de laatste DRDY per meter; de tijd tussen twee uitlezingen
+ * dient alleen om gemiste cycli te melden (0 = niet melden) */
+static uint32_t t_gen_wh, t_cap_wh;
+
 /* alle consolecommando's; ook na een onbekend commando */
 static const char *const help_text[] = {
 	"commando's:",
@@ -439,6 +443,7 @@ static void console_cmd(const char *c)
 				"stroom door beide shunts");
 		meter_gen.calibrate_offset(v, !v);
 		meter_cap.calibrate_offset(v, !v);
+		t_gen_wh = t_cap_wh = 0;	/* stilstand is geen gemiste cyclus */
 		cal_save();
 		cal_show();
 	} else if (!strncmp(c, "cal vschaal ", 12) ||
@@ -526,6 +531,7 @@ static void console_cmd(const char *c)
 		cal_save();
 		meter_gen.begin();
 		meter_cap.begin();
+		t_gen_wh = t_cap_wh = 0;
 		cal_show();
 	} else if (c[0]) {
 		logf("onbekend commando '%s'\n", c);
@@ -553,9 +559,8 @@ static void console_poll()
 /* duur van één meetcyclus: N samples bij 4.096 MHz / 1024 = 4000/s */
 #define CYCLE_S		(CS5460_CYCLE_COUNT/4000.0)
 
-/* per DRDY precies één cyclus energie optellen; de tijd tussen twee
- * uitlezingen dient alleen om gemiste cycli te melden */
-static uint32_t t_gen_wh, t_cap_wh;
+/* per DRDY precies één cyclus energie optellen (t_gen_wh/t_cap_wh: zie
+ * boven console_cmd) */
 
 static void add_wh(double *wh, float p, uint32_t *t, const char *name)
 {
@@ -928,9 +933,10 @@ void loop()
 		st.gen_p = meter_gen.power;
 		add_wh(&st.gen_wh, st.gen_p, &t_gen_wh, "gen");
 		if (DBG(DBG_CS))
-			logf("cs gen: %.3f V %.3f A %.2f W status %06lx\n",
+			logf("cs gen: %.3f V %.3f A %.2f W status %06lx %s\n",
 					st.gen_v, st.gen_i, st.gen_p,
-					(unsigned long)meter_gen.status);
+					(unsigned long)meter_gen.status,
+					CS5460A::flags(meter_gen.status));
 #if AH_TEST == 1
 		ah_test(meter_gen);
 #endif
@@ -941,9 +947,10 @@ void loop()
 		st.cap_p = meter_cap.power;
 		add_wh(&st.cap_wh, st.cap_p, &t_cap_wh, "cap");
 		if (DBG(DBG_CS))
-			logf("cs cap: %.3f V %.3f A %.2f W status %06lx\n",
+			logf("cs cap: %.3f V %.3f A %.2f W status %06lx %s\n",
 					st.cap_v, st.cap_i, st.cap_p,
-					(unsigned long)meter_cap.status);
+					(unsigned long)meter_cap.status,
+					CS5460A::flags(meter_cap.status));
 		cap_cycle();
 #if AH_TEST == 2
 		ah_test(meter_cap);

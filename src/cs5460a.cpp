@@ -39,6 +39,10 @@
 /* status-bits */
 #define ST_DRDY		(1UL << 23)	/* meetcyclus klaar */
 #define ST_CRDY		(1UL << 20)	/* conversie klaar */
+#define ST_IOR		(1UL << 17)	/* stroomkanaal buiten bereik */
+#define ST_VOR		(1UL << 16)	/* spanningskanaal buiten bereik */
+#define ST_IOD		(1UL << 3)	/* modulator stroomkanaal oscilleert */
+#define ST_VOD		(1UL << 4)	/* modulator spanningskanaal oscilleert */
 #define ST_LSD		(1UL << 2)	/* lage voeding (PFMON-pin) */
 #define ST_IC		(1UL << 0)	/* 0 = ongeldig commando ontvangen */
 
@@ -211,15 +215,29 @@ void CS5460A::report()
 
 	/* config moet K1 (+ GI) zijn en de cyclus CS5460_CYCLE_COUNT; staat
 	 * er 000001 / 000fa0, dan is de chip gereset */
-	logf("cs5460a cs=%d: status %06lx [%s%s%s%s] versie %lu, "
+	logf("cs5460a cs=%d: status %06lx [%s%s%s] versie %lu, "
 			"config %06lx, cyclus %lu, cycli %lu, herstarts %lu\n",
 			cs, (unsigned long)s,
 			s & ST_DRDY ? "DRDY " : "", s & ST_CRDY ? "CRDY " : "",
-			s & ST_LSD ? "LSD(lage voeding) " : "",
-			s & ST_IC ? "" : "IC(ongeldig commando) ",
+			flags(s),
 			(unsigned long)((s >> 6) & 7), (unsigned long)c,
 			(unsigned long)n, (unsigned long)cycles,
 			(unsigned long)restarts);
+}
+
+/* waarschuwingen uit het statusregister, als tekst (leeg = niets) */
+const char *CS5460A::flags(uint32_t s)
+{
+	static char buf[96];
+
+	snprintf(buf, sizeof(buf), "%s%s%s%s%s%s",
+			s & ST_IOR ? "I-buiten-bereik " : "",
+			s & ST_VOR ? "V-buiten-bereik " : "",
+			s & ST_IOD ? "I-oscilleert " : "",
+			s & ST_VOD ? "V-oscilleert " : "",
+			s & ST_LSD ? "LSD(lage voeding) " : "",
+			s & ST_IC ? "" : "IC(ongeldig commando) ");
+	return buf;
 }
 
 /* DC-offsetkalibratie volgens de datasheet: metingen stoppen, het

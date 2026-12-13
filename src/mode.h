@@ -41,6 +41,13 @@ enum mode mode_get();
 float mode_cv_setpoint();	/* V */
 float mode_cl_setpoint();	/* W */
 bool mode_table_ok();		/* cv en last mogelijk */
+/* gevraagd on-grid vermogen in W: vrij uit de tabel bij de huidige
+ * potmeterstand, cv/last het doel van de regelaar; NAN zonder tabel */
+float mode_inverter_request();
+/* één stap omhoog (+1) of omlaag (-1) van wat de modus regelt: vrij het
+ * on-grid vermogen (10 W; zonder tabel 8 potmetercodes), cv het
+ * instelpunt (0.5 V), last het instelpunt (10 W) */
+void mode_step(int dir);
 bool mode_owns_pot();		/* cv/last: HA en scan blijven van de potmeter af */
 const char *mode_status();	/* regel voor het display (cv/last), of NULL */
 const char *mode_complaint();	/* melding voor de fietser (piept), of NULL */

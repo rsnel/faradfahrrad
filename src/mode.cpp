@@ -359,6 +359,74 @@ enum mode mode_get()
 	return mode;
 }
 
+/* vermogen volgens de tabel bij code c (lineair tussen de punten) */
+static float table_watt(uint8_t c)
+{
+	int i;
+
+	if (c <= tab.code[0]) return tab.watt[0];
+	for (i = 1; i < tab.n; i++)
+		if (c <= tab.code[i])
+			return tab.watt[i - 1] + (tab.watt[i] - tab.watt[i - 1])*
+				(c - tab.code[i - 1])/(tab.code[i] - tab.code[i - 1]);
+	return tab.watt[tab.n - 1];
+}
+
+float mode_inverter_request()
+{
+	if (!table_ok(&tab)) return NAN;
+	if (mode == MODE_FREE) {
+		float w = table_watt(st.pot);
+
+		return w < 0 ? 0 : w;
+	}
+	return p_target;
+}
+
+void mode_step(int dir)
+{
+	char c[32];
+	float v;
+
+	if (mode == MODE_CV) {
+		v = setpoint + .5f*dir;
+		if (v < CAP_ZERO_V + 1) v = CAP_ZERO_V + 1;
+		if (v > CAP_FULL_V - .5f) v = CAP_FULL_V - .5f;
+		if (v == setpoint) return;
+		snprintf(c, sizeof(c), "modus cv %.1f", v);
+		mode_cmd(c);
+	} else if (mode == MODE_CL) {
+		v = cl_set + 10*dir;
+		if (v < 0) v = 0;
+		if (v > CL_MAX_W) v = CL_MAX_W;
+		if (v == cl_set) return;
+		snprintf(c, sizeof(c), "modus last %.0f", v);
+		mode_cmd(c);
+	} else if (scan_active()) {
+		logln("vrij: er loopt een scan ('scan stop')");
+	} else if (table_ok(&tab)) {
+		/* 10 W verder; de tabel kan vlakke stukken hebben, dus
+		 * desnoods verder tot de code echt verandert */
+		float w = mode_inverter_request();
+		int code = st.pot;
+
+		for (v = 10; v <= table_pmax() + 10 && code == st.pot; v += 10)
+			code = table_code(w + v*dir < 0 ? 0 : w + v*dir);
+		if (dir < 0 && code == st.pot && st.pot > 0) code = 0;
+		if (code != st.pot) {
+			pot(code, false);
+			logf("vrij: on-grid %.0f W (pot %u)\n",
+					mode_inverter_request(), st.pot);
+		}
+	} else {
+		int code = st.pot + 8*dir;
+
+		if (code < 0) code = 0;
+		if (code > 255) code = 255;
+		if (code != st.pot) pot(code, true);
+	}
+}
+
 float mode_cv_setpoint()
 {
 	return setpoint;

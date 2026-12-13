@@ -13,6 +13,7 @@
 #define POLL_MS		25
 #define REPEAT_DELAY_MS	500	/* -/+ ingedrukt houden: eerst wachten, */
 #define REPEAT_MS	150	/* dan zo vaak herhalen */
+#define SWIPE_MIN	30	/* eenheden verticaal voor een veeg */
 
 const struct menu_rect menu_rect[MB_N] = {
 	{ 0, 42, 40, 64 }, { 44, 42, 84, 64 }, { 88, 42, 127, 64 },
@@ -24,6 +25,8 @@ static void (*bright)(uint8_t);
 static bool open_, down;
 static int pressed = -1;
 static uint32_t t_poll, t_touch, t_repeat;
+static float sx, sy, ex, ey;		/* begin en eind van een aanraking */
+static bool s_ok;			/* begin lag op het scherm */
 
 void menu_begin(void (*brightness)(uint8_t))
 {
@@ -130,6 +133,27 @@ bool menu_poll()
 	}
 	d = touch_read(&rx, &ry);
 	if (d) t_touch = now;
+	if (d && display_touch_units(rx, ry, &x, &y)) {
+		if (!down) {
+			sx = x;
+			sy = y;
+			s_ok = true;
+		}
+		ex = x;
+		ey = y;
+	} else if (d && !down) {
+		s_ok = false;
+	}
+	/* gewoon scherm: verticaal vegen = één stap omhoog/omlaag */
+	if (!d && down && !open_ && s_ok) {
+		float dx = ex - sx, dy = ey - sy;
+
+		if (fabsf(dy) >= SWIPE_MIN && fabsf(dy) > 2*fabsf(dx)) {
+			mode_step(dy < 0 ? +1 : -1);	/* omhoog = meer */
+			redraw = true;
+		}
+		s_ok = false;
+	}
 	if (d && !down) {
 		/* nieuwe aanraking */
 		if (display_touch_button(rx, ry)) {

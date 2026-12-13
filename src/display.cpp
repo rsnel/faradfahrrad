@@ -618,11 +618,15 @@ void display_update()
 	put(FONT, D_BL, 0, 193, "verbruik");
 	put(FONT, D_BR, 128, 193, line);
 
-	/* potmeter: code en weerstand op één regel */
+	/* potmeter: gevraagd on-grid vermogen (zonder tabel de code) en de
+	 * weerstand op één regel */
 	hline(0, 127, 197);
 	put(font_mdi, D_BL, 0, 211, IC_KNOB);
-	snprintf(line, sizeof(line), "%3u", st.pot);
-	put(FONT, D_BR, 52, 210, line);
+	if (isnan(mode_inverter_request()))
+		snprintf(line, sizeof(line), "%3u", st.pot);
+	else
+		snprintf(line, sizeof(line), "%3.0fW", mode_inverter_request());
+	put(FONT, D_BR, 56, 210, line);
 	put(font_mdi, D_BL, 64, 211, IC_RESISTOR);
 	snprintf(line, sizeof(line), "%3.0fk", st.pot*POT_OHMS/256/1000);
 	put(FONT, D_BR, 128, 210, line);

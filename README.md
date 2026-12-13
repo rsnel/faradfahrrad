@@ -178,6 +178,12 @@ en de helderheid. Wijzigingen gaan meteen in, net als de consolecommando's (NVS,
 Nog eens op de knop, of 15 s niets aanraken: terug naar het gewone scherm. `menu` op de console
 doet hetzelfde als de knop.
 
+Op het gewone scherm: verticaal vegen is één stap omhoog (veeg omhoog) of omlaag. In modus vrij
+verandert dat het on-grid vermogen met 10 W (via de omvormertabel; zonder tabel 8 potmetercodes),
+in cv het instelpunt met 0.5 V, in last met 10 W. De onderste regel toont het gevraagde on-grid
+vermogen (vrij: volgens de tabel bij de huidige potmeterstand; cv/last: het doel van de regelaar),
+zonder tabel de potmetercode.
+
 De touchcontroller (CST816, I2C 0x15 op GPIO3/2) en vooral de plek van de knop zijn nog niet
 nagekeken. Eerst: `i2c` (moet 0x15 vinden), dan `debug touch aan`, op de knop en in de hoeken
 drukken en de ruwe x/y bekijken. Klopt de knop of de spiegeling niet, pas dan `TOUCH_BTN_*` en

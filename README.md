@@ -171,7 +171,8 @@ staan alleen `status` en `condensator` aan. Alle meldingen beginnen vooraan de r
 | naam | meldt |
 |------|-------|
 | `pzem` | elke Modbus-vraag aan de PZEM's: geen antwoord (met het verstuurde frame), te weinig bytes, verkeerde kop of Modbus-foutantwoord, CRC-fout (met de ontvangen bytes), of de gelezen waarden |
-| `cs` | elke meetcyclus van gen en cap: V, A, W en het statusregister; in de status de registers |
+| `cs` | elke meetcyclus (1/s) van gen en cap: V, A, W en het statusregister |
+| `csreg` | elke 10 s per CS5460A: status, versie, config, cyclus, aantal cycli en herstarts |
 | `cv` | elke seconde in modus cv: spanning, fout, C, doelvermogen, potmeter |
 | `mqtt` | binnenkomende MQTT-berichten (behalve de console) |
 | `wifi` | extra regel in de status: status, ssid, kanaal, bssid |
@@ -179,7 +180,7 @@ staan alleen `status` en `condensator` aan. Alle meldingen beginnen vooraan de r
 | `condensator` | de condensatorregel elke 10 s: C, aantal cycli, energie t.o.v. 21 V (standaard aan) |
 
 De statusregel (elke 10 s) toont altijd of de PZEM's antwoorden (`pzem on ok off --`). Met
-`debug cs` komen daar de registers van beide CS5460A's bij, met `debug pzem` per PZEM de tellers:
+`debug csreg` komen daar de registers van beide CS5460A's bij, met `debug pzem` per PZEM de tellers:
 ok, geen antwoord, te kort, verkeerde kop, CRC-fout.
 
 ## Console via MQTT

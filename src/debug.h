@@ -12,12 +12,13 @@
 
 enum debug_sys {
 	DBG_PZEM,	/* Modbus-verkeer met de twee PZEM-004T's */
-	DBG_CS,		/* elke meetcyclus van de CS5460A's */
+	DBG_CS,		/* elke meetcyclus van de CS5460A's (snel, 1/s) */
 	DBG_CV,		/* regelaar van modus cv */
 	DBG_MQTT,	/* binnenkomende MQTT-berichten (uitgaande gaan zelf via de log) */
 	DBG_WIFI,	/* wifi-status elke 10 s */
 	DBG_STATUS,	/* statusregel elke 10 s */
 	DBG_COND,	/* condensatorregel elke 10 s */
+	DBG_CSREG,	/* registerregel per CS5460A elke 10 s (traag) */
 	DBG_N
 };
 

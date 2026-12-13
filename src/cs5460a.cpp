@@ -215,28 +215,31 @@ void CS5460A::report()
 
 	/* config moet K1 (+ GI) zijn en de cyclus CS5460_CYCLE_COUNT; staat
 	 * er 000001 / 000fa0, dan is de chip gereset */
-	logf("cs5460a cs=%d: status %06lx [%s%s%s] versie %lu, "
+	logf("cs5460a cs=%d: status %06lx %s versie %lu, "
 			"config %06lx, cyclus %lu, cycli %lu, herstarts %lu\n",
 			cs, (unsigned long)s,
-			s & ST_DRDY ? "DRDY " : "", s & ST_CRDY ? "CRDY " : "",
 			flags(s),
 			(unsigned long)((s >> 6) & 7), (unsigned long)c,
 			(unsigned long)n, (unsigned long)cycles,
 			(unsigned long)restarts);
 }
 
-/* waarschuwingen uit het statusregister, als tekst (leeg = niets) */
+/* statusbits als tekst tussen haken, bijv. "[DRDY CRDY]" */
 const char *CS5460A::flags(uint32_t s)
 {
-	static char buf[96];
+	static char buf[112];
+	int n;
 
-	snprintf(buf, sizeof(buf), "%s%s%s%s%s%s",
+	n = snprintf(buf, sizeof(buf), "[%s%s%s%s%s%s%s%s",
+			s & ST_DRDY ? "DRDY " : "", s & ST_CRDY ? "CRDY " : "",
 			s & ST_IOR ? "I-buiten-bereik " : "",
 			s & ST_VOR ? "V-buiten-bereik " : "",
 			s & ST_IOD ? "I-oscilleert " : "",
 			s & ST_VOD ? "V-oscilleert " : "",
 			s & ST_LSD ? "LSD(lage voeding) " : "",
 			s & ST_IC ? "" : "IC(ongeldig commando) ");
+	if (n > 1 && n < (int)sizeof(buf) && buf[n - 1] == ' ') n--;
+	snprintf(buf + n, sizeof(buf) - n, "]");
 	return buf;
 }
 

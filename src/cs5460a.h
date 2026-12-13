@@ -36,7 +36,7 @@ public:
 	void set_gain(float vg, float ig);
 	float vgain, igain;
 	bool poll();
-	static const char *flags(uint32_t status);	/* waarschuwingen */		/* true als er een nieuwe meetcyclus binnen is */
+	static const char *flags(uint32_t status);	/* "[DRDY CRDY ...]" */		/* true als er een nieuwe meetcyclus binnen is */
 
 	bool ok;		/* chip gevonden en geïnitialiseerd */
 	bool valid;		/* er is minstens één meting */

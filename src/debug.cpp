@@ -14,12 +14,13 @@ static const struct {
 	const char *name, *label;
 } sys[DBG_N] = {
 	{ "pzem", "Debug PZEM (Modbus)" },
-	{ "cs", "Debug CS5460A" },
+	{ "cs", "Debug CS5460A per cyclus" },
 	{ "cv", "Debug cv-regelaar" },
 	{ "mqtt", "Debug MQTT (binnenkomend)" },
 	{ "wifi", "Debug wifi" },
 	{ "status", "Debug statusregel" },
 	{ "condensator", "Debug condensatorregel" },
+	{ "csreg", "Debug CS5460A-registers (10 s)" },
 };
 
 const char *debug_name(int s)

@@ -420,7 +420,8 @@ static const char *const help_text[] = {
 	" helder <0-255>                 helderheid display (NVS)",
 	" debug                          debugstand tonen",
 	" debug <naam>|alles aan|uit     aan/uit, bewaard in NVS; namen:",
-	"                                pzem cs cv mqtt wifi status condensator",
+	"                                pzem cs csreg cv mqtt wifi status",
+	"                                condensator",
 	" pin <gpio> 0|1                 headerpin vast zetten (daarna resetten)",
 };
 
@@ -663,9 +664,9 @@ static void print_status()
 		logf("condensator: C %.4f F (%d cycli), E %+.2f Wh t.o.v. "
 				"%.1f V\n", st.cap_farad, capest_samples(),
 				st.cap_e_wh, CAP_ZERO_V);
-	/* details per meter alleen met 'debug cs' / 'debug pzem' */
-	if (DBG(DBG_CS) && meter_gen.ok) meter_gen.report();
-	if (DBG(DBG_CS) && meter_cap.ok) meter_cap.report();
+	/* details per meter alleen met 'debug csreg' / 'debug pzem' */
+	if (DBG(DBG_CSREG) && meter_gen.ok) meter_gen.report();
+	if (DBG(DBG_CSREG) && meter_cap.ok) meter_cap.report();
 	/* PZEM's: tellers sinds de start (ok/time-out/te kort/kop/CRC) */
 	for (int a = 1; DBG(DBG_PZEM) && a <= PZEM_MAX_ADDR; a++) {
 		const struct pzem_stats &p = pzem_stats[a];

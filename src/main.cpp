@@ -52,18 +52,24 @@ static TPL0501 pot(spi, PIN_CS_POT);
 static volatile uint32_t rpm_last_edge;		/* µs, laatst geaccepteerde flank */
 static volatile uint32_t rpm_period;		/* µs, 0 = nog geen */
 static volatile uint32_t rpm_pulses;
+static volatile uint32_t rpm_edges;		/* alle stijgende flanken */
+static volatile uint32_t rpm_rejected;		/* door het filter weggegooid */
 
 static void IRAM_ATTR rpm_isr()
 {
 	uint32_t now = micros();
 	uint32_t dt = now - rpm_last_edge;
 
+	rpm_edges++;
 	if (rpm_period == 0 && rpm_last_edge == 0) {	/* allereerste flank */
 		rpm_last_edge = now;
 		rpm_pulses++;
 		return;
 	}
-	if (dt < RPM_FILTER_US) return;		/* internal_filter 333 ms */
+	if (dt < RPM_FILTER_US) {		/* internal_filter 333 ms */
+		rpm_rejected++;
+		return;
+	}
 	rpm_period = dt;
 	rpm_last_edge = now;
 	rpm_pulses++;
@@ -81,6 +87,30 @@ static float rpm_get()
 
 	if (period == 0 || micros() - last > RPM_TIMEOUT_US) return 0;
 	return 60e6f/period*RPM_MULTIPLY;
+}
+
+/* debug rpm: elke seconde wat er op de pin gebeurde */
+static void rpm_debug()
+{
+	static uint32_t e0, r0, p0;
+	uint32_t e, r, p, period, last;
+
+	noInterrupts();
+	e = rpm_edges;
+	r = rpm_rejected;
+	p = rpm_pulses;
+	period = rpm_period;
+	last = rpm_last_edge;
+	interrupts();
+	logf("rpm: pin %d %s, edges +%lu (filtered +%lu), pulses +%lu, "
+			"period %.0f ms, last %.1f s ago, %.0f rpm\n", PIN_RPM,
+			digitalRead(PIN_RPM) ? "high" : "low",
+			(unsigned long)(e - e0), (unsigned long)(r - r0),
+			(unsigned long)(p - p0), period/1000.0,
+			last ? (micros() - last)/1e6 : NAN, st.rpm);
+	e0 = e;
+	r0 = r;
+	p0 = p;
 }
 
 /* ---- relais, actief laag (was D0 inverted) ---- */
@@ -450,7 +480,7 @@ static const char *const help_text[] = {
 	" debug                          show debug settings",
 	" debug <name>|all on|off        on/off, saved in NVS; names:",
 	"                                pzem cs csreg cv mqtt wifi status",
-	"                                capacitor touch",
+	"                                capacitor touch rpm",
 	" pot                            show pot code and resistance L-W",
 	" pot rpar <ohm>                 resistor parallel to L-W, 0 = none (NVS)",
 	" menu                           settings screen open/close",
@@ -844,6 +874,8 @@ static void tick_1s()
 
 	/* mode cv: potmeter bijregelen; en de pieper */
 	mode_tick();
+
+	if (DBG(DBG_RPM)) rpm_debug();
 }
 
 static void nan_pzem(struct pzem_values *v)

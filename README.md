@@ -239,6 +239,7 @@ staan alleen `status` en `capacitor` aan. Alle meldingen beginnen vooraan de reg
 | `pzem` | elke Modbus-vraag aan de PZEM's: geen antwoord (met het verstuurde frame), te weinig bytes, verkeerde kop of Modbus-foutantwoord, CRC-fout (met de ontvangen bytes), of de gelezen waarden |
 | `cs` | elke meetcyclus (1/s) van gen en cap: V, A, W en het statusregister |
 | `touch` | elke aanraking met de ruwe x/y van de touchcontroller (bij aan/los en bij 8 px verschuiven) |
+| `rpm` | elke seconde: niveau van de toerentalpin, aantal stijgende flanken (en hoeveel het 333 ms-filter weggooide), pulsen, periode, tijd sinds de laatste puls, rpm |
 | `csreg` | elke 10 s per CS5460A: status, versie, config, cyclus, aantal cycli en herstarts |
 | `cv` | elke seconde in mode cv: spanning, fout, C, doelvermogen, potmeter |
 | `mqtt` | binnenkomende MQTT-berichten (behalve de console) |

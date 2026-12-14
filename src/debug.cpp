@@ -22,6 +22,7 @@ static const struct {
 	{ "capacitor", "Debug capacitor line" },
 	{ "csreg", "Debug CS5460A-registers (10 s)" },
 	{ "touch", "Debug touchscreen" },
+	{ "rpm", "Debug RPM pin" },
 };
 
 const char *debug_name(int s)

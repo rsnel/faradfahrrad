@@ -218,9 +218,10 @@ Registers 0x0000..0x0009 (input registers, functie 0x04):
 
 ### SSD1306 128×64 (optioneel)
 
-Het oude I2C-display (adres 0x3C) kan als tweede scherm. Zet daarvoor `USE_OLED 1` in
-`include/config.h`. Het zit op de I2C-bus van de touch (SDA 3, SCL 2), via JST-connector
-CN2; de touch-controller zit op 0x15, dus er is geen adresconflict.
+Het oude I2C-display (adres 0x3C, `OLED_ADDR`) werkt als tweede scherm zodra het is
+aangesloten; de firmware zoekt het bij het opstarten (`src/oled.cpp`). Het zit op de I2C-bus
+van de touch (SDA 3, SCL 2; rij 13/14 F-J of JST-connector CN2); de touch-controller zit op
+0x15, dus er is geen adresconflict. Beide gaan via Arduino Wire, zodat ze de bus delen.
 
 ## Testen met het oude bord (zonder touch)
 

@@ -15,7 +15,7 @@
 
 static bool wire_up, present;
 
-static void wire_begin()
+void i2c_bus_begin()
 {
 	if (wire_up) return;
 	Wire.begin(PIN_OLED_SDA, PIN_OLED_SCL, 400000);
@@ -47,7 +47,7 @@ void touch_begin()
 #if HAS_TOUCH
 	uint8_t id = 0, fw = 0;
 
-	wire_begin();
+	i2c_bus_begin();
 	present = reg_read(REG_CHIPID, &id, 1);
 	if (!present) {
 		/* de chip slaapt soms al; een aanraking maakt hem wakker */
@@ -112,7 +112,7 @@ void touch_i2c_scan()
 {
 	int a, n = 0;
 
-	wire_begin();
+	i2c_bus_begin();
 	logf("i2c (SDA %d, SCL %d):", PIN_OLED_SDA, PIN_OLED_SCL);
 	for (a = 1; a < 0x78; a++) {
 		Wire.beginTransmission(a);

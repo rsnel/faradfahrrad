@@ -12,6 +12,10 @@
  */
 #include <stdint.h>
 
+/* de I2C-bus op PIN_OLED_SDA/SCL (Arduino Wire, 400 kHz), gedeeld door de
+ * touchcontroller en het extra OLED-display (oled.cpp) */
+void i2c_bus_begin();
+
 void touch_begin();
 bool touch_present();
 /* lees de huidige stand; true = er wordt aangeraakt, x/y ruw */

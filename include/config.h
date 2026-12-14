@@ -158,7 +158,7 @@
  * TOUCH_FLIP_* naar het scherm (passend bij DISP_ROTATION 2).  De knop
  * bovenaan geeft de chip als een aanraking buiten het beeld (TOUCH_BTN_*,
  * ruwe coördinaten).  Nakijken met 'debug touch on'. */
-#if !defined(BOARD_LCD) && !defined(BOARD_NOTOUCH) && !USE_OLED
+#if !defined(BOARD_LCD) && !defined(BOARD_NOTOUCH)
 #define HAS_TOUCH       1
 #else
 #define HAS_TOUCH       0
@@ -200,8 +200,10 @@
 #define MQTT_BROKER    "192.168.4.1"
 #define MQTT_PORT      1883
 
-/* ---- extra I2C-display (SSD1306 128x64 op 0x3C) ---- */
-#define USE_OLED       0
+/* ---- extra I2C-display (SSD1306 128x64, geel/blauw, zoals het oude) ----
+ * Op dezelfde I2C-bus als de touch (GPIO3/2, Wire); bij het opstarten
+ * gezocht op OLED_ADDR, zonder display gebeurt er niets.  Zie src/oled.cpp. */
+#define OLED_ADDR      0x3C
 
 /* ---- systeemspanning ----
  * Komt uit de CS5460A bij de condensator ('cap'); er is geen ADC-ingang

@@ -136,40 +136,6 @@ static const float S = DW/128.f;
 #define FONT_SMALL	fonts::FreeMono9pt7b
 #endif
 
-#if USE_OLED
-class LGFX_OLED : public lgfx::LGFX_Device {
-	lgfx::Panel_SSD1306 panel;
-	lgfx::Bus_I2C bus;
-public:
-	LGFX_OLED()
-	{
-		{
-			auto cfg = bus.config();
-			cfg.i2c_port = 0;
-			cfg.freq_write = 400000;
-			cfg.freq_read = 400000;
-			cfg.pin_sda = PIN_OLED_SDA;
-			cfg.pin_scl = PIN_OLED_SCL;
-			cfg.i2c_addr = 0x3C;
-			bus.config(cfg);
-			panel.setBus(&bus);
-		}
-		{
-			auto cfg = panel.config();
-			cfg.pin_rst = -1;
-			cfg.panel_width = 128;
-			cfg.panel_height = 64;
-			cfg.memory_width = 128;
-			cfg.memory_height = 64;
-			panel.config(cfg);
-		}
-		setPanel(&panel);
-	}
-};
-
-static LGFX_OLED oled;
-static LGFX_Sprite oled_canvas(&oled);
-#endif
 
 /* zelfde curves als de oude lambda */
 static float perc(float v, float lo, float hi)
@@ -218,11 +184,6 @@ void display_begin()
 			logln("display: no memory for the sprite");
 	}
 
-#if USE_OLED
-	oled.init();
-	oled_canvas.setColorDepth(1);
-	oled_canvas.createSprite(128, 64);
-#endif
 }
 
 /* kleur en extra verschuiving (in pixels) voor put() en hline():
@@ -684,24 +645,4 @@ void display_update()
 
 	canvas.pushSprite(0, 0);
 
-#if USE_OLED
-	oled_canvas.fillScreen(0);
-	oled_canvas.setFont(&fonts::Font0);
-	oled_canvas.setTextColor(1, 0);
-	oled_canvas.setTextDatum(textdatum_t::top_left);
-	oled_canvas.drawString("Fa(hr)rad", 0, 0);
-	snprintf(line, sizeof(line), "%sV %srpm", fmt(a, 5, 1, st.sysv),
-			fmt(b, 4, 0, st.rpm));
-	oled_canvas.drawString(line, 0, 12);
-	snprintf(line, sizeof(line), "%2d:%02d   %sW", minutes, secs,
-			fmt(a, 4, 0, st.ongrid.power));
-	oled_canvas.drawString(line, 0, 24);
-	snprintf(line, sizeof(line), "trip %sWh", fmt(a, 6, 0,
-			st.on.init ? (float)(st.on.wh - st.on.trip0) : NAN));
-	oled_canvas.drawString(line, 0, 40);
-	snprintf(line, sizeof(line), "tot  %sWh", fmt(a, 6, 0,
-			st.on.init ? (float)(st.on.wh - st.on.tot0) : NAN));
-	oled_canvas.drawString(line, 0, 52);
-	oled_canvas.pushSprite(0, 0);
-#endif
 }

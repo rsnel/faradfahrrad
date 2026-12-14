@@ -219,6 +219,14 @@ nagekeken. Eerst: `i2c` (moet 0x15 vinden), dan `debug touch on`, op de knop en 
 drukken en de ruwe x/y bekijken. Klopt de knop of de spiegeling niet, pas dan `TOUCH_BTN_*` en
 `TOUCH_FLIP_*` in `config.h` aan.
 
+## Extra I2C-display (oude geel/blauwe OLED)
+
+Een SSD1306 128x64 op 0x3C (`OLED_ADDR`) aan de I2C-bus van de touch (GPIO3 SDA, GPIO2 SCL; rij 13
+en 14 F-J) wordt bij het opstarten gevonden en elke seconde bijgewerkt: bovenaan (geel)
+"Power brief (W)", daaronder vier kwadranten generated, stored (met minteken bij ontladen), used
+en AC out (on-grid plus off-grid volgens de PZEM's), hoogstens drie cijfers in FreeSansBold 12 pt.
+Zonder display meldt de log `oled: no display` en gebeurt er verder niets.
+
 ## Debugmeldingen
 
 Per subsysteem aan/uit met `debug <name> on|off` (of `debug all on|off`; `debug` toont de

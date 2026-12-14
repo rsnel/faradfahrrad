@@ -37,6 +37,7 @@
 #include "debug.h"
 #include "touch.h"
 #include "menu.h"
+#include "oled.h"
 #include "capest.h"
 
 struct state st;
@@ -984,6 +985,7 @@ void setup()
 
 	pzem_begin(Serial1, PIN_PZEM_RX, PIN_PZEM_TX);
 	touch_begin();
+	oled_begin();
 
 	pinMode(PIN_RPM, INPUT_PULLUP);
 	attachInterrupt(digitalPinToInterrupt(PIN_RPM), rpm_isr, RISING);
@@ -1119,6 +1121,7 @@ void loop()
 		if (now - t_1s >= 1000) t_1s = now;	/* niet inhalen na hapering */
 		tick_1s();
 		display_update();
+		oled_update();
 	}
 
 	if (now - t_publish >= 2000) {

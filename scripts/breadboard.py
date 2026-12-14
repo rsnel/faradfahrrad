@@ -331,7 +331,7 @@ wire("F", 9, "F", 19, "bruin", "nieuw")
 wire("G", 15, "B", 2, "rood", "weg",
      flex=(X("G") + 40, Y(15) - 60, X("B") + 10, Y(2) + 40))
 
-# CS #2 (GPIO44, rij 13) en CS potmeter (GPIO45, rij 14): zoals bedraad
+# CS #2 (rij 13: GPIO45, LCD 44) en CS potmeter (rij 14: GPIO46, LCD 43)
 wire("C", 13, "C", 43, "oranje")
 wire("D", 43, "F", 46, "groen")
 # geel 4": B14 is een pin van het display (header in B), dus één kolom naar
@@ -339,7 +339,8 @@ wire("D", 43, "F", 46, "groen")
 wire("B", 14, "B", 54, "geel", "weg")
 wire("C", 14, "C", 54, "geel", "verplaatst")
 
-# levelshifter: GPIO43 -> LV4 (rij 20), GPIO42 -> LV3 (rij 21)
+# levelshifter: rij 12 (GPIO44, LCD 18) -> LV4 (rij 20), rij 11 (GPIO43,
+# LCD 17) -> LV3 (rij 21)
 wire("A", 12, "A", 20, "grijs", "nieuw")
 wire("E", 11, "E", 21, "bruin", "nieuw")
 # voeding levelshifter: LV = 3V3 (rij 23), GND (rij 22), HV = 5V
@@ -379,7 +380,7 @@ wire("A", 47, "LI", 47, "geel", "nieuw")
 # display: steekt aan de bovenkant buiten het bord
 # kaal bord 25,5 mm breed, pinnen 0,9" uit elkaar (B en I)
 module(5.43, 15.57, -3.6, 17.6,
-       "T-Display-S3 (LCD)" if LCD else "T-Display-S3 AMOLED Touch", "#101820", 0.42)
+       "T-Display-S3 (LCD)" if LCD else "T-Display-S3 AMOLED (touch)", "#101820", 0.42)
 if not DRADEN:
 	text((X(5.43) + X(15.57)) / 2, Y(-3.6) + 32, "USB-C ↑", 11, "middle", color="#fff")
 if LCD:
@@ -389,10 +390,12 @@ if LCD:
 	prow = range(5, 17)
 else:
 	p6 = ["16", "VBUS", "VBUS", "GND", "15", "14", "13", "12", "11", "10", "3", "2", "1", "3V3"]
-	p5 = ["39", "VBAT", "3V3", "GND", "GND", "38", "40", "41", "42", "43", "44", "45", "46", "GND"]
+	# AMOLED met touchscreen (amoled-ts), volgens de opdruk op de print:
+	# 40 t/m 46 in rij 8-14, onderaan twee keer GND (rij 15 en 16)
+	p5 = ["39", "VBAT", "3V3", "GND", "GND", "40", "41", "42", "43", "44", "45", "46", "GND", "GND"]
 	prow = range(3, 17)
 # de vrije gaatjes van die rijen doorkruisen: daar nooit iets insteken
-for r in (() if LCD else (4, 8)):
+for r in (() if LCD else (4,)):
 	for c in "ACDE":
 		x, y = X(c), Y(r)
 		e(f"<path d='M {x - 7} {y - 7} L {x + 7} {y + 7} M {x - 7} {y + 7} "
@@ -413,7 +416,7 @@ for r, n in ((13, "SDA"), (14, "SCL")):
 		  f"stroke='{I2C_COL}' stroke-width='2.2'/>")
 	text(X("RO") - P * 1.9, Y(r) + 4, f"I2C {n} (GPIO{3 if n == 'SDA' else 2})",
 	     11, "end", "bold", I2C_COL)
-# niet aansluiten: VBAT (rij 4) en GPIO38 = display-voeding (rij 8), A-E
+# niet aansluiten: VBAT (rij 4, A-E)
 
 module(7.2, 16.3, 26.8, 40.3, "CS5460A #1 cap")
 pins("I", range(30, 38), ["RST", "CS", "SDI", "SDO", "SLK", "INT", "GND", "VA+"], "in-r")
@@ -447,8 +450,8 @@ text(X(11.7), Y(67.6), "dupont: rails → VCC/GND-header potmeter", 11, "middle"
 
 # losse dupontdraden van het bord af (nieuw)
 L = X("RO") - 60
-dupont("A", 9, X("LO") + 60, Y(8.6), "toerentalsensor (GPIO%d)" % (16 if LCD else 40))
-dupont("A", 10, X("LO") + 60, Y(10.4), "relaismodule IN (GPIO%d)" % (21 if LCD else 41))
+dupont("A", 9, X("LO") + 60, Y(8.6), "toerentalsensor (GPIO%d)" % (16 if LCD else 41))
+dupont("A", 10, X("LO") + 60, Y(10.4), "relaismodule IN (GPIO%d)" % (21 if LCD else 42))
 dupont("I", 18, L, Y(18), "PZEM RX (beide meters)")
 dupont("RI", 21, L, Y(21), "PZEM GND")
 dupont("RO", 25, L, Y(24.5), "PZEM 5V", "#c0392b")
@@ -551,17 +554,17 @@ text(LX, ly, "lang: 1\" bruin, 2\" rood, 3\" oranje, 4\" geel (zelfde code)", 11
 
 ly += 34
 rows = [
-	"bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)",
+	"bord: T-Display-S3 AMOLED met touchscreen (rij 3-16)",
 	"rood 2\"    G14→G34  weg (GPIO2 = touch-SCL)",
 	"blauw 0,6\"  J13→J19  weg (GPIO3 = touch-SDA)",
 	"rood flex.  G15→B2   weg (GPIO1, loopt dood)",
 	"rood 2\"    G8→G28   GPIO14 = SCK",
 	"blauw 0,6\"  F28→G34  SCK naar rij 34 (schuin)",
 	"bruin 1\"   F9→F19   GPIO13 = MISO",
-	"oranje 3\"  C13→C43  blijft: GPIO44 = CS #2 (gen)",
+	"oranje 3\"  C13→C43  blijft: GPIO45 = CS #2 (gen)",
 	"geel 4\"    B14→B54  → C14→C54 (B14 is een displaypin)",
-	"grijs 0,8\"  A12→A20  GPIO43 → LV4",
-	"bruin 1\"   E11→E21  GPIO42 → LV3",
+	"grijs 0,8\"  A12→A20  GPIO44 → LV4",
+	"bruin 1\"   E11→E21  GPIO43 → LV3",
 	"geel/groen  A23→3V3, A22→GND, J23→5V, J22→GND (shifter)",
 	"rood 0,2\"   J20→J18  HV4, dupont I18 → PZEM RX",
 	"groen 0,5\"  I21→I26  HV3, dupont F26 ← PZEM TX",
@@ -571,9 +574,9 @@ rows = [
 	"I2C         rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J: blauwe rondjes",
 	"groen 0,5\"  B31→B36, B46→B51  MODE → GND",
 	"geel 0,4\"   A32→LI33, A47→LI47  PFMON → 3V3",
-	"dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)",
+	"dupont      A9 → toerental (GPIO41), A10 → relais (GPIO42)",
 	"dupont      5V/GND-rails → PZEM's en potmeter",
-	"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
+	"rood kruisje rij 4 (A-E): VBAT, nooit gebruiken",
 ]
 if LCD:
 	rows = [
@@ -597,22 +600,23 @@ if LCD:
 	text(LX, ly, "Signalen", 15, weight="bold")
 elif NIEUW:
 	rows = [
-		"bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)",
+		"bord: T-Display-S3 AMOLED met touchscreen (rij 3-16)",
 		"SCK  14   rij 8 → 28 → 34 (#1) → 40 → 49 (#2) → 54 → 61",
 		"MOSI 10   rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60",
 		"MISO 13   rij 9 → 19 → 27 → 33 (#1) → 39 → 48 (#2)",
 		"CS   11   rij 11 → 31 (#1)",
-		"CS   44   rij 13 → 43 → 46 (#2)",
-		"CS   45   rij 14 → 54 (C14-C54) → 55 → 59 (pot)",
-		"PZEM 43   rij 12 → LV4/HV4 → 18, dupont I18 → RX",
-		"PZEM 42   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
-		"rpm  40   dupont A9;  relais 41: dupont A10",
+		"CS   45   rij 13 → 43 → 46 (#2)",
+		"CS   46   rij 14 → 54 (C14-C54) → 55 → 59 (pot)",
+		"PZEM 44   rij 12 → LV4/HV4 → 18, dupont I18 → RX",
+		"PZEM 43   rij 11 → LV3/HV3 → 26, dupont F26 ← TX",
+		"rpm  41   dupont A9;  relais 42: dupont A10",
 		"voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V",
 		"I2C       rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J (blauwe rondjes)",
 		"CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,",
 		"          B46-B51), PFMON hoog (A32-LI33, A47-LI47)",
 		"          PZEM's 5V/GND en potmeter VCC/GND via dupont",
-		"rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken",
+		"rood kruisje rij 4 (A-E): VBAT, nooit gebruiken",
+		"firmware: pio run -e t-display-s3-amoled-ts -t upload",
 	]
 	text(LX, ly, "Signalen", 15, weight="bold")
 else:
@@ -636,7 +640,7 @@ if LCD:
 	]
 else:
 	notes += [
-		"Toerental op GPIO40 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de",
+		"Toerental op GPIO41 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de",
 		"enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.",
 	]
 notes += [

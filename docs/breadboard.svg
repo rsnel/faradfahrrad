@@ -1205,16 +1205,12 @@
 <circle cx='654' cy='1302' r='3.2' fill='#cfcfcf' stroke='#555' stroke-width='0.8'/>
 <circle cx='750' cy='1302' r='3.2' fill='#cfcfcf' stroke='#555' stroke-width='0.8'/>
 <rect x='400.32' y='87.6' width='243.36000000000007' height='508.80000000000007' rx='6' fill='#101820' fill-opacity='0.42' stroke='#000' stroke-width='1.5'/>
-<text x='522.0' y='103.6' font-size='12' text-anchor='middle' font-weight='bold' fill='#fff' font-family='DejaVu Sans, Arial, sans-serif'>T-Display-S3 AMOLED Touch</text>
+<text x='522.0' y='103.6' font-size='12' text-anchor='middle' font-weight='bold' fill='#fff' font-family='DejaVu Sans, Arial, sans-serif'>T-Display-S3 AMOLED (touch)</text>
 <text x='522.0' y='119.6' font-size='11' text-anchor='middle' font-weight='normal' fill='#fff' font-family='DejaVu Sans, Arial, sans-serif'>USB-C ↑</text>
 <path d='M 647 263 L 661 277 M 647 277 L 661 263' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
 <path d='M 599 263 L 613 277 M 599 277 L 613 263' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
 <path d='M 575 263 L 589 277 M 575 277 L 589 263' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
 <path d='M 551 263 L 565 277 M 551 277 L 565 263' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 647 359 L 661 373 M 647 373 L 661 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 599 359 L 613 373 M 599 373 L 613 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 575 359 L 589 373 M 575 373 L 589 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 551 359 L 565 373 M 551 373 L 565 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
 <rect x='409.5' y='241.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
 <text x='423.0' y='250.0' font-size='9' text-anchor='start' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>16</text>
 <rect x='409.5' y='265.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
@@ -1254,21 +1250,21 @@
 <rect x='625.5' y='337.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
 <text x='621.0' y='346.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
 <rect x='625.5' y='361.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='370.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>38</text>
+<text x='621.0' y='370.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>40</text>
 <rect x='625.5' y='385.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='394.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>40</text>
+<text x='621.0' y='394.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>41</text>
 <rect x='625.5' y='409.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='418.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>41</text>
+<text x='621.0' y='418.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>42</text>
 <rect x='625.5' y='433.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='442.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>42</text>
+<text x='621.0' y='442.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>43</text>
 <rect x='625.5' y='457.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='466.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>43</text>
+<text x='621.0' y='466.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>44</text>
 <rect x='625.5' y='481.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='490.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>44</text>
+<text x='621.0' y='490.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>45</text>
 <rect x='625.5' y='505.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='514.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>45</text>
+<text x='621.0' y='514.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>46</text>
 <rect x='625.5' y='529.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
-<text x='621.0' y='538.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>46</text>
+<text x='621.0' y='538.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
 <rect x='625.5' y='553.5' width='9' height='9' fill='#d4af37' stroke='#6b5a1e'/>
 <text x='621.0' y='562.0' font-size='9' text-anchor='end' font-weight='bold' fill='#fff' font-family='DejaVu Sans Mono, Consolas, monospace'>GND</text>
 <circle cx='486' cy='486' r='8' fill='none' stroke='#00a6c8' stroke-width='2.2'/>
@@ -1401,10 +1397,10 @@
 <text x='493.2' y='1796.4' font-size='11' text-anchor='middle' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>dupont: rails → VCC/GND-header potmeter</text>
 <path d='M 654 390 C 744.0 390 744.0 380.4 834 380.4' fill='none' stroke='#333' stroke-width='2.5' stroke-dasharray='6 3'/>
 <rect x='650' y='386' width='8' height='8' fill='#222'/>
-<text x='840.0' y='384.4' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>toerentalsensor (GPIO40)</text>
+<text x='840.0' y='384.4' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>toerentalsensor (GPIO41)</text>
 <path d='M 654 414 C 744.0 414 744.0 423.6 834 423.6' fill='none' stroke='#333' stroke-width='2.5' stroke-dasharray='6 3'/>
 <rect x='650' y='410' width='8' height='8' fill='#222'/>
-<text x='840.0' y='427.6' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>relaismodule IN (GPIO41)</text>
+<text x='840.0' y='427.6' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>relaismodule IN (GPIO42)</text>
 <path d='M 414 606 C 312.0 606 312.0 606 210 606' fill='none' stroke='#333' stroke-width='2.5' stroke-dasharray='6 3'/>
 <rect x='410' y='602' width='8' height='8' fill='#222'/>
 <text x='204.0' y='610.0' font-size='11' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>PZEM RX (beide meters)</text>
@@ -1523,17 +1519,17 @@
 <text x='1522.0' y='302.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>0,9" wit</text>
 <text x='1034.0' y='328.0' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>lang: 1" bruin, 2" rood, 3" oranje, 4" geel (zelfde code)</text>
 <text x='1034.0' y='362.0' font-size='15' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Wijzigingen</text>
-<text x='1034.0' y='384.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)</text>
+<text x='1034.0' y='384.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>bord: T-Display-S3 AMOLED met touchscreen (rij 3-16)</text>
 <text x='1034.0' y='402.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rood 2"    G14→G34  weg (GPIO2 = touch-SCL)</text>
 <text x='1034.0' y='420.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>blauw 0,6"  J13→J19  weg (GPIO3 = touch-SDA)</text>
 <text x='1034.0' y='438.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rood flex.  G15→B2   weg (GPIO1, loopt dood)</text>
 <text x='1034.0' y='456.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rood 2"    G8→G28   GPIO14 = SCK</text>
 <text x='1034.0' y='474.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>blauw 0,6"  F28→G34  SCK naar rij 34 (schuin)</text>
 <text x='1034.0' y='492.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>bruin 1"   F9→F19   GPIO13 = MISO</text>
-<text x='1034.0' y='510.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>oranje 3"  C13→C43  blijft: GPIO44 = CS #2 (gen)</text>
+<text x='1034.0' y='510.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>oranje 3"  C13→C43  blijft: GPIO45 = CS #2 (gen)</text>
 <text x='1034.0' y='528.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>geel 4"    B14→B54  → C14→C54 (B14 is een displaypin)</text>
-<text x='1034.0' y='546.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>grijs 0,8"  A12→A20  GPIO43 → LV4</text>
-<text x='1034.0' y='564.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>bruin 1"   E11→E21  GPIO42 → LV3</text>
+<text x='1034.0' y='546.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>grijs 0,8"  A12→A20  GPIO44 → LV4</text>
+<text x='1034.0' y='564.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>bruin 1"   E11→E21  GPIO43 → LV3</text>
 <text x='1034.0' y='582.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>geel/groen  A23→3V3, A22→GND, J23→5V, J22→GND (shifter)</text>
 <text x='1034.0' y='600.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rood 0,2"   J20→J18  HV4, dupont I18 → PZEM RX</text>
 <text x='1034.0' y='618.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>groen 0,5"  I21→I26  HV3, dupont F26 ← PZEM TX</text>
@@ -1543,15 +1539,15 @@
 <text x='1034.0' y='690.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>I2C         rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J: blauwe rondjes</text>
 <text x='1034.0' y='708.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>groen 0,5"  B31→B36, B46→B51  MODE → GND</text>
 <text x='1034.0' y='726.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>geel 0,4"   A32→LI33, A47→LI47  PFMON → 3V3</text>
-<text x='1034.0' y='744.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>dupont      A9 → toerental (GPIO40), A10 → relais (GPIO41)</text>
+<text x='1034.0' y='744.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>dupont      A9 → toerental (GPIO41), A10 → relais (GPIO42)</text>
 <text x='1034.0' y='762.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>dupont      5V/GND-rails → PZEM's en potmeter</text>
-<text x='1034.0' y='780.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken</text>
+<text x='1034.0' y='780.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rood kruisje rij 4 (A-E): VBAT, nooit gebruiken</text>
 <text x='1034.0' y='818.0' font-size='15' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Opmerkingen</text>
 <text x='1034.0' y='840.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Stapelen mag: één poot per gaatje, geen poot in een rij van een</text>
 <text x='1034.0' y='858.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>ander net; poten onder het lijf van een andere draad zijn prima.</text>
 <text x='1034.0' y='876.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Volgorde: eerst de korte draden (J20-J18, I21-I26, J36/37, J51/52),</text>
 <text x='1034.0' y='894.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.</text>
-<text x='1034.0' y='912.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Toerental op GPIO40 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de</text>
+<text x='1034.0' y='912.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Toerental op GPIO41 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de</text>
 <text x='1034.0' y='930.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.</text>
 <text x='1034.0' y='948.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>A26/A27 en A41/A42: aansluitpunten spanningsmeting cap en gen (V−/V+);</text>
 <text x='1034.0' y='966.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>J41/J42 en J55/J56: aansluitpunten stroommeting cap en gen (I−/I+).</text>

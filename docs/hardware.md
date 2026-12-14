@@ -21,8 +21,11 @@ De CS5460A's meten de DC-kant en de PZEM's de AC-kant.
 ## Controller: LilyGO T-Display-S3 AMOLED Touch
 
 ESP32-S3R8 (16 MB flash, 8 MB PSRAM) met een AMOLED van 1,91" (240×536, RM67162 via QSPI) en
-touch (CST816). Pinnen volgens LilyGO's schema `T-Display-S3-AMOLED-Touch.pdf`
-(PCB_PINMAP V1.0, 20-11-2023) in de repository LilyGo-AMOLED-Series.
+touch (CST816). **Het bord dat hier gebruikt wordt ("T-AMOLED-1.91 Inch" op de print, build
+`t-display-s3-amoled-ts`) heeft een andere pinvolgorde op helft A-E dan LilyGO's schema
+`T-Display-S3-AMOLED-Touch.pdf`**: geen GPIO38 op de header, 40 t/m 46 een rij hoger en onderaan
+twee keer GND. De tabel hieronder en de breadboardtekeningen volgen de opdruk op de print. De
+build `t-display-s3` volgt nog het schema (38 in rij 8).
 
 | intern                    | GPIO                         |
 |---------------------------|------------------------------|
@@ -74,14 +77,14 @@ uit elkaar: P5 in kolom B, P6 in kolom I (de modules zitten in D en I).
 | 5   | VBUS → 5V-rail | 3V3 → 3V3-rail |
 | 6   | GND → rail     | GND |
 | 7   | 15             | GND → rail |
-| 8   | 14 (SCK)       | **38 = display-voeding: vrijlaten** |
-| 9   | 13 (MISO)      | 40 |
-| 10  | 12             | 41 |
-| 11  | 11 (CS #1 cap) | 42 |
-| 12  | 10 (MOSI)      | 43 |
-| 13  | 3 (touch SDA)  | 44 (CS #2 gen) |
-| 14  | 2 (touch SCL)  | 45 (CS pot) |
-| 15  | 1              | 46 |
+| 8   | 14 (SCK)       | 40 |
+| 9   | 13 (MISO)      | 41 (toerental, dupont A9) |
+| 10  | 12             | 42 (relais, dupont A10) |
+| 11  | 11 (CS #1 cap) | 43 (PZEM RX, via LV3) |
+| 12  | 10 (MOSI)      | 44 (PZEM TX, via LV4) |
+| 13  | 3 (touch SDA)  | 45 (CS #2 gen) |
+| 14  | 2 (touch SCL)  | 46 (CS pot) |
+| 15  | 1 (pieper)     | GND |
 | 16  | 3V3            | GND |
 
 | module | rijen | pinnen op F-J | pinnen op A-E |

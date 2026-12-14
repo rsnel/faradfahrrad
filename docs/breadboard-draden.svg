@@ -1166,10 +1166,6 @@
 <path d='M 599 263 L 613 277 M 599 277 L 613 263' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
 <path d='M 575 263 L 589 277 M 575 277 L 589 263' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
 <path d='M 551 263 L 565 277 M 551 277 L 565 263' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 647 359 L 661 373 M 647 373 L 661 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 599 359 L 613 373 M 599 373 L 613 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 575 359 L 589 373 M 575 373 L 589 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
-<path d='M 551 359 L 565 373 M 551 373 L 565 359' stroke='#ff2020' stroke-width='2.8' stroke-linecap='round'/>
 <rect x='408.5' y='240.5' width='11' height='11' fill='none' stroke='#b8962a' stroke-width='1.6'/>
 <rect x='408.5' y='264.5' width='11' height='11' fill='none' stroke='#b8962a' stroke-width='1.6'/>
 <rect x='408.5' y='288.5' width='11' height='11' fill='none' stroke='#b8962a' stroke-width='1.6'/>
@@ -1269,10 +1265,10 @@
 <text x='493.2' y='1796.4' font-size='11' text-anchor='middle' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>dupont: rails → VCC/GND-header potmeter</text>
 <path d='M 654 390 C 744.0 390 744.0 380.4 834 380.4' fill='none' stroke='#333' stroke-width='2.5' stroke-dasharray='6 3'/>
 <rect x='650' y='386' width='8' height='8' fill='#222'/>
-<text x='840.0' y='384.4' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>toerentalsensor (GPIO40)</text>
+<text x='840.0' y='384.4' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>toerentalsensor (GPIO41)</text>
 <path d='M 654 414 C 744.0 414 744.0 423.6 834 423.6' fill='none' stroke='#333' stroke-width='2.5' stroke-dasharray='6 3'/>
 <rect x='650' y='410' width='8' height='8' fill='#222'/>
-<text x='840.0' y='427.6' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>relaismodule IN (GPIO41)</text>
+<text x='840.0' y='427.6' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>relaismodule IN (GPIO42)</text>
 <path d='M 414 606 C 312.0 606 312.0 606 210 606' fill='none' stroke='#333' stroke-width='2.5' stroke-dasharray='6 3'/>
 <rect x='410' y='602' width='8' height='8' fill='#222'/>
 <text x='204.0' y='610.0' font-size='11' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>PZEM RX (beide meters)</text>
@@ -1383,35 +1379,36 @@
 <text x='1522.0' y='212.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>0,9" wit</text>
 <text x='1034.0' y='238.0' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='DejaVu Sans, Arial, sans-serif'>lang: 1" bruin, 2" rood, 3" oranje, 4" geel (zelfde code)</text>
 <text x='1034.0' y='272.0' font-size='15' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Signalen</text>
-<text x='1034.0' y='294.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>bord: T-Display-S3 AMOLED Touch (headers P5/P6, rij 3-16)</text>
+<text x='1034.0' y='294.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>bord: T-Display-S3 AMOLED met touchscreen (rij 3-16)</text>
 <text x='1034.0' y='312.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>SCK  14   rij 8 → 28 → 34 (#1) → 40 → 49 (#2) → 54 → 61</text>
 <text x='1034.0' y='330.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>MOSI 10   rij 12 → 32 (#1) → 38 → 47 (#2) → 53 → 60</text>
 <text x='1034.0' y='348.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>MISO 13   rij 9 → 19 → 27 → 33 (#1) → 39 → 48 (#2)</text>
 <text x='1034.0' y='366.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS   11   rij 11 → 31 (#1)</text>
-<text x='1034.0' y='384.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS   44   rij 13 → 43 → 46 (#2)</text>
-<text x='1034.0' y='402.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS   45   rij 14 → 54 (C14-C54) → 55 → 59 (pot)</text>
-<text x='1034.0' y='420.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>PZEM 43   rij 12 → LV4/HV4 → 18, dupont I18 → RX</text>
-<text x='1034.0' y='438.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>PZEM 42   rij 11 → LV3/HV3 → 26, dupont F26 ← TX</text>
-<text x='1034.0' y='456.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rpm  40   dupont A9;  relais 41: dupont A10</text>
+<text x='1034.0' y='384.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS   45   rij 13 → 43 → 46 (#2)</text>
+<text x='1034.0' y='402.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS   46   rij 14 → 54 (C14-C54) → 55 → 59 (pot)</text>
+<text x='1034.0' y='420.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>PZEM 44   rij 12 → LV4/HV4 → 18, dupont I18 → RX</text>
+<text x='1034.0' y='438.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>PZEM 43   rij 11 → LV3/HV3 → 26, dupont F26 ← TX</text>
+<text x='1034.0' y='456.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rpm  41   dupont A9;  relais 42: dupont A10</text>
 <text x='1034.0' y='474.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>voeding   shifter LV 3V3 / HV 5V; CS5460A VD+ 3V3, VA+ 5V</text>
 <text x='1034.0' y='492.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>I2C       rij 13 SDA (GPIO3), rij 14 SCL (GPIO2), F-J (blauwe rondjes)</text>
 <text x='1034.0' y='510.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>CS5460A   RESET hoog (G30-E37, G45-E52), MODE laag (B31-B36,</text>
 <text x='1034.0' y='528.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>          B46-B51), PFMON hoog (A32-LI33, A47-LI47)</text>
 <text x='1034.0' y='546.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>          PZEM's 5V/GND en potmeter VCC/GND via dupont</text>
-<text x='1034.0' y='564.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rode kruisjes rij 4 en 8 (A-E): VBAT en GPIO38, nooit gebruiken</text>
-<text x='1034.0' y='602.0' font-size='15' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Opmerkingen</text>
-<text x='1034.0' y='624.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Stapelen mag: één poot per gaatje, geen poot in een rij van een</text>
-<text x='1034.0' y='642.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>ander net; poten onder het lijf van een andere draad zijn prima.</text>
-<text x='1034.0' y='660.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Volgorde: eerst de korte draden (J20-J18, I21-I26, J36/37, J51/52),</text>
-<text x='1034.0' y='678.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.</text>
-<text x='1034.0' y='696.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Toerental op GPIO40 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de</text>
-<text x='1034.0' y='714.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.</text>
-<text x='1034.0' y='732.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>A26/A27 en A41/A42: aansluitpunten spanningsmeting cap en gen (V−/V+);</text>
-<text x='1034.0' y='750.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>J41/J42 en J55/J56: aansluitpunten stroommeting cap en gen (I−/I+).</text>
-<text x='1034.0' y='768.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een</text>
-<text x='1034.0' y='786.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>module (gaatjes onder een draadlijf zie je aan de draad erover).</text>
-<text x='1034.0' y='804.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.</text>
-<text x='1034.0' y='822.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>I18 ligt vlak naast de rand van het display (omtrek geschat): past</text>
-<text x='1034.0' y='840.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>de dupontstekker niet, buig de pin of gebruik een haakse stekker.</text>
+<text x='1034.0' y='564.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>rood kruisje rij 4 (A-E): VBAT, nooit gebruiken</text>
+<text x='1034.0' y='582.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans Mono, Consolas, monospace'>firmware: pio run -e t-display-s3-amoled-ts -t upload</text>
+<text x='1034.0' y='620.0' font-size='15' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Opmerkingen</text>
+<text x='1034.0' y='642.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Stapelen mag: één poot per gaatje, geen poot in een rij van een</text>
+<text x='1034.0' y='660.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>ander net; poten onder het lijf van een andere draad zijn prima.</text>
+<text x='1034.0' y='678.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Volgorde: eerst de korte draden (J20-J18, I21-I26, J36/37, J51/52),</text>
+<text x='1034.0' y='696.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>dan de lange eroverheen; dupontstekkers alleen in vrije gaatjes.</text>
+<text x='1034.0' y='714.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Toerental op GPIO41 i.p.v. 12: aan de F-J-kant zijn rij 18 en 26 de</text>
+<text x='1034.0' y='732.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>enige vrije uitgangen, nodig voor de PZEM-lijnen. Kanaal 1/2 vrij.</text>
+<text x='1034.0' y='750.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>A26/A27 en A41/A42: aansluitpunten spanningsmeting cap en gen (V−/V+);</text>
+<text x='1034.0' y='768.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>J41/J42 en J55/J56: aansluitpunten stroommeting cap en gen (I−/I+).</text>
+<text x='1034.0' y='786.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Groene balken: groepen van 5 zonder poot; omcirkeld = niet onder een</text>
+<text x='1034.0' y='804.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>module (gaatjes onder een draadlijf zie je aan de draad erover).</text>
+<text x='1034.0' y='822.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Geen ADC-ingang: de systeemspanning komt uit CS5460A 'cap'.</text>
+<text x='1034.0' y='840.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>I18 ligt vlak naast de rand van het display (omtrek geschat): past</text>
+<text x='1034.0' y='858.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>de dupontstekker niet, buig de pin of gebruik een haakse stekker.</text>
 <text x='40.0' y='1880.0' font-size='10' text-anchor='start' font-weight='normal' fill='#999' font-family='DejaVu Sans, Arial, sans-serif'>gegenereerd door scripts/breadboard.py · GPLv3 of later</text>
 </svg>

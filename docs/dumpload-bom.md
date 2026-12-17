@@ -39,11 +39,19 @@ voorbeelden; een gelijkwaardig onderdeel is prima.
 | C1 | 4700 µF / 63 V | elco, laag-ESR | direct op de gelijkrichter |
 | D3 | TVS 47 V | 1.5KE47A | optioneel |
 
-## Overig
+## Breadboard en bedrading
 
-- Halve breadboard (30 rijen, 400 gaten, met twee rails aan elke kant) en
-  draadbruggen.
-- Bedrading vermogenspad (gelijkrichter, RL, D2, Q1): ~2,5 mm² voor 16 A.
-- Kort getwist draadpaar van de breadboard naar Q1 (gate via R7, source).
-- Voor de proef: een lampje (bv. 24 V / 5 W) in plaats van RL, en een
-  labvoeding tot ~35 V.
+| Aantal | Onderdeel | Voorbeeld / type | Opmerking |
+|--------|-----------|------------------|-----------|
+| 1 | halve breadboard | 400 gaten: 30 rijen a–j, twee rails aan elke kant (bv. BB400 of gelijkwaardig) | de opbouw gebruikt rij 1–30 en alle vier de rails |
+| 1 set | voorgevormde draadbruggen | assortiment 0,1"–2" (bv. 140-delige set) | korte bruggen naar de rails |
+| ~6 | flexibele jumperdraden (male-male) | 10–15 cm | voor de lange verbindingen schuin over de goot en naar de +12V-rail |
+| 2 | soepele draden | ~0,5 mm², rood en zwart | BUS+ en GND van de gelijkrichter naar de rails |
+| 1 | getwist draadpaar | ~0,5 mm², zo kort mogelijk | gate (via R7) en source naar Q1 op het koelprofiel |
+| – | vermogensdraad | ~2,5 mm² | gelijkrichter, RL, D2, Q1 (16 A) |
+
+## Voor de proef
+
+- Lampje als last i.p.v. RL, bv. 24 V / 5 W (gloeit bij 31 V wat feller, voor
+  een proef geen probleem).
+- Labvoeding tot ~35 V om de drempel af te stellen (zonder dynamo).

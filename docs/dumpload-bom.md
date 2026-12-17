@@ -41,7 +41,7 @@ voorbeelden; een gelijkwaardig onderdeel is prima.
 
 ## Overig
 
-- Breadboard (minstens 38 rijen; een halve van 30 is te kort) en
+- Halve breadboard (30 rijen, 400 gaten, met twee rails aan elke kant) en
   draadbruggen.
 - Bedrading vermogenspad (gelijkrichter, RL, D2, Q1): ~2,5 mm² voor 16 A.
 - Kort getwist draadpaar van de breadboard naar Q1 (gate via R7, source).

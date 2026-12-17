@@ -346,8 +346,9 @@ Onderdelenlijst: [dumpload-bom.md](dumpload-bom.md).
 
 ![Breadboard overspanningsbeveiliging](breadboard-dumpload.svg)
 
-Gemaakt met `scripts/breadboard_dumpload.py`; het script controleert dat de
-verbindingen op de breadboard precies de netten van het schema vormen.
+Past op een halve breadboard (30 rijen). Gemaakt met
+`scripts/breadboard_dumpload.py`; het script controleert dat de verbindingen
+op de breadboard precies de netten van het schema vormen.
 
 - Bovenste buitenrail = BUS+ (~31 V!), onderste buitenrail = +12 V uit Q2,
   beide binnenrails = GND (aan beide uiteinden doorverbonden).

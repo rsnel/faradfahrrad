@@ -25,7 +25,7 @@ RY = {"BUS": -3, "GNDT": -2, "GNDB": 12, "V12": 13}
 for i, r in enumerate(ROWS):
 	RY[r] = i if i < 5 else i + 1
 W = 1580
-H = Y0 + 23 * P
+H = Y0 + 25 * P
 
 out = []
 FONT = "font-family='DejaVu Sans, Arial, sans-serif'"
@@ -114,9 +114,16 @@ wire("d13", "d14", BLK)			# 1IN+ aan GND
 part("C4", "cer", {"1": "j13", "2": "GNDB13"}, "C4 100p", lab_dx=14)
 part("R6", "res", {"1": "h13", "2": "h15"}, "R6 6M8", lab_down=True)
 wire("j16", "V1216", ORA)
-part("C5", "cer", {"1": "g16", "2": "g17"}, "C5 100n", lab_dx=22)
-wire("j17", "GNDB17", BLK)
-wire("i15", "i20", YEL)			# 2OUT -> TC4420 IN
+part("C5", "cer", {"1": "V1214", "2": "GNDB14"}, "C5 100n", below=True)
+
+# ESP32: terugmelding (deler R10/R11 van de comparatoruitgang) en diode-OF
+part("R10", "res", {"1": "i15", "2": "i17"}, "R10 100k", lab_down=True)
+part("R11", "res", {"1": "h17", "2": "h22"}, "R11 33k", lab_up=True)
+part("X39", "ext", {"1": "j17"}, "ESP32 GPIO39\n(terugmelding)", dx=-60)
+part("D4", "diode", {"K": "g20", "A": "g15"}, "D4 BAT85", lab_up=True)
+part("D5", "diode", {"K": "i20", "A": "i18"}, "D5 BAT85", lab_down=True)
+part("X40", "ext", {"1": "j18"}, "ESP32 GPIO40\n(dump aan)", dx=60)
+part("R9", "res", {"1": "j20", "2": "GNDB20"}, "R9\n100k", side=1)
 
 # gate driver TC4420 (DIP-8, pin 1 linksonder)
 part("U3", "dip8", {"1": "f19", "2": "f20", "3": "f21", "4": "f22",
@@ -124,7 +131,7 @@ part("U3", "dip8", {"1": "f19", "2": "f20", "3": "f21", "4": "f22",
 wire("j19", "V1219", ORA)
 wire("j22", "GNDB22", BLK)
 wire("a22", "GNDT22", BLK)
-part("C6", "cer", {"1": "h19", "2": "h22"}, "C6 100n", lab_dx=48)
+part("C6", "cer", {"1": "V1221", "2": "GNDB21"}, "C6 100n", below=True)
 part("C7", "elco", {"+": "V1223", "-": "GNDB23"}, "C7 10µ", below=True)
 
 # MOSFET (proefopstelling) + gateweerstanden
@@ -143,11 +150,15 @@ EXPECT = {
 	"V12": {"Q2.E", "C2.+", "C3.1", "R2.1", "U1.8", "C5.1",
 		"U3.1", "U3.8", "C7.+", "C6.1"},
 	"GND": {"DZ1.A", "C2.-", "C3.2", "R4.2", "U1.4", "U1.3", "U2.A", "C4.2",
-		"C5.2", "U3.4", "U3.5", "C6.2", "C7.-", "R8.2", "Q1.S"},
+		"C5.2", "U3.4", "U3.5", "C6.2", "C7.-", "R8.2", "Q1.S",
+		"R9.2", "R11.2"},
 	"X": {"R3.2", "RV1.E1"},
 	"VS": {"RV1.W", "R4.1", "R6.1", "U1.5", "U1.2", "C4.1"},
 	"VREF": {"R2.2", "U2.K", "U1.6"},
-	"OUT": {"U1.7", "R6.2", "U3.2"},
+	"OUT": {"U1.7", "R6.2", "D4.A", "R10.1"},
+	"SENSE": {"R10.2", "R11.1", "X39.1"},
+	"ESP40": {"D5.A", "X40.1"},
+	"NIN": {"D4.K", "D5.K", "R9.1", "U3.2"},
 	"DRV": {"U3.6", "U3.7", "R7.1"},
 	"GATE": {"R7.2", "R8.1", "Q1.G"},
 	"NC1": {"U2.NC"}, "NC2": {"RV1.E2"}, "NC3": {"U1.1"},
@@ -269,7 +280,7 @@ for name, kind, pins, label, kw in parts:
 	pts = [hole(h) for h in hs]
 	cx = sum(p[0] for p in pts) / len(pts)
 	cy = sum(p[1] for p in pts) / len(pts)
-	if kind in ("res", "zener", "cer", "elco"):
+	if kind in ("res", "zener", "cer", "elco", "diode"):
 		(x1, y1), (x2, y2) = pts
 		ang = math.degrees(math.atan2(y2 - y1, x2 - x1))
 		dist = math.hypot(x2 - x1, y2 - y1)
@@ -286,6 +297,11 @@ for name, kind, pins, label, kw in parts:
 			  f"fill='#f2a64a' stroke='#a8661c'/>")
 			# band aan de kathodekant (pin K is eerste punt)
 			e(f"<rect x='{-L / 2 + 2}' y='-5' width='4' height='10' fill='#222'/>")
+		elif kind == "diode":
+			L = min(dist - 12, 28)
+			e(f"<rect x='{-L / 2}' y='-4' width='{L}' height='8' rx='3' "
+			  f"fill='#d9c7a0' stroke='#8a7550'/>")
+			e(f"<rect x='{-L / 2 + 2}' y='-4' width='3' height='8' fill='#222'/>")
 		elif kind == "cer":
 			e(f"<circle r='7' fill='#e6a23c' stroke='#9a6a1e'/>")
 		elif kind == "elco":
@@ -321,6 +337,12 @@ for name, kind, pins, label, kw in parts:
 			ly = cy - 12
 		text(lx, ly, label, 10, "middle" if (kind == "res" and abs(ang) < 30)
 		     else "start" if kind != "res" else "start")
+	elif kind == "ext":
+		hx, hy = pts[0]
+		ex, ey = hx + kw.get("dx", 0), by1 + 40
+		line(hx, hy, ex, ey, PUR, 3)
+		e(f"<circle cx='{hx}' cy='{hy}' r='4' fill='{PUR}' stroke='#000' stroke-width='0.8'/>")
+		text(ex, ey + 12, label, 10, "middle", PUR)
 	elif kind == "to92":
 		x1 = min(p[0] for p in pts) - 9
 		x2 = max(p[0] for p in pts) + 9
@@ -411,13 +433,15 @@ notes = [
 	"• Pinouts (benen naar beneden, platte kant naar je toe): MPSA42 = E B C; IRFB4110 = G D S. "
 	"LM4040 TO-92: pin 1 nc, 2 kathode, 3 anode (datasheet, onderaanzicht) – controleer vóór het insteken.",
 	"• RV1 als regelweerstand: alleen eind 1 en loper gebruikt, eind 2 los. Draaien = drempel 30,4–33 V.",
+	"• ESP32: rij 18 → GPIO40 (dump aan, via D5), rij 17 → GPIO39 (terugmelding, ~2,8 V als de comparator "
+	"ingrijpt). ESP32-GND via het sterpunt.",
 	"• Afstellen met labvoeding op BUS+/GND (zonder dynamo): RV1 zo draaien dat Q1 inschakelt bij 31,0 V; "
 	"afvallen rond 29 V.",
 	"• Voor de echte dumplast (16 A): Q1 op koelprofiel naast RL, gate (R7) en source met een kort getwist "
 	"draadpaar naar de breadboard; RL, D2, C1 en D3 met dikke draden op de gelijkrichter. Onderdelen: docs/dumpload-bom.md.",
 ]
 for i, n in enumerate(notes):
-	text(X0 - P, by1 + 60 + i * 18, n, 11, "start")
+	text(X0 - P, by1 + 90 + i * 18, n, 11, "start")
 
 e("</svg>")
 print("\n".join(out))

@@ -335,6 +335,20 @@ meetvertraging of een SSR (~1 ms) is dan te laat.
   bank: snelle shuntregelaar die de bus tussen 29 en 31 V houdt, zodat de
   omvormers heel blijven.
 
+- **ESP32 (eerder ingrijpen):** GPIO40 zet via D5 (BAT85) de dumplast aan,
+  naast de comparator via D4 (diode-OF op de ingang van de TC4420, R9 100k
+  houdt die laag als beide laag zijn). De hysterese van de comparator blijft
+  zo ongemoeid, en hangt of herstart de ESP32, dan blijft de hardware
+  gewoon werken. 3,3 V − ~0,25 V ≈ 3 V is ruim boven de 2,4 V van de
+  TC4420; de 11 V van de comparator komt door D5 niet bij de ESP32.
+- **Terugmelding:** R10/R11 (100k/33k) delen de comparatoruitgang naar
+  ~2,8 V voor GPIO39: hoog = de hardware grijpt in. Kost alleen stroom
+  terwijl de comparator hoog is.
+- **Firmware:** dumpt standaard vanaf 30,0 V tot onder 29,5 V (`dump at`,
+  zie README). In mode cv houdt de on-grid omvormer de spanning normaal al
+  op 28 V; de dumplast is voor als dat niet lukt. Ook de ESP32-GND moet
+  naar het sterpunt.
+
 Ruststroom (bus onder de drempel), samen ~0,25 mA (was ~13 mA met een gewone
 zenervoeding): R1/DZ1 ~60 µA, deler ~26 µA, LM4040 ~90 µA, TLC3702 ~18 µA,
 TC4420 ~55 µA. Een volle bank (42 F, ~30 V) loopt daardoor pas na ongeveer
@@ -360,6 +374,11 @@ op de breadboard precies de netten van het schema vormen.
   datasheet, onderaanzicht): controleer dit vóór het insteken.
 - RV1 wordt als regelweerstand gebruikt: alleen eind 1 en de loper, eind 2
   los.
+- C5, C6 (100n) en C7 (10µ) zitten tussen de +12V- en GND-rail, vlak bij de
+  IC's.
+- Twee draden naar de ESP32: rij 18 (onder) → GPIO40 (dump aan, via D5) en
+  rij 17 (onder) → GPIO39 (terugmelding). Op de AMOLED met touchscreen zijn
+  dat rij 8 en rij 3 aan de A-E-kant van het display.
 - Q1 staat er alleen voor een proef met een kleine last (lampje aan D). Voor
   de echte dumplast (16 A): Q1 op een koelprofiel naast RL, gate (via R7) en
   source met een kort getwist draadpaar naar de breadboard; RL, D2, C1 en D3

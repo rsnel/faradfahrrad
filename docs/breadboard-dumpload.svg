@@ -1,5 +1,5 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='1580' height='798' viewBox='0 0 1580 798'>
-<rect width='1580' height='798' fill='white'/>
+<svg xmlns='http://www.w3.org/2000/svg' width='1580' height='850' viewBox='0 0 1580 850'>
+<rect width='1580' height='850' fill='white'/>
 <text x='150.0' y='40.0' font-size='16' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Fa(hr)rad – overspanningsbeveiliging, stuurgedeelte op een halve breadboard</text>
 <text x='150.0' y='62.0' font-size='12' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Schema: docs/dumpload.svg. Bovenste buitenrail = BUS+ (~31 V!), onderste buitenrail = +12V uit Q2. Beide binnenrails = GND.</text>
 <rect x='118.8' y='96' width='858.0000000000001' height='468' rx='10' fill='#f3f1ea' stroke='#c9c4b5' stroke-width='2'/>
@@ -560,14 +560,65 @@
 <rect x='-19.0' y='-6' width='38.0' height='12' rx='5' fill='#e8cf9b' stroke='#9c8250'/>
 </g>
 <text x='514.0' y='430.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R6 6M8</text>
-<line x1='566.0' y1='382.0' x2='579.0' y2='382.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
-<circle cx='566' cy='382' r='3.5' fill='#8a8a8a'/>
-<line x1='592.0' y1='382.0' x2='579.0' y2='382.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
-<circle cx='592' cy='382' r='3.5' fill='#8a8a8a'/>
-<g transform='translate(579.0,382.0) rotate(0.0)'>
+<line x1='514.0' y1='538.0' x2='514.0' y2='525.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='514' cy='538' r='3.5' fill='#8a8a8a'/>
+<line x1='514.0' y1='512.0' x2='514.0' y2='525.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='514' cy='512' r='3.5' fill='#8a8a8a'/>
+<g transform='translate(514.0,525.0) rotate(-90.0)'>
 <circle r='7' fill='#e6a23c' stroke='#9a6a1e'/>
 </g>
-<text x='601.0' y='386.0' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C5 100n</text>
+<text x='514.0' y='553.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C5 100n</text>
+<line x1='540.0' y1='434.0' x2='566.0' y2='434.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='540' cy='434' r='3.5' fill='#8a8a8a'/>
+<line x1='592.0' y1='434.0' x2='566.0' y2='434.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='592' cy='434' r='3.5' fill='#8a8a8a'/>
+<g transform='translate(566.0,434.0) rotate(0.0)'>
+<rect x='-19.0' y='-6' width='38.0' height='12' rx='5' fill='#e8cf9b' stroke='#9c8250'/>
+</g>
+<text x='566.0' y='456.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R10 100k</text>
+<line x1='592.0' y1='408.0' x2='657.0' y2='408.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='592' cy='408' r='3.5' fill='#8a8a8a'/>
+<line x1='722.0' y1='408.0' x2='657.0' y2='408.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='722' cy='408' r='3.5' fill='#8a8a8a'/>
+<g transform='translate(657.0,408.0) rotate(0.0)'>
+<rect x='-22.0' y='-6' width='44' height='12' rx='5' fill='#e8cf9b' stroke='#9c8250'/>
+</g>
+<text x='657.0' y='396.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R11 33k</text>
+<line x1='592.0' y1='460.0' x2='532.0' y2='604.0' stroke='#7b4fc4' stroke-width='3' stroke-linecap='round'/>
+<circle cx='592' cy='460' r='4' fill='#7b4fc4' stroke='#000' stroke-width='0.8'/>
+<text x='532.0' y='616.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#7b4fc4' font-family='DejaVu Sans, Arial, sans-serif'>ESP32 GPIO39</text>
+<text x='532.0' y='628.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#7b4fc4' font-family='DejaVu Sans, Arial, sans-serif'>(terugmelding)</text>
+<line x1='670.0' y1='382.0' x2='605.0' y2='382.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='670' cy='382' r='3.5' fill='#8a8a8a'/>
+<line x1='540.0' y1='382.0' x2='605.0' y2='382.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='540' cy='382' r='3.5' fill='#8a8a8a'/>
+<g transform='translate(605.0,382.0) rotate(180.0)'>
+<rect x='-14.0' y='-4' width='28' height='8' rx='3' fill='#d9c7a0' stroke='#8a7550'/>
+<rect x='-12.0' y='-4' width='3' height='8' fill='#222'/>
+</g>
+<text x='639.0' y='370.0' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D4 BAT85</text>
+<line x1='670.0' y1='434.0' x2='644.0' y2='434.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='670' cy='434' r='3.5' fill='#8a8a8a'/>
+<line x1='618.0' y1='434.0' x2='644.0' y2='434.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='618' cy='434' r='3.5' fill='#8a8a8a'/>
+<g transform='translate(644.0,434.0) rotate(180.0)'>
+<rect x='-14.0' y='-4' width='28' height='8' rx='3' fill='#d9c7a0' stroke='#8a7550'/>
+<rect x='-12.0' y='-4' width='3' height='8' fill='#222'/>
+</g>
+<text x='678.0' y='438.0' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D5 BAT85</text>
+<line x1='618.0' y1='460.0' x2='678.0' y2='604.0' stroke='#7b4fc4' stroke-width='3' stroke-linecap='round'/>
+<circle cx='618' cy='460' r='4' fill='#7b4fc4' stroke='#000' stroke-width='0.8'/>
+<text x='678.0' y='616.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#7b4fc4' font-family='DejaVu Sans, Arial, sans-serif'>ESP32 GPIO40</text>
+<text x='678.0' y='628.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#7b4fc4' font-family='DejaVu Sans, Arial, sans-serif'>(dump aan)</text>
+<line x1='670.0' y1='460.0' x2='670.0' y2='486.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='670' cy='460' r='3.5' fill='#8a8a8a'/>
+<line x1='670.0' y1='512.0' x2='670.0' y2='486.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='670' cy='512' r='3.5' fill='#8a8a8a'/>
+<g transform='translate(670.0,486.0) rotate(90.0)'>
+<rect x='-19.0' y='-6' width='38.0' height='12' rx='5' fill='#e8cf9b' stroke='#9c8250'/>
+</g>
+<text x='700.0' y='486.0' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R9</text>
+<text x='700.0' y='498.0' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100k</text>
 <rect x='634' y='306' width='98' height='48' rx='3' fill='#222'/>
 <circle cx='642' cy='330.0' r='5' fill='#555'/>
 <rect x='640' y='352' width='8' height='8' fill='#c0c0c0'/>
@@ -587,14 +638,14 @@
 <rect x='640' y='300' width='8' height='8' fill='#c0c0c0'/>
 <text x='644.0' y='294.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#000' font-family='DejaVu Sans, Arial, sans-serif'>8</text>
 <text x='683.0' y='334.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#fff' font-family='DejaVu Sans, Arial, sans-serif'>U3 TC4420</text>
-<line x1='644.0' y1='408.0' x2='683.0' y2='408.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
-<circle cx='644' cy='408' r='3.5' fill='#8a8a8a'/>
-<line x1='722.0' y1='408.0' x2='683.0' y2='408.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
-<circle cx='722' cy='408' r='3.5' fill='#8a8a8a'/>
-<g transform='translate(683.0,408.0) rotate(0.0)'>
+<line x1='696.0' y1='538.0' x2='696.0' y2='525.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='696' cy='538' r='3.5' fill='#8a8a8a'/>
+<line x1='696.0' y1='512.0' x2='696.0' y2='525.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
+<circle cx='696' cy='512' r='3.5' fill='#8a8a8a'/>
+<g transform='translate(696.0,525.0) rotate(-90.0)'>
 <circle r='7' fill='#e6a23c' stroke='#9a6a1e'/>
 </g>
-<text x='731.0' y='412.0' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C6 100n</text>
+<text x='696.0' y='553.0' font-size='10' text-anchor='middle' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C6 100n</text>
 <line x1='748.0' y1='538.0' x2='748.0' y2='525.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
 <circle cx='748' cy='538' r='3.5' fill='#8a8a8a'/>
 <line x1='748.0' y1='512.0' x2='748.0' y2='525.0' stroke='#8a8a8a' stroke-width='2' stroke-linecap='round'/>
@@ -661,12 +712,6 @@
 <line x1='566.0' y1='460.0' x2='566.0' y2='538.0' stroke='#f57c00' stroke-width='4' stroke-linecap='round'/>
 <circle cx='566' cy='460' r='4' fill='#f57c00' stroke='#000' stroke-width='0.8'/>
 <circle cx='566' cy='538' r='4' fill='#f57c00' stroke='#000' stroke-width='0.8'/>
-<line x1='592.0' y1='460.0' x2='592.0' y2='512.0' stroke='#222' stroke-width='4' stroke-linecap='round'/>
-<circle cx='592' cy='460' r='4' fill='#222' stroke='#000' stroke-width='0.8'/>
-<circle cx='592' cy='512' r='4' fill='#222' stroke='#000' stroke-width='0.8'/>
-<line x1='540.0' y1='434.0' x2='670.0' y2='434.0' stroke='#e0b400' stroke-width='4' stroke-linecap='round'/>
-<circle cx='540' cy='434' r='4' fill='#e0b400' stroke='#000' stroke-width='0.8'/>
-<circle cx='670' cy='434' r='4' fill='#e0b400' stroke='#000' stroke-width='0.8'/>
 <line x1='644.0' y1='460.0' x2='644.0' y2='538.0' stroke='#f57c00' stroke-width='4' stroke-linecap='round'/>
 <circle cx='644' cy='460' r='4' fill='#f57c00' stroke='#000' stroke-width='0.8'/>
 <circle cx='644' cy='538' r='4' fill='#f57c00' stroke='#000' stroke-width='0.8'/>
@@ -690,9 +735,10 @@
 <text x='1010.8' y='204.0' font-size='10' text-anchor='start' font-weight='normal' fill='#7b4fc4' font-family='DejaVu Sans, Arial, sans-serif'>D (tab) → dumplast RL (−);</text>
 <text x='1010.8' y='216.0' font-size='10' text-anchor='start' font-weight='normal' fill='#7b4fc4' font-family='DejaVu Sans, Arial, sans-serif'>RL (+) en D2 aan BUS+.</text>
 <text x='1010.8' y='228.0' font-size='10' text-anchor='start' font-weight='normal' fill='#7b4fc4' font-family='DejaVu Sans, Arial, sans-serif'>Proef: lampje i.p.v. RL</text>
-<text x='124.0' y='624.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• U1 TLC3702 zit gedraaid (pin 1 rechtsboven, inkeping rechts). Gebruikt: helft 2 (pin 5 IN+, 6 IN−, 7 OUT); ongebruikte helft 1: pin 3 aan GND, pin 2 aan VS, pin 1 los.</text>
-<text x='124.0' y='642.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• Pinouts (benen naar beneden, platte kant naar je toe): MPSA42 = E B C; IRFB4110 = G D S. LM4040 TO-92: pin 1 nc, 2 kathode, 3 anode (datasheet, onderaanzicht) – controleer vóór het insteken.</text>
-<text x='124.0' y='660.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• RV1 als regelweerstand: alleen eind 1 en loper gebruikt, eind 2 los. Draaien = drempel 30,4–33 V.</text>
-<text x='124.0' y='678.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• Afstellen met labvoeding op BUS+/GND (zonder dynamo): RV1 zo draaien dat Q1 inschakelt bij 31,0 V; afvallen rond 29 V.</text>
-<text x='124.0' y='696.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• Voor de echte dumplast (16 A): Q1 op koelprofiel naast RL, gate (R7) en source met een kort getwist draadpaar naar de breadboard; RL, D2, C1 en D3 met dikke draden op de gelijkrichter. Onderdelen: docs/dumpload-bom.md.</text>
+<text x='124.0' y='654.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• U1 TLC3702 zit gedraaid (pin 1 rechtsboven, inkeping rechts). Gebruikt: helft 2 (pin 5 IN+, 6 IN−, 7 OUT); ongebruikte helft 1: pin 3 aan GND, pin 2 aan VS, pin 1 los.</text>
+<text x='124.0' y='672.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• Pinouts (benen naar beneden, platte kant naar je toe): MPSA42 = E B C; IRFB4110 = G D S. LM4040 TO-92: pin 1 nc, 2 kathode, 3 anode (datasheet, onderaanzicht) – controleer vóór het insteken.</text>
+<text x='124.0' y='690.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• RV1 als regelweerstand: alleen eind 1 en loper gebruikt, eind 2 los. Draaien = drempel 30,4–33 V.</text>
+<text x='124.0' y='708.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• ESP32: rij 18 → GPIO40 (dump aan, via D5), rij 17 → GPIO39 (terugmelding, ~2,8 V als de comparator ingrijpt). ESP32-GND via het sterpunt.</text>
+<text x='124.0' y='726.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• Afstellen met labvoeding op BUS+/GND (zonder dynamo): RV1 zo draaien dat Q1 inschakelt bij 31,0 V; afvallen rond 29 V.</text>
+<text x='124.0' y='744.0' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>• Voor de echte dumplast (16 A): Q1 op koelprofiel naast RL, gate (R7) en source met een kort getwist draadpaar naar de breadboard; RL, D2, C1 en D3 met dikke draden op de gelijkrichter. Onderdelen: docs/dumpload-bom.md.</text>
 </svg>

@@ -28,9 +28,9 @@ with schemdraw.Drawing(file=uit, show=False) as d:
 
     # --- bus+ ingang, buffer-C en TVS ---
     d.add(elm.Dot(open=True).at((0, TOP)).label('gelijkrichter +\n(vóór alles wat\nde bank kan\nloskoppelen)', loc='left'))
-    d.add(elm.Line().at((0, TOP)).to((35.5, TOP)))
+    d.add(elm.Line().at((0, TOP)).to((40.5, TOP)))
     d.add(elm.Dot(open=True).at((0, GND)).label('gelijkrichter −', loc='left'))
-    d.add(elm.Line().at((0, GND)).to((35.5, GND)))
+    d.add(elm.Line().at((0, GND)).to((40.5, GND)))
 
     d.add(elm.Dot().at((2, TOP)))
     d.add(elm.Capacitor(polar=True).at((2, TOP)).down().toy(GND)
@@ -107,10 +107,30 @@ with schemdraw.Drawing(file=uit, show=False) as d:
     d.add(elm.Resistor().right().tox(pu.center[0]).label('R6 6M8 (hysterese)', loc='bottom'))
     d.add(elm.Line().up().toy(pu.center[1]))
 
+    # --- terugmelding naar de ESP32: deler 100k/33k van de comparatoruitgang ---
+    px, py = pu.center
+    RBY = 3.4
+    d.add(elm.Dot().at((px, RBY)))
+    d.add(elm.Resistor().at((px, RBY)).right().length(1.6).label('R10\n100k', loc='top', fontsize=9))
+    sn = d.add(elm.Dot())
+    d.add(elm.Resistor().at(sn.center).down().length(1.4).label('R11\n33k', loc='top', fontsize=9))
+    d.add(elm.Ground())
+    d.add(elm.Line().at(sn.center).right().length(1.5))
+    d.add(elm.Dot(open=True).label('ESP32\nGPIO39\n(terugmelding)', loc='bottom', fontsize=8))
+
+    # --- diode-OF: comparator of ESP32 zet de dumplast aan ---
+    d.add(elm.Schottky().at(pu.center).right().length(4.5).label('D4 BAT85', loc='top', fontsize=9))
+    nin = d.add(elm.Dot())
+    nx, ny = nin.center
+    d.add(elm.Resistor().at(nin.center).down().length(2.0).label('R9\n100k', loc='top', fontsize=9))
+    d.add(elm.Ground())
+    d.add(elm.Schottky().at((nx, ny + 2.4)).down().toy(ny).label('D5\nBAT85', loc='bottom', fontsize=9))
+    d.add(elm.Dot(open=True).at((nx, ny + 2.4)).label('ESP32 GPIO40\n(dump aan)', loc='top', fontsize=9))
+
     # --- gate driver ---
-    drv = d.add(logic.Buf().at((pu.center[0] + 1.2, pu.center[1])).anchor('in1').right()
+    drv = d.add(logic.Buf().at((nx + 1.2, ny)).anchor('in1').right()
                 .label('U3 TC4420\n(VDD = 12V)', loc='bottom', ofst=(0, -0.2), fontsize=9))
-    d.add(elm.Line().at(pu.center).to(drv.in1))
+    d.add(elm.Line().at(nin.center).to(drv.in1))
     d.add(elm.Resistor().at(drv.out).right().length(2).label('R7 10Ω', loc='top'))
     gate = d.add(elm.Dot())
 
@@ -132,10 +152,10 @@ with schemdraw.Drawing(file=uit, show=False) as d:
     d.add(elm.Line().at(dn.center).right().length(2.2))
     d.add(elm.Schottky().up().toy(TOP).label('D2\nMBR20100', loc='bottom'))
     d.add(elm.Line().left().tox(xd))
-    d.add(elm.Line().at((xd + 2.2, TOP)).to((35.5, TOP)))
-    d.add(elm.Line().at((30, GND)).to((35.5, GND)))
-    d.add(elm.Dot(open=True).at((35.5, TOP)).label('naar bank /\nomvormers', loc='right'))
-    d.add(elm.Dot(open=True).at((35.5, GND)))
+    d.add(elm.Line().at((xd + 2.2, TOP)).to((40.5, TOP)))
+    d.add(elm.Line().at((30, GND)).to((40.5, GND)))
+    d.add(elm.Dot(open=True).at((40.5, TOP)).label('naar bank /\nomvormers', loc='right'))
+    d.add(elm.Dot(open=True).at((40.5, GND)))
 
     d.add(elm.Label().at((0, -2.2)).label(
         'Fa(hr)rad overspanningsbeveiliging (laag verbruik, ~0,25 mA in rust): aan bij ~31 V, uit bij ~29 V '
@@ -146,4 +166,7 @@ with schemdraw.Drawing(file=uit, show=False) as d:
     d.add(elm.Label().at((0, -3.8)).label(
         'Ontkoppeling U3: 100n + 10µ. C1, D3, RL, D2 en Q1 met dikke draden op het vermogenspad, '
         'Q1 op koelprofiel. BOM: docs/dumpload-bom.md.', loc='right', halign='left'))
+    d.add(elm.Label().at((0, -4.6)).label(
+        'ESP32: GPIO40 hoog = dumplast aan (via D5, naast de comparator). GPIO39 leest de comparator: '
+        'hoog (~2,8 V) = de hardware grijpt in. R9 houdt de driver uit als beide laag zijn. GND gedeeld (sterpunt).', loc='right', halign='left'))
 print('geschreven:', uit)

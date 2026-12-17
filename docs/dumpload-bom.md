@@ -22,6 +22,10 @@ voorbeelden; een gelijkwaardig onderdeel is prima.
 | R6 | 6,8 MΩ | metaalfilm 0,25 W | axiaal | hysterese |
 | R7 | 10 Ω | metaalfilm 0,25 W | axiaal | gateweerstand |
 | R8 | 10 kΩ | metaalfilm 0,25 W | axiaal | gate-pulldown |
+| R9 | 100 kΩ | metaalfilm 0,25 W | axiaal | pulldown driveringang |
+| R10 | 100 kΩ | metaalfilm 0,25 W | axiaal | terugmelding naar GPIO39 |
+| R11 | 33 kΩ | metaalfilm 0,25 W | axiaal | terugmelding naar GPIO39 |
+| D4, D5 | Schottky 30 V | BAT85 (2×) | DO-34/DO-35 | diode-OF comparator / ESP32 |
 | C2 | 10 µF / 25 V | elco | radiaal | +12 V |
 | C3 | 100 nF | keramisch X7R | radiaal | +12 V |
 | C4 | 100 pF | keramisch C0G | radiaal | filter op IN+ |
@@ -47,6 +51,7 @@ voorbeelden; een gelijkwaardig onderdeel is prima.
 | 1 set | voorgevormde draadbruggen | assortiment 0,1"–2" (bv. 140-delige set) | korte bruggen naar de rails |
 | ~6 | flexibele jumperdraden (male-male) | 10–15 cm | voor de lange verbindingen schuin over de goot en naar de +12V-rail |
 | 2 | soepele draden | ~0,5 mm², rood en zwart | BUS+ en GND van de gelijkrichter naar de rails |
+| 2 | jumperdraden (male-male of male-female) | lengte naar de ESP32 | rij 18 → GPIO40, rij 17 → GPIO39 |
 | 1 | getwist draadpaar | ~0,5 mm², zo kort mogelijk | gate (via R7) en source naar Q1 op het koelprofiel |
 | – | vermogensdraad | ~2,5 mm² | gelijkrichter, RL, D2, Q1 (16 A) |
 

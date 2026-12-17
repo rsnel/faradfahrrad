@@ -2,7 +2,7 @@
 # Tekent docs/dumpload.svg: snelle overspanningsbeveiliging (shuntregelaar)
 # voor de gelijkrichteruitgang van de Fa(hr)rad.
 #
-# Werking: TLV1701 vergelijkt bus/12,4 met een LM4040 (2,500 V). Boven ~31 V
+# Werking: ½TLC3702 vergelijkt bus/12,4 met een LM4040 (2,500 V). Boven ~31 V
 # wordt de uitgang hoog, de TC4420 zet de IRFB4110 aan en de dumplast trekt
 # de bus omlaag. Met 6M8 terugkoppeling valt hij pas af onder ~29 V.
 # Voeding: zener + emittervolger, alles samen ~0,4 mA ruststroom.
@@ -90,15 +90,16 @@ with schemdraw.Drawing(file=uit, show=False) as d:
 
     # --- comparator ---
     op = d.add(elm.Opamp(leads=True).at((22, VSY)).anchor('in2').right()
-               .label('U1 TLV1701\n(open collector,\nV+ = 12V)', loc='top', ofst=(0, 0.6), fontsize=9))
+               .label('U1 ½TLC3702\n(push-pull,\nVDD = 12V)', loc='top', ofst=(0, 0.6), fontsize=9))
     d.add(elm.Line().at(vs_xy).to(op.in2))
     d.add(elm.Wire('-|').at(vr_xy).to((op.in1[0] - 0.8, op.in1[1])))
     d.add(elm.Line().to(op.in1))
     out = op.out
+    d.add(elm.Label().at((op.in1[0] + 0.15, op.in1[1] + 0.25)).label('6', fontsize=8, halign='left'))
+    d.add(elm.Label().at((op.in2[0] + 0.15, op.in2[1] - 0.25)).label('5', fontsize=8, halign='left'))
+    d.add(elm.Label().at((out[0] + 0.25, out[1] + 0.25)).label('7', fontsize=8))
     d.add(elm.Line().at(out).right().length(0.8))
     pu = d.add(elm.Dot())
-    d.add(elm.Resistor().at(pu.center).up().length(3).label('R5\n100k', loc='bottom'))
-    d.add(elm.Vdd().label('+12V'))
     # terugkoppeling naar + (hysterese)
     fbx = 17.3
     d.add(elm.Dot().at((fbx, VSY)))
@@ -137,9 +138,12 @@ with schemdraw.Drawing(file=uit, show=False) as d:
     d.add(elm.Dot(open=True).at((35.5, GND)))
 
     d.add(elm.Label().at((0, -2.2)).label(
-        'Fa(hr)rad overspanningsbeveiliging (laag verbruik, ~0,4 mA in rust): aan bij ~31 V, uit bij ~29 V '
+        'Fa(hr)rad overspanningsbeveiliging (laag verbruik, ~0,25 mA in rust): aan bij ~31 V, uit bij ~29 V '
         '(RV1: 30,4–33 V). Reactie ~1 µs, ook als de condensatorbank wegvalt.', loc='right', halign='left'))
     d.add(elm.Label().at((0, -3.0)).label(
-        'Ontkoppeling: 100n bij U1 en U3 (U3 ook 10µ). C1, D3, RL, D2 en Q1 met dikke draden op het vermogenspad, '
-        'Q1 op koelprofiel. Pinouts: zie docs/hardware.md.', loc='right', halign='left'))
+        'U1 = tweede helft van TLC3702 (pin 5/6/7, VDD pin 8, GND pin 4). Ongebruikte helft: 1IN+ (3) aan GND, '
+        '1IN− (2) aan VS, 1OUT (1) los. 100n (C5) bij pin 8.', loc='right', halign='left'))
+    d.add(elm.Label().at((0, -3.8)).label(
+        'Ontkoppeling U3: 100n + 10µ. C1, D3, RL, D2 en Q1 met dikke draden op het vermogenspad, '
+        'Q1 op koelprofiel. BOM: docs/dumpload-bom.md.', loc='right', halign='left'))
 print('geschreven:', uit)

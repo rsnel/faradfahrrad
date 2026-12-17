@@ -313,10 +313,15 @@ meetvertraging of een SSR (~1 ms) is dan te laat.
 - **Voeding (laag verbruik):** R1 (220k) houdt DZ1 (12 V) op ~60 µA; Q2
   (MPSA42, 300 V) is een emittervolger die alleen levert wat de schakeling
   vraagt, ~11,4 V. Werkt tot ver boven 80 V op de bus.
-- **Drempel:** TLV1701 (2,2–36 V, 55 µA, open collector) vergelijkt de deler
-  (R3 + RV1 / R4, ≈ 1:12,4, ~26 µA) met een LM4040-2.5 (min. 60 µA, hier
-  ~90 µA via R2). Aan bij ~31 V, met RV1 instelbaar van 30,4 tot 33 V.
-- **Hysterese:** R6 (6M8) met pull-up R5 (100k) geeft ~2 V: uit bij ~29 V.
+- **Drempel:** een helft van een TLC3702 (DIP-8, push-pull, 3–16 V, ~9 µA
+  per helft) vergelijkt de deler (R3 + RV1 / R4, ≈ 1:12,4, ~26 µA) met een
+  LM4040-2.5 (min. 60 µA, hier ~90 µA via R2). Aan bij ~31 V, met RV1
+  instelbaar van 30,4 tot 33 V. De TLC3702 hangt aan de +12 V-rail, niet aan
+  de bus: die blijft ook bij 80 V op de bus onder ~12 V.
+- **Ongebruikte helft:** 1IN+ (pin 3) aan GND, 1IN− (pin 2) aan VS, 1OUT
+  (pin 1) los; zo ligt de uitgang vast op laag.
+- **Hysterese:** R6 (6M8) van de push-pull-uitgang naar IN+ geeft ~2 V: uit
+  bij ~29 V.
   Zonder hysterese komt de MOSFET half in geleiding en verstookt hij het
   vermogen zelf.
 - **Schakelen:** TC4420 geeft flanken van ~50 ns, zodat Q1 ook bij een paar
@@ -330,10 +335,12 @@ meetvertraging of een SSR (~1 ms) is dan te laat.
   bank: snelle shuntregelaar die de bus tussen 29 en 31 V houdt, zodat de
   omvormers heel blijven.
 
-Ruststroom (bus onder de drempel), samen ~0,4 mA (was ~13 mA met een gewone
-zenervoeding): R1/DZ1 ~60 µA, deler ~26 µA, LM4040 ~90 µA, TLV1701 ~55 µA,
-pull-up R5 ~115 µA, TC4420 ~55 µA. Een volle bank (42 F, ~30 V) loopt daardoor
-pas na ongeveer een maand leeg.
+Ruststroom (bus onder de drempel), samen ~0,25 mA (was ~13 mA met een gewone
+zenervoeding): R1/DZ1 ~60 µA, deler ~26 µA, LM4040 ~90 µA, TLC3702 ~18 µA,
+TC4420 ~55 µA. Een volle bank (42 F, ~30 V) loopt daardoor pas na ongeveer
+twee maanden leeg.
+
+Onderdelenlijst: [dumpload-bom.md](dumpload-bom.md).
 
 ### Breadboard
 
@@ -344,10 +351,9 @@ verbindingen op de breadboard precies de netten van het schema vormen.
 
 - Bovenste buitenrail = BUS+ (~31 V!), onderste buitenrail = +12 V uit Q2,
   beide binnenrails = GND (aan beide uiteinden doorverbonden).
-- De TLV1701 bestaat alleen als SMD (SOT-23-5): solderen op een
-  SOT23-6→DIP-adapter. Chippin 1–3 op pad 1–3, chippin 4 (OUT) op pad 4,
-  chippin 5 (V+) op pad 6; pad 5 blijft vrij. De adapter zit gedraaid op de
-  breadboard (pad 1 rechtsboven).
+- U1 (TLC3702) zit gedraaid: pin 1 rechtsboven, inkeping rechts. Pinout:
+  1 1OUT, 2 1IN−, 3 1IN+, 4 GND, 5 2IN+, 6 2IN−, 7 2OUT, 8 VDD. Gebruikt
+  wordt helft 2 (pin 5/6/7), aan de onderkant bij de +12 V-rail.
 - Pinouts (benen naar beneden, platte kant naar je toe): MPSA42 = E B C,
   IRFB4110 = G D S. LM4040 in TO-92: pin 1 nc, 2 kathode, 3 anode (volgens de
   datasheet, onderaanzicht): controleer dit vóór het insteken.

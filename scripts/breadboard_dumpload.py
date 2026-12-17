@@ -43,7 +43,7 @@ def text(x, y, s, size=11, anchor="middle", color="#111", weight="normal"):
 	for i, line in enumerate(s.split("\n")):
 		e(f"<text x='{x:.1f}' y='{y + i * (size + 2):.1f}' font-size='{size}' "
 		  f"text-anchor='{anchor}' font-weight='{weight}' fill='{color}' "
-		  f"stroke='#f3f1ea' stroke-width='3' paint-order='stroke' {FONT}>"
+		  f"{FONT}>"
 		  f"{esc(line)}</text>")
 
 
@@ -96,25 +96,27 @@ wire("a10", "BUS10", RED)
 part("R3", "res", {"1": "b10", "2": "b15"}, "R3 1M1")
 part("RV1", "trim", {"E1": "d15", "W": "d16", "E2": "d17"}, "RV1 100k")
 part("R4", "res", {"1": "a16", "2": "GNDT16"}, "R4\n100k", side=1)
-wire("c16", "c25", GRN)			# VS -> IN+
-part("R6", "res", {"1": "e16", "2": "h23"}, "R6 6M8")
+wire("c16", "c26", GRN)			# VS -> 1IN- (ongebruikte helft)
+wire("e16", "g24", GRN)			# VS -> 2IN+
 
-# referentie
-wire("e20", "V1220", ORA)
-part("R2", "res", {"1": "a20", "2": "a23"}, "R2 100k", lab_up=True)
-part("U2", "to92", {"NC": "b22", "K": "b23", "A": "b24"}, "U2 LM4040-2.5", lab_right=True)
+# referentie (onderste helft)
+wire("j16", "V1216", ORA)
+part("R2", "res", {"1": "g16", "2": "g19"}, "R2 100k", lab_up=True)
+part("U2", "to92", {"NC": "h18", "K": "h19", "A": "h20"}, "U2 LM4040-2.5", lab_left=True)
+wire("j20", "GNDB20", BLK)
+wire("i19", "i25", BLU)			# VREF -> 2IN-
+
+# comparator TLC3702 (DIP-8, gedraaid: pin 1 rechtsboven); helft 2 gebruikt
+part("U1", "dip8", {"1": "e27", "2": "e26", "3": "e25", "4": "e24",
+	"5": "f24", "6": "f25", "7": "f26", "8": "f27"}, "U1 TLC3702", notch="right")
 wire("a24", "GNDT24", BLK)
-
-# comparator op SOT23-6-adapter (pads 1..6, gedraaid: pad 1 rechtsboven)
-part("U1", "adapter", {"IN+": "e25", "GND": "e24", "IN-": "e23",
-	"OUT": "f23", "nc": "f24", "V+": "f25"}, "U1 TLV1701")
-wire("a26", "GNDT26", BLK)
-part("C4", "cer", {"1": "d25", "2": "d26"}, "C4 100p", lab_dx=18)
-wire("j25", "V1225", ORA)
-wire("j26", "GNDB26", BLK)
-part("C5", "cer", {"1": "h25", "2": "h26"}, "C5\n100n", lab_dx=20)
-part("R5", "res", {"1": "g23", "2": "g25"}, "R5 100k", lab_down=True)
-wire("i23", "i30", YEL)			# OUT -> TC4420 IN
+wire("d24", "d25", BLK)			# 1IN+ aan GND
+part("C4", "cer", {"1": "j24", "2": "GNDB24"}, "C4 100p", lab_dx=-66)
+part("R6", "res", {"1": "h24", "2": "h26"}, "R6 6M8", lab_left=True)
+wire("j27", "V1227", ORA)
+part("C5", "cer", {"1": "g27", "2": "g28"}, "C5 100n", lab_dx=22)
+wire("j28", "GNDB28", BLK)
+wire("i26", "i30", YEL)			# 2OUT -> TC4420 IN
 
 # gate driver TC4420 (DIP-8, pin 1 linksonder)
 part("U3", "dip8", {"1": "f29", "2": "f30", "3": "f31", "4": "f32",
@@ -123,12 +125,12 @@ wire("j29", "V1229", ORA)
 wire("j32", "GNDB32", BLK)
 wire("a32", "GNDT32", BLK)
 part("C6", "cer", {"1": "h29", "2": "h32"}, "C6 100n", lab_dx=48)
-part("C7", "elco", {"+": "V1227", "-": "GNDB27"}, "C7 10µ", below=True)
+part("C7", "elco", {"+": "V1234", "-": "GNDB34"}, "C7 10µ", below=True)
 
 # MOSFET (proefopstelling) + gateweerstanden
 part("R7", "res", {"1": "b31", "2": "b35"}, "R7 10Ω")
 part("Q1", "to220", {"G": "d35", "D": "d36", "S": "d37"}, "Q1 IRFB4110")
-part("R8", "res", {"1": "c35", "2": "c37"}, "R8 10k", lab_right=True)
+part("R8", "res", {"1": "c35", "2": "c37"}, "R8 10k", lab_left=True)
 wire("a37", "GNDT37", BLK)
 
 # beide GND-rails verbinden
@@ -139,22 +141,20 @@ wire("GNDT39", "GNDB39", BLK)
 EXPECT = {
 	"BUS": {"R1.1", "Q2.C", "R3.1"},
 	"ZN": {"R1.2", "DZ1.K", "Q2.B"},
-	"V12": {"Q2.E", "C2.+", "C3.1", "R2.1", "U1.V+", "R5.2", "C5.1",
-		"U3.1", "U3.8", "C7.+"},
-	"GND": {"DZ1.A", "C2.-", "C3.2", "R4.2", "U1.GND", "U2.A", "C4.2",
+	"V12": {"Q2.E", "C2.+", "C3.1", "R2.1", "U1.8", "C5.1",
+		"U3.1", "U3.8", "C7.+", "C6.1"},
+	"GND": {"DZ1.A", "C2.-", "C3.2", "R4.2", "U1.4", "U1.3", "U2.A", "C4.2",
 		"C5.2", "U3.4", "U3.5", "C6.2", "C7.-", "R8.2", "Q1.S"},
 	"X": {"R3.2", "RV1.E1"},
-	"VS": {"RV1.W", "R4.1", "R6.1", "U1.IN+", "C4.1"},
-	"VREF": {"R2.2", "U2.K", "U1.IN-"},
-	"OUT": {"U1.OUT", "R5.1", "R6.2", "U3.2"},
+	"VS": {"RV1.W", "R4.1", "R6.1", "U1.5", "U1.2", "C4.1"},
+	"VREF": {"R2.2", "U2.K", "U1.6"},
+	"OUT": {"U1.7", "R6.2", "U3.2"},
 	"DRV": {"U3.6", "U3.7", "R7.1"},
 	"GATE": {"R7.2", "R8.1", "Q1.G"},
-	"NC1": {"U2.NC"}, "NC2": {"RV1.E2"}, "NC3": {"U1.nc"},
+	"NC1": {"U2.NC"}, "NC2": {"RV1.E2"}, "NC3": {"U1.1"},
 	"NC4": {"U3.3"}, "NC5": {"Q1.D"},
 }
-# U3.1 en U3.8 (VDD) zijn intern verbonden, net als 4/5 en 6/7; C6 zit
-# tussen pin 1 en 4 (VDD-GND).
-EXPECT["V12"].add("C6.1")
+# U3.1 en U3.8 (VDD) zijn intern verbonden, net als 4/5 en 6/7.
 
 uf = {}
 
@@ -205,7 +205,7 @@ if exp_sets != got_sets:
 		if s not in got_sets:
 			print("ontbrekend net:", s, file=sys.stderr)
 	sys.exit("breadboard klopt niet met het schema")
-for rail, want in (("BUS", "R1.1"), ("GNDT", "R4.2"), ("V12", "U1.V+")):
+for rail, want in (("BUS", "R1.1"), ("GNDT", "R4.2"), ("GNDB", "R4.2"), ("V12", "U1.8")):
 	assert find(rail) == pinnet[want], rail
 
 # ------------------------------------------------------------------ tekenen
@@ -311,6 +311,10 @@ for name, kind, pins, label, kw in parts:
 			lx, ly = cx + (14 if kind == "elco" else 0), cy + 28
 			text(lx, ly, label, 10)
 			continue
+		if kw.get("lab_left") and kind == "res":
+			(x1, y1), (x2, y2) = pts
+			text(min(x1, x2) - 8, cy + 4, label, 10, "end")
+			continue
 		if kw.get("lab_right"):
 			(x1, y1), (x2, y2) = pts
 			text(max(x1, x2) + 8, cy + 4, label, 10, "start")
@@ -365,7 +369,8 @@ for name, kind, pins, label, kw in parts:
 		e(f"<rect x='{x1}' y='{y1}' width='{x2 - x1}' height='{y2 - y1}' rx='3' "
 		  f"fill='{fill}'/>")
 		if kind == "dip8":
-			e(f"<circle cx='{x1 + 8}' cy='{(y1 + y2) / 2}' r='5' fill='#555'/>")
+			nx = x2 - 8 if kw.get("notch") == "right" else x1 + 8
+			e(f"<circle cx='{nx}' cy='{(y1 + y2) / 2}' r='5' fill='#555'/>")
 		else:
 			e(f"<rect x='{(x1 + x2) / 2 - 7}' y='{(y1 + y2) / 2 - 6}' width='14' "
 			  f"height='12' fill='#222'/>")
@@ -377,7 +382,7 @@ for name, kind, pins, label, kw in parts:
 		if kind == "adapter":
 			text(x2 + 6, (y1 + y2) / 2 + 4, label + "\n(adapter)", 10, "start")
 		else:
-			text(cx, y2 + 40, label, 10)
+			text(cx, (y1 + y2) / 2 + 4, label, 10, "middle", "#fff")
 
 for a, b, col in jumpers:
 	(x1, y1), (x2, y2) = hole(a), hole(b)
@@ -393,21 +398,21 @@ text(x, by0 - 24, "gelijkrichter +", 10, "middle", RED)
 x, y = hole("GNDB0")
 line(x, y, x, by1 + 18, BLK, 4)
 text(x, by1 + 32, "gelijkrichter −", 10, "middle")
-x, y = hole("d36")
-line(x, y - 10, bx1 + 30, y - 70, PUR, 4)
+x, y = hole("d37")
+line(x + 16, y - 10, bx1 + 30, y - 70, PUR, 4)
 text(bx1 + 34, y - 74, "D (tab) → dumplast RL (−);\nRL (+) en D2 aan BUS+.\nProef: lampje i.p.v. RL", 10, "start", PUR)
 
 # opmerkingen
 notes = [
-	"• TLV1701 (SOT-23-5) op een SOT23-6→DIP-adapter: chippin 1–3 op pad 1–3, chippin 4 (OUT) op pad 4, "
-	"chippin 5 (V+) op pad 6; pad 5 blijft vrij.",
+	"• U1 TLC3702 zit gedraaid (pin 1 rechtsboven, inkeping rechts). Gebruikt: helft 2 (pin 5 IN+, 6 IN−, 7 OUT); "
+	"ongebruikte helft 1: pin 3 aan GND, pin 2 aan VS, pin 1 los.",
 	"• Pinouts (benen naar beneden, platte kant naar je toe): MPSA42 = E B C; IRFB4110 = G D S. "
 	"LM4040 TO-92: pin 1 nc, 2 kathode, 3 anode (datasheet, onderaanzicht) – controleer vóór het insteken.",
-	"• RV1 als regelweerstand: alleen eind 1 en loper gebruikt, eind 2 los. Rechtsom/linksom = drempel 30,4–33 V.",
+	"• RV1 als regelweerstand: alleen eind 1 en loper gebruikt, eind 2 los. Draaien = drempel 30,4–33 V.",
 	"• Afstellen met labvoeding op BUS+/GND (zonder dynamo): RV1 zo draaien dat Q1 inschakelt bij 31,0 V; "
 	"afvallen rond 29 V.",
 	"• Voor de echte dumplast (16 A): Q1 op koelprofiel naast RL, gate (R7) en source met een kort getwist "
-	"draadpaar naar de breadboard; RL, D2, C1 en D3 met dikke draden op de gelijkrichter.",
+	"draadpaar naar de breadboard; RL, D2, C1 en D3 met dikke draden op de gelijkrichter. Onderdelen: docs/dumpload-bom.md.",
 ]
 for i, n in enumerate(notes):
 	text(X0 - P, by1 + 60 + i * 18, n, 11, "start")

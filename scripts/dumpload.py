@@ -2,9 +2,10 @@
 # Tekent docs/dumpload.svg: snelle overspanningsbeveiliging (shuntregelaar)
 # voor de gelijkrichteruitgang van de Fa(hr)rad.
 #
-# Werking: LM393 vergelijkt bus/12,4 met een TL431 (2,495 V). Boven ~31 V
+# Werking: TLV1701 vergelijkt bus/12,4 met een LM4040 (2,500 V). Boven ~31 V
 # wordt de uitgang hoog, de TC4420 zet de IRFB4110 aan en de dumplast trekt
-# de bus omlaag. Met 680k terugkoppeling valt hij pas af onder ~29 V.
+# de bus omlaag. Met 6M8 terugkoppeling valt hij pas af onder ~29 V.
+# Voeding: zener + emittervolger, alles samen ~0,4 mA ruststroom.
 #
 # Gebruik: pip install schemdraw; python3 scripts/dumpload.py [uitvoer.svg]
 import sys
@@ -27,9 +28,9 @@ with schemdraw.Drawing(file=uit, show=False) as d:
 
     # --- bus+ ingang, buffer-C en TVS ---
     d.add(elm.Dot(open=True).at((0, TOP)).label('gelijkrichter +\n(vóór alles wat\nde bank kan\nloskoppelen)', loc='left'))
-    d.add(elm.Line().at((0, TOP)).to((33, TOP)))
+    d.add(elm.Line().at((0, TOP)).to((35.5, TOP)))
     d.add(elm.Dot(open=True).at((0, GND)).label('gelijkrichter −', loc='left'))
-    d.add(elm.Line().at((0, GND)).to((33, GND)))
+    d.add(elm.Line().at((0, GND)).to((35.5, GND)))
 
     d.add(elm.Dot().at((2, TOP)))
     d.add(elm.Capacitor(polar=True).at((2, TOP)).down().toy(GND)
@@ -41,57 +42,68 @@ with schemdraw.Drawing(file=uit, show=False) as d:
           .label('D3 TVS\n1.5KE47A\n(optioneel)', loc='bottom'))
     d.add(elm.Dot().at((5, GND)))
 
-    # --- 12 V voeding uit de bus ---
+    # --- 12 V voeding uit de bus: zener + emittervolger (laag ruststroom) ---
+    ZY = 9.0
     d.add(elm.Dot().at((8, TOP)))
-    d.add(elm.Resistor().at((8, TOP)).down().toy(V12).label('R1\n1k5\n5W', loc='bottom'))
+    d.add(elm.Resistor().at((8, TOP)).down().toy(ZY).label('R1\n220k', loc='bottom'))
+    zn = d.add(elm.Dot())
+    d.add(elm.Zener().at((8, GND)).up().toy(ZY).label('DZ1\nBZX79\nC12', loc='bottom'))
+    d.add(elm.Dot().at((8, GND)))
+    q2 = d.add(elm.BjtNpn().right().anchor('base').at((9.0, ZY))
+               .label('Q2\nMPSA42', loc='right', ofst=(0.1, 0.2)))
+    d.add(elm.Line().at(zn.center).to(q2.base))
+    d.add(elm.Line().at(q2.collector).toy(TOP))
     d.add(elm.Dot())
-    d.add(elm.Line().right().length(2))
+    d.add(elm.Line().at(q2.emitter).toy(V12 - 4.5))
+    e12 = d.add(elm.Dot())
+    d.add(elm.Line().right().length(1.4))
     d.add(elm.Dot())
     d.add(elm.Line().up().length(0.6))
-    d.add(elm.Vdd().label('+12V'))
-    d.add(elm.Zener().at((8, GND)).up().toy(V12).label('DZ1\n12V\n1,3W', loc='bottom'))
-    d.add(elm.Dot().at((8, GND)))
-    d.add(elm.Capacitor(polar=True).at((10, V12)).down().toy(GND)
-          .label('C2\n100µ\n25V', loc='bottom'))
-    d.add(elm.Dot().at((10, GND)))
+    d.add(elm.Vdd().label('+12V\n(≈11,4V)'))
+    d.add(elm.Capacitor(polar=True).at(e12.center).down().toy(GND)
+          .label('C2\n10µ', loc='bottom'))
+    d.add(elm.Dot())
+    d.add(elm.Capacitor().at((e12.center[0] + 1.4, e12.center[1])).down().toy(GND)
+          .label('C3\n100n', loc='bottom'))
+    d.add(elm.Dot())
 
     # --- spanningsdeler ---
     VSY = 4.5
-    d.add(elm.Dot().at((13, TOP)))
-    d.add(elm.Resistor().at((13, TOP)).down().length(3.5).label('R3\n110k', loc='bottom'))
-    d.add(elm.ResistorVar().down().toy(VSY).label('RV1\n10k trim\n(drempel)', loc='bottom'))
+    d.add(elm.Dot().at((15.5, TOP)))
+    d.add(elm.Resistor().at((15.5, TOP)).down().length(3.5).label('R3\n1M1', loc='bottom'))
+    d.add(elm.ResistorVar().down().toy(VSY).label('RV1\n100k trim\n(drempel)', loc='bottom'))
     vs = d.add(elm.Dot())
     vs_xy = vs.center
-    d.add(elm.Resistor().down().length(2).label('R4\n10k', loc='bottom'))
+    d.add(elm.Resistor().down().length(2).label('R4\n100k', loc='bottom'))
     d.add(elm.Ground())
     d.add(elm.Line().at(vs_xy).left().length(1.2))
-    d.add(elm.Capacitor().down().length(2).label('C4\n1n', loc='top'))
+    d.add(elm.Capacitor().down().length(2).label('C4\n100p', loc='top'))
     d.add(elm.Ground())
 
     # --- referentie TL431 ---
-    d.add(elm.Vdd().at((16.5, V12)).label('+12V'))
-    d.add(elm.Resistor().at((16.5, V12)).down().length(2.5).label('R2\n4k7', loc='bottom'))
+    d.add(elm.Vdd().at((19, V12)).label('+12V'))
+    d.add(elm.Resistor().at((19, V12)).down().length(2.5).label('R2\n100k', loc='bottom'))
     vr = d.add(elm.Dot())
     vr_xy = vr.center
-    d.add(elm.Zener(reverse=True).down().length(2.2).label('U2\nTL431\n2,495V', loc='bottom'))
+    d.add(elm.Zener(reverse=True).down().length(2.2).label('U2\nLM4040\n-2.5', loc='bottom'))
     d.add(elm.Ground())
 
     # --- comparator ---
-    op = d.add(elm.Opamp(leads=True).at((19.5, VSY)).anchor('in2').right()
-               .label('U1 ½LM393\n(V+ = 12V)', loc='top', ofst=(0, 0.6), fontsize=9))
+    op = d.add(elm.Opamp(leads=True).at((22, VSY)).anchor('in2').right()
+               .label('U1 TLV1701\n(open collector,\nV+ = 12V)', loc='top', ofst=(0, 0.6), fontsize=9))
     d.add(elm.Line().at(vs_xy).to(op.in2))
     d.add(elm.Wire('-|').at(vr_xy).to((op.in1[0] - 0.8, op.in1[1])))
     d.add(elm.Line().to(op.in1))
     out = op.out
     d.add(elm.Line().at(out).right().length(0.8))
     pu = d.add(elm.Dot())
-    d.add(elm.Resistor().at(pu.center).up().length(3).label('R5\n4k7', loc='bottom'))
+    d.add(elm.Resistor().at(pu.center).up().length(3).label('R5\n100k', loc='bottom'))
     d.add(elm.Vdd().label('+12V'))
     # terugkoppeling naar + (hysterese)
-    fbx = 14.8
+    fbx = 17.3
     d.add(elm.Dot().at((fbx, VSY)))
     d.add(elm.Line().at((fbx, VSY)).down().toy(2.0))
-    d.add(elm.Resistor().right().tox(pu.center[0]).label('R6 680k (hysterese)', loc='bottom'))
+    d.add(elm.Resistor().right().tox(pu.center[0]).label('R6 6M8 (hysterese)', loc='bottom'))
     d.add(elm.Line().up().toy(pu.center[1]))
 
     # --- gate driver ---
@@ -119,15 +131,15 @@ with schemdraw.Drawing(file=uit, show=False) as d:
     d.add(elm.Line().at(dn.center).right().length(2.2))
     d.add(elm.Schottky().up().toy(TOP).label('D2\nMBR20100', loc='bottom'))
     d.add(elm.Line().left().tox(xd))
-    d.add(elm.Line().at((xd + 2.2, TOP)).to((33, TOP)))
-    d.add(elm.Line().at((30, GND)).to((33, GND)))
-    d.add(elm.Dot(open=True).at((33, TOP)).label('naar bank /\nomvormers', loc='right'))
-    d.add(elm.Dot(open=True).at((33, GND)))
+    d.add(elm.Line().at((xd + 2.2, TOP)).to((35.5, TOP)))
+    d.add(elm.Line().at((30, GND)).to((35.5, GND)))
+    d.add(elm.Dot(open=True).at((35.5, TOP)).label('naar bank /\nomvormers', loc='right'))
+    d.add(elm.Dot(open=True).at((35.5, GND)))
 
     d.add(elm.Label().at((0, -2.2)).label(
-        'Fa(hr)rad overspanningsbeveiliging: aan bij ~31 V, uit bij ~29 V (RV1: 30,3–32,9 V). '
-        'Reactie < 2 µs, ook als de condensatorbank wegvalt.', loc='right', halign='left'))
+        'Fa(hr)rad overspanningsbeveiliging (laag verbruik, ~0,4 mA in rust): aan bij ~31 V, uit bij ~29 V '
+        '(RV1: 30,4–33 V). Reactie ~1 µs, ook als de condensatorbank wegvalt.', loc='right', halign='left'))
     d.add(elm.Label().at((0, -3.0)).label(
-        'Ontkoppeling: 100n bij U1, 1µ+100n bij U3. Ongebruikte helft LM393: + aan GND, − aan TL431. TL431: ref aan kathode. '
-        'Q1 op koelprofiel, dikke draden voor RL/Q1/D2.', loc='right', halign='left'))
+        'Ontkoppeling: 100n bij U1 en U3 (U3 ook 10µ). C1, D3, RL, D2 en Q1 met dikke draden op het vermogenspad, '
+        'Q1 op koelprofiel. Pinouts: zie docs/hardware.md.', loc='right', halign='left'))
 print('geschreven:', uit)

@@ -310,15 +310,19 @@ meetvertraging of een SSR (~1 ms) is dan te laat.
 - **Plaats:** direct op de uitgang van de gelijkrichter, vóór alles wat de bank
   kan loskoppelen. C1 (4700 µF / 63 V) beperkt de stijging zonder bank tot
   ~3 V/ms bij 15 A.
-- **Voeding:** 12 V uit de bus zelf (R1 + DZ1), ~13 mA bij 31 V, binnen de
-  specs tot ~80 V (R1 dan ~3 W, DZ1 ~0,55 W).
-- **Drempel:** LM393 vergelijkt de deler (R3 + RV1 / R4, ≈ 1:12,4) met de
-  TL431 (2,495 V). Aan bij ~31 V, met RV1 instelbaar van 30,3 tot 32,9 V.
-- **Hysterese:** R6 (680k) geeft ~2 V: uit bij ~29 V. Zonder hysterese komt
-  de MOSFET half in geleiding en verstookt hij het vermogen zelf.
-- **Schakelen:** TC4420 (of UCC27517) geeft flanken van ~50 ns, zodat Q1 ook
-  bij een paar honderd Hz–1 kHz (bank weg) koel blijft. IRFB4110: 100 V,
-  ~4 mΩ, ~1,2 W bij 16 A; op een klein koelprofiel. De gate ziet nooit de bus.
+- **Voeding (laag verbruik):** R1 (220k) houdt DZ1 (12 V) op ~60 µA; Q2
+  (MPSA42, 300 V) is een emittervolger die alleen levert wat de schakeling
+  vraagt, ~11,4 V. Werkt tot ver boven 80 V op de bus.
+- **Drempel:** TLV1701 (2,2–36 V, 55 µA, open collector) vergelijkt de deler
+  (R3 + RV1 / R4, ≈ 1:12,4, ~26 µA) met een LM4040-2.5 (min. 60 µA, hier
+  ~90 µA via R2). Aan bij ~31 V, met RV1 instelbaar van 30,4 tot 33 V.
+- **Hysterese:** R6 (6M8) met pull-up R5 (100k) geeft ~2 V: uit bij ~29 V.
+  Zonder hysterese komt de MOSFET half in geleiding en verstookt hij het
+  vermogen zelf.
+- **Schakelen:** TC4420 geeft flanken van ~50 ns, zodat Q1 ook bij een paar
+  honderd Hz–1 kHz (bank weg) koel blijft. In rust (ingang laag) trekt hij
+  maar 55 µA. IRFB4110: 100 V, ~4 mΩ, ~1,2 W bij 16 A; op een klein
+  koelprofiel. De gate ziet nooit de bus.
 - **D2** (Schottky) over de dumplast is verplicht (snelle flanken,
   draadgewonden weerstand). **D3** (TVS) is een optioneel vangnet voor de
   eerste microseconden.
@@ -326,5 +330,34 @@ meetvertraging of een SSR (~1 ms) is dan te laat.
   bank: snelle shuntregelaar die de bus tussen 29 en 31 V houdt, zodat de
   omvormers heel blijven.
 
-Afstellen: voed de schakeling met een labvoeding (zonder dynamo), draai RV1
-tot Q1 net inschakelt bij 31,0 V, en controleer dat hij afvalt rond 29 V.
+Ruststroom (bus onder de drempel), samen ~0,4 mA (was ~13 mA met een gewone
+zenervoeding): R1/DZ1 ~60 µA, deler ~26 µA, LM4040 ~90 µA, TLV1701 ~55 µA,
+pull-up R5 ~115 µA, TC4420 ~55 µA. Een volle bank (42 F, ~30 V) loopt daardoor
+pas na ongeveer een maand leeg.
+
+### Breadboard
+
+![Breadboard overspanningsbeveiliging](breadboard-dumpload.svg)
+
+Gemaakt met `scripts/breadboard_dumpload.py`; het script controleert dat de
+verbindingen op de breadboard precies de netten van het schema vormen.
+
+- Bovenste buitenrail = BUS+ (~31 V!), onderste buitenrail = +12 V uit Q2,
+  beide binnenrails = GND (aan beide uiteinden doorverbonden).
+- De TLV1701 bestaat alleen als SMD (SOT-23-5): solderen op een
+  SOT23-6→DIP-adapter. Chippin 1–3 op pad 1–3, chippin 4 (OUT) op pad 4,
+  chippin 5 (V+) op pad 6; pad 5 blijft vrij. De adapter zit gedraaid op de
+  breadboard (pad 1 rechtsboven).
+- Pinouts (benen naar beneden, platte kant naar je toe): MPSA42 = E B C,
+  IRFB4110 = G D S. LM4040 in TO-92: pin 1 nc, 2 kathode, 3 anode (volgens de
+  datasheet, onderaanzicht): controleer dit vóór het insteken.
+- RV1 wordt als regelweerstand gebruikt: alleen eind 1 en de loper, eind 2
+  los.
+- Q1 staat er alleen voor een proef met een kleine last (lampje aan D). Voor
+  de echte dumplast (16 A): Q1 op een koelprofiel naast RL, gate (via R7) en
+  source met een kort getwist draadpaar naar de breadboard; RL, D2, C1 en D3
+  met dikke draden op de gelijkrichter.
+
+Afstellen: voed de schakeling met een labvoeding op BUS+/GND (zonder
+dynamo), draai RV1 tot Q1 net inschakelt bij 31,0 V (lampje gaat aan), en
+controleer dat hij afvalt rond 29 V.

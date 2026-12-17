@@ -45,6 +45,11 @@ struct state {
 	uint8_t pot;		/* TPL0501 code 0..255 */
 	uint8_t brightness;	/* display 0..255 */
 	float pot_rpar;		/* ohm parallel aan L-W, 0 = geen */
+
+	/* dumplast, zie dump.h */
+	bool dump_fw;		/* de firmware zet de dumplast aan */
+	bool dump_hw;		/* de comparator grijpt zelf in */
+	float dump_on_v, dump_off_v;
 };
 
 extern struct state st;

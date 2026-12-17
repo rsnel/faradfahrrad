@@ -137,6 +137,26 @@
 #define PIN_PZEM_RX    43    /* rij 11 -> LV3; de bootloader schrijft hier
                                 bij het opstarten even op, onschadelijk */
 #endif
+/* ---- dumplast (overspanningsbeveiliging, docs/dumpload.svg) ----
+ * PIN_DUMP hoog = dumplast aan, via diode D5 naast de comparator; de
+ * hardware schakelt bij ~31 V ook zelf, dit is alleen 'eerder'.
+ * PIN_DUMP_SENSE leest de comparatoruitgang (deler 100k/33k): hoog = de
+ * hardware grijpt in.  -1 = niet aangesloten. */
+#if defined(BOARD_NOTOUCH) || defined(BOARD_AMOLED_TS)
+#define PIN_DUMP       40    /* rij 8 A-E */
+#define PIN_DUMP_SENSE 39    /* rij 3 A-E */
+#elif !defined(BOARD_LCD)
+#define PIN_DUMP       39    /* rij 3 A-E; 40 is hier de toerentalpin */
+#define PIN_DUMP_SENSE -1
+#else
+#define PIN_DUMP       -1    /* LCD-bord: geen vrije pin */
+#define PIN_DUMP_SENSE -1
+#endif
+#define DUMP_ON_V      30.0f /* firmware: dumplast aan vanaf (NVS: 'dump at') */
+#define DUMP_OFF_V     29.5f /* ... en weer uit onder */
+#define DUMP_FORCE_S   60    /* 'dump on': standaardduur in s */
+#define DUMP_FORCE_MIN_V 20.0f /* 'dump on' stopt onder deze spanning */
+
 #define PIN_BEEP        1    /* rij 15 F-J (alle drie de borden): passieve
                                 piëzo naar GND; -1 = geen pieper */
 #define PIN_OLED_SDA    3    /* AMOLED Touch: I2C van de touch, JST CN2;

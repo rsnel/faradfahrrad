@@ -33,6 +33,8 @@ Bord: LilyGO **T-Display-S3 AMOLED Touch** (1.91", RM67162 via QSPI, touch CST81
   44 (CS5460A #2 "gen", onderste module, bij de generator), 45 (TPL0501, geen pull-up)
 * toerental 40, relais 41, PZEM TX 43 / RX 42 (via de levelshifter, PZEM's op 5V)
 * OLED (optioneel) op de I2C-bus van de touch: SDA 3, SCL 2, via JST-connector CN2
+* dumplast (AMOLED met touchscreen en het bord zonder touch): GPIO40 = dump aan, GPIO39 =
+  terugmelding van de comparator (zie onder)
 * niet gebruiken: GPIO38 (display-voeding, rij 8 A-E), rij 4 A-E (VBAT), GPIO9 (TE van het display)
 
 ## Spanningsdeler voor de CS5460A's
@@ -226,6 +228,24 @@ en 14 F-J) wordt bij het opstarten gevonden en elke seconde bijgewerkt: bovenaan
 "Power brief (W)", daaronder vier kwadranten generated, stored (met minteken bij ontladen), used
 en AC out (on-grid plus off-grid volgens de PZEM's), hoogstens drie cijfers in FreeSansBold 12 pt.
 Zonder display meldt de log `oled: no display` en gebeurt er verder niets.
+
+## Dumplast (overspanningsbeveiliging)
+
+Een losse analoge schakeling ([schema](docs/dumpload.svg), [breadboard](docs/breadboard-dumpload.svg),
+[onderdelen](docs/dumpload-bom.md), uitleg in [docs/hardware.md](docs/hardware.md)) zet bij ~31 V
+zelf een dumplast aan en bij ~29 V weer uit, ook als de ESP32 hangt. De firmware kan eerder
+ingrijpen via GPIO40 (diode-OF naast de comparator) en leest op GPIO39 of de hardware zelf
+ingrijpt.
+
+* `dump`: stand tonen (modus, drempels, firmware/hardware aan of uit)
+* `dump auto`: de firmware dumpt vanaf de aan-drempel tot onder de uit-drempel (standaard 30,0 en
+  29,5 V); `dump off`: de firmware dumpt nooit (de hardware nog wel). Bewaard in NVS.
+* `dump at <aan V> <uit V>`: drempels (NVS), 20 ≤ uit < aan ≤ 32 V
+* `dump on [s]`: nu dumpen voor s seconden (standaard 60), voor een proef; stopt ook onder 20 V
+
+Op het display staat onderaan "dump" (geel) zolang de firmware dumpt en "DUMP: hardware!" (rood)
+als de comparator ingrijpt. In Home Assistant: binaire sensoren "Dump load (firmware)" en
+"Dump load (hardware)".
 
 ## Debugmeldingen
 

@@ -5,6 +5,7 @@
 #include "log.h"
 #include "config.h"
 #include "state.h"
+#include "dump.h"
 #include "display.h"
 #include "font_mdi.h"
 #include "scan.h"
@@ -606,7 +607,8 @@ void display_update()
 		float y = 226;
 
 		if (!mode_complaint() && !mode_warning() && !scan_status() &&
-				!st.vdiff_bad && !st.gen_neg && !st.warning) {
+				!st.vdiff_bad && !st.gen_neg && !st.warning &&
+				!dump_status()) {
 			fg = COL_REST;
 			put(FONT, D_BL, 0, y, mode_status());
 		}
@@ -623,6 +625,11 @@ void display_update()
 		if (scan_status()) {
 			fg = TFT_YELLOW;
 			put(FONT, D_BL, 0, y, scan_status());
+			y += 12;
+		}
+		if (dump_status()) {
+			fg = st.dump_hw ? TFT_RED : TFT_YELLOW;
+			put(FONT, D_BL, 0, y, dump_status());
 			y += 12;
 		}
 		if (st.vdiff_bad) {

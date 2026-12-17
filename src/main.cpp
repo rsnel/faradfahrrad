@@ -35,6 +35,7 @@
 #include "mode.h"
 #include "beep.h"
 #include "debug.h"
+#include "dump.h"
 #include "touch.h"
 #include "menu.h"
 #include "oled.h"
@@ -481,6 +482,10 @@ static const char *const help_text[] = {
 	" debug <name>|all on|off        on/off, saved in NVS; names:",
 	"                                pzem cs csreg cv mqtt wifi status",
 	"                                capacitor touch rpm",
+	" dump                           show dump load state",
+	" dump auto|off                  firmware dumps from 'at' on | never (NVS)",
+	" dump on [s]                    dump now for s seconds (default 60)",
+	" dump at <on V> <off V>         firmware thresholds (NVS, default 30.0 29.5)",
 	" pot                            show pot code and resistance L-W",
 	" pot rpar <ohm>                 resistor parallel to L-W, 0 = none (NVS)",
 	" menu                           settings screen open/close",
@@ -601,6 +606,8 @@ static void console_cmd(const char *c)
 		display_update();
 	} else if (!strncmp(c, "pin ", 4)) {
 		pin_cmd(c + 4);
+	} else if (dump_cmd(c)) {
+		/* dumplast: dump.cpp */
 	} else if (debug_cmd(c)) {
 		/* debug: debug.cpp */
 	} else if (mode_cmd(c)) {
@@ -895,6 +902,7 @@ void setup()
 	if (board_ok) {
 		pinMode(PIN_RELAY, OUTPUT);
 		relay(false);
+		dump_pins_early();
 
 		/* SPI en potmeter zo vroeg mogelijk: de TPL0501 start zelf op
 		 * het midden (0x80) en moet daar zo kort mogelijk blijven.
@@ -979,6 +987,7 @@ void setup()
 	debug_begin(&prefs);
 	st.pot_rpar = prefs.getFloat("pot_rpar", POT_R_PARALLEL);
 	mode_begin(&prefs, pot_write);
+	dump_begin(&prefs);
 	menu_begin(brightness_set);
 	beep_begin();
 	meter_gen.voff = prefs.getUInt("gen_voff", 0);
@@ -1138,6 +1147,7 @@ void loop()
 		t_sysv = now;
 		read_sysv();
 		st.rpm = rpm_get();
+		dump_poll(st.sysv);
 	}
 
 	/* PZEM's om de beurt, elk 1x per seconde */

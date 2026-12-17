@@ -125,6 +125,26 @@ static void publish_discovery()
 	mqtt.publish("homeassistant/number/" NODE_NAME "/brightness/config",
 			payload, true);
 
+	/* dumplast: aan door de firmware / door de hardware (comparator) */
+	{
+		static const char *const ids[2] = { "dump_firmware", "dump_hardware" };
+		static const char *const names[2] = { "Dump load (firmware)",
+			"Dump load (hardware)" };
+
+		for (int k = 0; k < 2; k++) {
+			snprintf(topic, sizeof(topic), "homeassistant/binary_sensor/"
+					NODE_NAME "/%s/config", ids[k]);
+			snprintf(payload, sizeof(payload),
+					"{\"name\":\"%s\","
+					"\"uniq_id\":\"" NODE_NAME "_%s\","
+					"\"stat_t\":\"" TOPIC_BASE "/binary_sensor/%s/state\","
+					"\"dev_cla\":\"%s\","
+					"\"ic\":\"mdi:heat-wave\",%s}", names[k], ids[k],
+					ids[k], k ? "problem" : "running", dev_json);
+			mqtt.publish(topic, payload, true);
+		}
+	}
+
 	/* oude naam van de debugschakelaar 'capacitor': entiteit weghalen */
 	mqtt.publish("homeassistant/switch/" NODE_NAME "/debug_condensator/config",
 			"", true);
@@ -260,6 +280,12 @@ void ha_publish_states()
 
 	f_rpm = st.rpm;
 	f_rssi = st.wifi_ok ? st.wifi_rssi : NAN;
+
+	mqtt.publish(TOPIC_BASE "/binary_sensor/dump_firmware/state",
+			st.dump_fw ? "ON" : "OFF");
+	if (PIN_DUMP_SENSE >= 0)
+		mqtt.publish(TOPIC_BASE "/binary_sensor/dump_hardware/state",
+				st.dump_hw ? "ON" : "OFF");
 
 	for (i = 0; i < N_SENSORS; i++) {
 		float v = *sensors[i].val;

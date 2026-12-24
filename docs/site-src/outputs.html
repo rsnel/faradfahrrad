@@ -1,0 +1,64 @@
+<!-- title: Outputs: FaradFahrrad -->
+<header class="page-head">
+<h1>Outputs</h1>
+<p class="lead">Four consumers draw from the capacitor bus: an on-grid inverter, an off-grid
+inverter, a 5&nbsp;V converter with a USB charging port and a 12&nbsp;V converter with a barrel
+connector.</p>
+</header>
+
+<figure class="scroll">
+{{flow}}
+<figcaption class="swipe">Swipe the diagram sideways to see all of it.</figcaption>
+</figure>
+
+<section class="text">
+<h2 id="on-grid">On-grid inverter</h2>
+<p>The on-grid (grid-tie) inverter feeds the rider's power into the house grid, where it is used
+by whatever else is running in the house. It is the main output of the FaradFahrrad.</p>
+<p>The power of this inverter is set with a potentiometer. Here a <b>TPL0501 digital
+potentiometer</b> (100&nbsp;kΩ, 256 steps) takes the place of that knob, so the controller
+decides how much power goes into the grid. That makes several ways
+of riding possible:</p>
+<ul>
+<li><b>Free:</b> the rider, Home Assistant or a swipe on the touchscreen sets the power.</li>
+<li><b>Constant voltage:</b> the controller adjusts the inverter so the bank stays at a set
+voltage, 28&nbsp;V by default. Pedal harder and more power goes into the grid.</li>
+<li><b>Constant load:</b> the controller keeps the total power used at a set value, 150&nbsp;W by
+default, like a fixed resistance on a classic home trainer.</li>
+</ul>
+<p>The inverter's response to the potentiometer is neither linear nor free of hysteresis. The
+controller can therefore scan it: step through the potentiometer codes, measure the power the
+inverter actually delivers and store that as a table. The two automatic modes use this table.</p>
+<p>A relay connects the on-grid inverter to the bus. The controller closes it for the first time
+once the bank reaches 28.7&nbsp;V, so a ride starts with charged capacitors. After that the
+inverter stays connected above 24&nbsp;V and is disconnected below 21.1&nbsp;V, leaving the bank
+a reserve for the electronics. A manual switch can also take the inverter off; it cuts the power
+to its PZEM meter too, which then shows no reading.</p>
+
+<h2 id="off-grid">Off-grid inverter</h2>
+<p>The off-grid inverter makes its own 230&nbsp;V alternating current, independent of the grid,
+for a socket on the FaradFahrrad. Whatever is plugged in runs directly on the rider's power,
+which makes the effort very tangible: switch on a lamp and feel the difference in the
+pedals.</p>
+
+<h2 id="five-volt">5 V supply and USB port</h2>
+<p>A DC/DC converter makes 5&nbsp;V from the capacitor bus. It powers the controller board, the
+energy meters, the level shifter and the low-voltage side of the PZEM meters. The same 5&nbsp;V
+feeds a <b>USB port</b> where riders can charge their phone while they pedal.</p>
+
+<h2 id="twelve-volt">12 V supply and barrel connector</h2>
+<p>A second DC/DC converter makes 12&nbsp;V for a <b>barrel connector</b>. Riders can plug in
+12&nbsp;V devices there, powered entirely by their own pedalling.</p>
+
+<h2>Where the outputs show up in the measurements</h2>
+<p>The two inverters each have their own AC meter, so their power and energy are known
+separately. The 5&nbsp;V and 12&nbsp;V converters are not metered individually. Their
+consumption is part of <i>used</i> power: generated power minus the power that went into the
+capacitors. Used power therefore covers both inverters, both converters and all losses. See
+<a href="measurements.html">measurements</a>.</p>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="measurements.html">What is measured</a>
+<a href="controller.html">The controller</a>
+</nav>

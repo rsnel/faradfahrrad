@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build: FaradFahrrad</title>
+<meta name="description" content="FaradFahrrad: a home trainer whose three-phase dynamo charges a bank of twelve 500 F supercapacitors and feeds the grid, a 230 V socket, USB and 12 V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+<a class="home" href="index.html">FaradFahrrad</a>
+<nav aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="capacitor.html">Capacitor bank</a>
+<a href="outputs.html">Outputs</a>
+<a href="measurements.html">Measurements</a>
+<a href="controller.html">Controller</a>
+<a href="build.html" aria-current="page">Build</a>
+</nav>
+</header>
+<main>
+<div class="wrap">
+<header class="page-head">
+<h1>Build</h1>
+<p class="lead">Everything needed to build or adapt the FaradFahrrad is in the repository:
+firmware, wiring diagrams, breadboard layouts and datasheet links.</p>
+</header>
+
+<figure class="framed photo">
+<img src="breadboard.jpg" alt="The controller on a breadboard during construction: the display board at the bottom, above it a level shifter, two CS5460A energy meter modules and the digital potentiometer module at the top." loading="lazy" width="900" height="1600">
+<figcaption>The controller on its breadboard during construction.</figcaption>
+</figure>
+
+<section class="text">
+<h2>Main parts</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Part</th><th scope="col">Role</th></tr></thead>
+<tbody>
+<tr><th scope="row">Three-phase dynamo, nominal 24&nbsp;V</th><td>Generator driven by the home trainer</td></tr>
+<tr><th scope="row">Bridge rectifier</th><td>Three-phase AC to DC</td></tr>
+<tr><th scope="row">12 × supercapacitor 500&nbsp;F, 2.7&nbsp;V</th><td>Energy buffer, in series</td></tr>
+<tr><th scope="row">HeltecBMS 2S–24S smart active balancer, 4&nbsp;A</th><td>Keeps the cells level</td></tr>
+<tr><th scope="row">On-grid inverter</th><td>Feeds the house grid</td></tr>
+<tr><th scope="row">Off-grid inverter</th><td>230&nbsp;V socket</td></tr>
+<tr><th scope="row">DC/DC converters 5&nbsp;V and 12&nbsp;V</th><td>Electronics and USB port; barrel connector</td></tr>
+<tr><th scope="row">LilyGO T-Display-S3 AMOLED Touch</th><td>Controller with display</td></tr>
+<tr><th scope="row">2 × CS5460A module</th><td>DC voltage, current and power</td></tr>
+<tr><th scope="row">2 × PZEM-004T</th><td>AC measurements of both inverters</td></tr>
+<tr><th scope="row">TPL0501 (100&nbsp;kΩ)</th><td>Digital potentiometer for the on-grid inverter</td></tr>
+<tr><th scope="row">Relay module</th><td>Connects the on-grid inverter</td></tr>
+<tr><th scope="row">Level shifter</th><td>3.3&nbsp;V controller to the 5&nbsp;V PZEM meters</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Wiring</h2>
+</section>
+<figure class="scroll framed">
+<img src="wiring.svg" alt="Wiring diagram of the controller: the T-Display-S3 with its connections to the two CS5460A meters, the TPL0501, the relay, the level shifter and the PZEM meters." loading="lazy">
+<figcaption>Wiring diagram of the controller, with Dutch labels (generated from <code>scripts/wiring.py</code>).</figcaption>
+</figure>
+<figure class="scroll framed">
+<img src="breadboard-nieuw.svg" alt="Breadboard layout of the controller, hole by hole." loading="lazy">
+<figcaption>Breadboard layout, hole by hole (generated from <code>scripts/breadboard.py</code>).</figcaption>
+</figure>
+
+<section class="text">
+<h2>Documentation</h2>
+<ul>
+<li><a href="https://github.com/rsnel/faradfahrrad/blob/main/README.md">README</a>: building the firmware, calibration,
+modes, console commands, Home Assistant, OTA</li>
+<li><a href="https://github.com/rsnel/faradfahrrad/blob/main/docs/hardware.md">Hardware</a>: system overview, pin tables,
+modules and points of attention</li>
+<li><a href="https://github.com/rsnel/faradfahrrad/blob/main/docs/datasheets.md">Datasheets</a>: links to the datasheets of
+all chips and modules</li>
+</ul>
+<p>The repository documentation is in Dutch; the firmware's display, console and Home Assistant
+names are in English.</p>
+
+<h2>Building the firmware</h2>
+<pre><code>git clone https://github.com/rsnel/faradfahrrad
+cd faradfahrrad
+cp include/secrets.h.example include/secrets.h   # WiFi, MQTT and OTA settings
+pio run -e t-display-s3-amoled-ts -t upload      # first time over USB-C</code></pre>
+<p>After the first upload, updates can go over WiFi.</p>
+
+<h2>Planned</h2>
+<div class="note planned">
+<p><b>Overvoltage protection, designed but not built.</b> If the capacitor bank were ever
+disconnected, the dynamo would drive the bus far above 32.4&nbsp;V within milliseconds. The
+design is an independent analog circuit that switches on a dump load at 31&nbsp;V and off again
+at 29&nbsp;V, reacts within microseconds and works even if the controller has crashed. The
+controller can trigger it earlier and reads back when the hardware steps in. The
+<a href="dumpload.svg">schematic</a>, <a href="breadboard-dumpload.svg">breadboard layout</a>
+and <a href="https://github.com/rsnel/faradfahrrad/blob/main/docs/dumpload-bom.md">parts list</a> are ready.</p>
+</div>
+<p>Not yet tried on the bike: the constant-voltage and constant-load modes. They have only been
+simulated so far.</p>
+</section>
+
+<nav class="next" aria-label="Back to the start">
+<a href="index.html">Back to the overview</a>
+</nav>
+</div>
+</main>
+<footer>
+<p>FaradFahrrad is an open project by Rik Snel. Firmware, drawings and documentation:
+<a href="https://github.com/rsnel/faradfahrrad">github.com/rsnel/faradfahrrad</a> (GPLv3).</p>
+<p>The technical documentation in the repository is written in Dutch.</p>
+</footer>
+</body>
+</html>

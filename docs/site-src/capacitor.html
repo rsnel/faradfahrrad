@@ -1,0 +1,84 @@
+<!-- title: Capacitor bank: FaradFahrrad -->
+<header class="page-head">
+<h1>Capacitor bank</h1>
+<p class="lead">Twelve 500&nbsp;F supercapacitors in series form the buffer between the dynamo
+and the outputs. An active balancer keeps every cell below its 2.7&nbsp;V limit.</p>
+</header>
+
+{{cells}}
+
+<div class="figures">
+<div><b>41.7 F</b><span>500&nbsp;F ÷ 12 cells</span></div>
+<div><b>32.4 V</b><span>maximum, 12 × 2.7&nbsp;V</span></div>
+<div><b>6.1 Wh</b><span>stored at 32.4&nbsp;V</span></div>
+<div><b>2.3 Wh</b><span>usable between 21 and 29&nbsp;V</span></div>
+</div>
+
+<section class="text">
+<h2>Twelve cells in series</h2>
+<p>A single supercapacitor cell may not go above 2.7&nbsp;V. To reach the voltage the inverters
+need, twelve cells are connected in series. The voltages add up to at most
+12&nbsp;×&nbsp;2.7&nbsp;=&nbsp;32.4&nbsp;V, while the capacitance divides:
+500&nbsp;F&nbsp;÷&nbsp;12&nbsp;≈&nbsp;41.7&nbsp;F.</p>
+<p>That is still an enormous capacitance. At 15&nbsp;A of charging current the voltage of the
+whole bank rises by only about 0.36&nbsp;V per second, so the inverters see a calm, slowly
+changing supply even though the dynamo delivers its power in pulses.</p>
+
+<h2>How much energy it holds</h2>
+<p>A capacitor stores <i>E</i>&nbsp;=&nbsp;½&nbsp;<i>C</i>&nbsp;<i>V</i>². With
+41.7&nbsp;F that gives:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Bank voltage</th><th scope="col">Per cell</th><th scope="col">Stored energy</th></tr></thead>
+<tbody>
+<tr><th scope="row">21 V</th><td class="num">1.75 V</td><td class="num">2.6 Wh (9.2 kJ)</td></tr>
+<tr><th scope="row">25 V</th><td class="num">2.08 V</td><td class="num">3.6 Wh (13.0 kJ)</td></tr>
+<tr><th scope="row">29 V</th><td class="num">2.42 V</td><td class="num">4.9 Wh (17.5 kJ)</td></tr>
+<tr><th scope="row">32.4 V</th><td class="num">2.70 V</td><td class="num">6.1 Wh (21.9 kJ)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The controller treats 21&nbsp;V as empty and 29&nbsp;V as full: the charge bar on the display
+runs between those two values. That window holds about 2.3&nbsp;Wh, roughly a minute of a
+150&nbsp;W load. Above 29&nbsp;V the bar turns red and the controller asks the rider to pedal
+softer, leaving a safety margin to the 32.4&nbsp;V limit.</p>
+
+<h2>Why the cells need balancing</h2>
+<p>In a series string the same current flows through every cell, so every cell receives the same
+charge. But no two cells are identical: one may have a few percent less capacitance or leak a
+little more. The weakest cell then reaches a higher voltage than the others, and with twelve
+cells sharing 29&nbsp;V that cell can pass 2.7&nbsp;V long before the average does. Overvoltage
+ages a supercapacitor quickly, and repeated or large overvoltage destroys it.</p>
+<p>A passive balancer would burn the excess of the fullest cell in a resistor. That is no use
+here: a full cell can take only a small fraction of the charging current, while a rider easily
+pushes 10&nbsp;A or more into the bank.</p>
+
+<h2>The active balancer</h2>
+<p>The bank uses a <b>HeltecBMS 2S–24S smart active balancer</b> with a 4&nbsp;A balancing
+current. It monitors every cell and moves energy from the fullest cells to the emptiest ones
+instead of burning it. It is set up for twelve cells and is configured from a phone app over
+Bluetooth.</p>
+<ul>
+<li>The cell voltage at which it starts balancing can be set; it is set well below the
+2.7&nbsp;V limit, so the cells are already level by the time the bank gets near full.</li>
+<li>It needs a minimum pack voltage of about 25&nbsp;V to work. That is fine: during use the bank
+is mostly above that.</li>
+<li>It draws a small idle current from the bank, so a bank left standing slowly empties.</li>
+</ul>
+
+<h2>The capacitance is measured, not assumed</h2>
+<p>Real cells rarely have exactly their rated capacitance. The controller therefore estimates the
+actual capacitance of the bank continuously: it knows how much charge went in or out (from the
+current measured at the bank) and how much the voltage changed. The estimate is kept across
+restarts and is used to compute the stored energy and to tune the voltage controller. It is shown
+on the display and in Home Assistant.</p>
+
+<p class="note">Handle a charged bank with care. Twelve cells at full charge store over 20&nbsp;kJ
+and can deliver hundreds of amperes into a short circuit. Only work on the bank when it is
+discharged, and never short a cell.</p>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="outputs.html">Where the energy goes</a>
+<a href="measurements.html">What is measured</a>
+</nav>

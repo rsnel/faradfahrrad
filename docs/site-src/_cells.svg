@@ -1,0 +1,103 @@
+<svg class="cells" viewBox="0 0 1200 236" role="img" aria-labelledby="cells-t">
+<title id="cells-t">Twelve 500 F, 2.7 V supercapacitor cells connected in series</title>
+<path class="bus" d="M61.0 40 V26 H159.0 V40"/><path class="bus" d="M159.0 196 V212 H257.0 V196"/><path class="bus" d="M257.0 40 V26 H355.0 V40"/><path class="bus" d="M355.0 196 V212 H453.0 V196"/><path class="bus" d="M453.0 40 V26 H551.0 V40"/><path class="bus" d="M551.0 196 V212 H649.0 V196"/><path class="bus" d="M649.0 40 V26 H747.0 V40"/><path class="bus" d="M747.0 196 V212 H845.0 V196"/><path class="bus" d="M845.0 40 V26 H943.0 V40"/><path class="bus" d="M943.0 196 V212 H1041.0 V196"/><path class="bus" d="M1041.0 40 V26 H1139.0 V40"/>
+<path class="bus" d="M61.0 196 V226 H47.0"/>
+<path class="bus" d="M1139.0 196 V226 H1153.0"/>
+<g>
+  <rect class="sleeve" x="22" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c1" x="31" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="31" y1="100" x2="91" y2="100"/>
+  <line class="tick" x1="31" y1="130" x2="91" y2="130"/>
+  <line class="tick" x1="31" y1="160" x2="91" y2="160"/>
+  <rect class="cap-top" x="30" y="40" width="62" height="10" rx="4"/>
+  <text x="61.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="120" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c2" x="129" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="129" y1="100" x2="189" y2="100"/>
+  <line class="tick" x1="129" y1="130" x2="189" y2="130"/>
+  <line class="tick" x1="129" y1="160" x2="189" y2="160"/>
+  <rect class="cap-top" x="128" y="40" width="62" height="10" rx="4"/>
+  <text x="159.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="218" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c3" x="227" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="227" y1="100" x2="287" y2="100"/>
+  <line class="tick" x1="227" y1="130" x2="287" y2="130"/>
+  <line class="tick" x1="227" y1="160" x2="287" y2="160"/>
+  <rect class="cap-top" x="226" y="40" width="62" height="10" rx="4"/>
+  <text x="257.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="316" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c4" x="325" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="325" y1="100" x2="385" y2="100"/>
+  <line class="tick" x1="325" y1="130" x2="385" y2="130"/>
+  <line class="tick" x1="325" y1="160" x2="385" y2="160"/>
+  <rect class="cap-top" x="324" y="40" width="62" height="10" rx="4"/>
+  <text x="355.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="414" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c5" x="423" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="423" y1="100" x2="483" y2="100"/>
+  <line class="tick" x1="423" y1="130" x2="483" y2="130"/>
+  <line class="tick" x1="423" y1="160" x2="483" y2="160"/>
+  <rect class="cap-top" x="422" y="40" width="62" height="10" rx="4"/>
+  <text x="453.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="512" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c6" x="521" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="521" y1="100" x2="581" y2="100"/>
+  <line class="tick" x1="521" y1="130" x2="581" y2="130"/>
+  <line class="tick" x1="521" y1="160" x2="581" y2="160"/>
+  <rect class="cap-top" x="520" y="40" width="62" height="10" rx="4"/>
+  <text x="551.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="610" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c7" x="619" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="619" y1="100" x2="679" y2="100"/>
+  <line class="tick" x1="619" y1="130" x2="679" y2="130"/>
+  <line class="tick" x1="619" y1="160" x2="679" y2="160"/>
+  <rect class="cap-top" x="618" y="40" width="62" height="10" rx="4"/>
+  <text x="649.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="708" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c8" x="717" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="717" y1="100" x2="777" y2="100"/>
+  <line class="tick" x1="717" y1="130" x2="777" y2="130"/>
+  <line class="tick" x1="717" y1="160" x2="777" y2="160"/>
+  <rect class="cap-top" x="716" y="40" width="62" height="10" rx="4"/>
+  <text x="747.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="806" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c9" x="815" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="815" y1="100" x2="875" y2="100"/>
+  <line class="tick" x1="815" y1="130" x2="875" y2="130"/>
+  <line class="tick" x1="815" y1="160" x2="875" y2="160"/>
+  <rect class="cap-top" x="814" y="40" width="62" height="10" rx="4"/>
+  <text x="845.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="904" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c10" x="913" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="913" y1="100" x2="973" y2="100"/>
+  <line class="tick" x1="913" y1="130" x2="973" y2="130"/>
+  <line class="tick" x1="913" y1="160" x2="973" y2="160"/>
+  <rect class="cap-top" x="912" y="40" width="62" height="10" rx="4"/>
+  <text x="943.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="1002" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c11" x="1011" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="1011" y1="100" x2="1071" y2="100"/>
+  <line class="tick" x1="1011" y1="130" x2="1071" y2="130"/>
+  <line class="tick" x1="1011" y1="160" x2="1071" y2="160"/>
+  <rect class="cap-top" x="1010" y="40" width="62" height="10" rx="4"/>
+  <text x="1041.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="1100" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c12" x="1109" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="1109" y1="100" x2="1169" y2="100"/>
+  <line class="tick" x1="1109" y1="130" x2="1169" y2="130"/>
+  <line class="tick" x1="1109" y1="160" x2="1169" y2="160"/>
+  <rect class="cap-top" x="1108" y="40" width="62" height="10" rx="4"/>
+  <text x="1139.0" y="66" text-anchor="middle">500 F</text>
+</g>
+</svg>

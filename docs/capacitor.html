@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacitor bank: FaradFahrrad</title>
+<meta name="description" content="FaradFahrrad: a home trainer whose three-phase dynamo charges a bank of twelve 500 F supercapacitors and feeds the grid, a 230 V socket, USB and 12 V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+<a class="home" href="index.html">FaradFahrrad</a>
+<nav aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="capacitor.html" aria-current="page">Capacitor bank</a>
+<a href="outputs.html">Outputs</a>
+<a href="measurements.html">Measurements</a>
+<a href="controller.html">Controller</a>
+<a href="build.html">Build</a>
+</nav>
+</header>
+<main>
+<div class="wrap">
+<header class="page-head">
+<h1>Capacitor bank</h1>
+<p class="lead">Twelve 500&nbsp;F supercapacitors in series form the buffer between the dynamo
+and the outputs. An active balancer keeps every cell below its 2.7&nbsp;V limit.</p>
+</header>
+
+<svg class="cells" viewBox="0 0 1200 236" role="img" aria-labelledby="cells-t">
+<title id="cells-t">Twelve 500 F, 2.7 V supercapacitor cells connected in series</title>
+<path class="bus" d="M61.0 40 V26 H159.0 V40"/><path class="bus" d="M159.0 196 V212 H257.0 V196"/><path class="bus" d="M257.0 40 V26 H355.0 V40"/><path class="bus" d="M355.0 196 V212 H453.0 V196"/><path class="bus" d="M453.0 40 V26 H551.0 V40"/><path class="bus" d="M551.0 196 V212 H649.0 V196"/><path class="bus" d="M649.0 40 V26 H747.0 V40"/><path class="bus" d="M747.0 196 V212 H845.0 V196"/><path class="bus" d="M845.0 40 V26 H943.0 V40"/><path class="bus" d="M943.0 196 V212 H1041.0 V196"/><path class="bus" d="M1041.0 40 V26 H1139.0 V40"/>
+<path class="bus" d="M61.0 196 V226 H47.0"/>
+<path class="bus" d="M1139.0 196 V226 H1153.0"/>
+<g>
+  <rect class="sleeve" x="22" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c1" x="31" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="31" y1="100" x2="91" y2="100"/>
+  <line class="tick" x1="31" y1="130" x2="91" y2="130"/>
+  <line class="tick" x1="31" y1="160" x2="91" y2="160"/>
+  <rect class="cap-top" x="30" y="40" width="62" height="10" rx="4"/>
+  <text x="61.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="120" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c2" x="129" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="129" y1="100" x2="189" y2="100"/>
+  <line class="tick" x1="129" y1="130" x2="189" y2="130"/>
+  <line class="tick" x1="129" y1="160" x2="189" y2="160"/>
+  <rect class="cap-top" x="128" y="40" width="62" height="10" rx="4"/>
+  <text x="159.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="218" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c3" x="227" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="227" y1="100" x2="287" y2="100"/>
+  <line class="tick" x1="227" y1="130" x2="287" y2="130"/>
+  <line class="tick" x1="227" y1="160" x2="287" y2="160"/>
+  <rect class="cap-top" x="226" y="40" width="62" height="10" rx="4"/>
+  <text x="257.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="316" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c4" x="325" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="325" y1="100" x2="385" y2="100"/>
+  <line class="tick" x1="325" y1="130" x2="385" y2="130"/>
+  <line class="tick" x1="325" y1="160" x2="385" y2="160"/>
+  <rect class="cap-top" x="324" y="40" width="62" height="10" rx="4"/>
+  <text x="355.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="414" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c5" x="423" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="423" y1="100" x2="483" y2="100"/>
+  <line class="tick" x1="423" y1="130" x2="483" y2="130"/>
+  <line class="tick" x1="423" y1="160" x2="483" y2="160"/>
+  <rect class="cap-top" x="422" y="40" width="62" height="10" rx="4"/>
+  <text x="453.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="512" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c6" x="521" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="521" y1="100" x2="581" y2="100"/>
+  <line class="tick" x1="521" y1="130" x2="581" y2="130"/>
+  <line class="tick" x1="521" y1="160" x2="581" y2="160"/>
+  <rect class="cap-top" x="520" y="40" width="62" height="10" rx="4"/>
+  <text x="551.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="610" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c7" x="619" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="619" y1="100" x2="679" y2="100"/>
+  <line class="tick" x1="619" y1="130" x2="679" y2="130"/>
+  <line class="tick" x1="619" y1="160" x2="679" y2="160"/>
+  <rect class="cap-top" x="618" y="40" width="62" height="10" rx="4"/>
+  <text x="649.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="708" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c8" x="717" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="717" y1="100" x2="777" y2="100"/>
+  <line class="tick" x1="717" y1="130" x2="777" y2="130"/>
+  <line class="tick" x1="717" y1="160" x2="777" y2="160"/>
+  <rect class="cap-top" x="716" y="40" width="62" height="10" rx="4"/>
+  <text x="747.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="806" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c9" x="815" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="815" y1="100" x2="875" y2="100"/>
+  <line class="tick" x1="815" y1="130" x2="875" y2="130"/>
+  <line class="tick" x1="815" y1="160" x2="875" y2="160"/>
+  <rect class="cap-top" x="814" y="40" width="62" height="10" rx="4"/>
+  <text x="845.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="904" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c10" x="913" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="913" y1="100" x2="973" y2="100"/>
+  <line class="tick" x1="913" y1="130" x2="973" y2="130"/>
+  <line class="tick" x1="913" y1="160" x2="973" y2="160"/>
+  <rect class="cap-top" x="912" y="40" width="62" height="10" rx="4"/>
+  <text x="943.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="1002" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c11" x="1011" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="1011" y1="100" x2="1071" y2="100"/>
+  <line class="tick" x1="1011" y1="130" x2="1071" y2="130"/>
+  <line class="tick" x1="1011" y1="160" x2="1071" y2="160"/>
+  <rect class="cap-top" x="1010" y="40" width="62" height="10" rx="4"/>
+  <text x="1041.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="1100" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c12" x="1109" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="1109" y1="100" x2="1169" y2="100"/>
+  <line class="tick" x1="1109" y1="130" x2="1169" y2="130"/>
+  <line class="tick" x1="1109" y1="160" x2="1169" y2="160"/>
+  <rect class="cap-top" x="1108" y="40" width="62" height="10" rx="4"/>
+  <text x="1139.0" y="66" text-anchor="middle">500 F</text>
+</g>
+</svg>
+
+<div class="figures">
+<div><b>41.7 F</b><span>500&nbsp;F ÷ 12 cells</span></div>
+<div><b>32.4 V</b><span>maximum, 12 × 2.7&nbsp;V</span></div>
+<div><b>6.1 Wh</b><span>stored at 32.4&nbsp;V</span></div>
+<div><b>2.3 Wh</b><span>usable between 21 and 29&nbsp;V</span></div>
+</div>
+
+<section class="text">
+<h2>Twelve cells in series</h2>
+<p>A single supercapacitor cell may not go above 2.7&nbsp;V. To reach the voltage the inverters
+need, twelve cells are connected in series. The voltages add up to at most
+12&nbsp;×&nbsp;2.7&nbsp;=&nbsp;32.4&nbsp;V, while the capacitance divides:
+500&nbsp;F&nbsp;÷&nbsp;12&nbsp;≈&nbsp;41.7&nbsp;F.</p>
+<p>That is still an enormous capacitance. At 15&nbsp;A of charging current the voltage of the
+whole bank rises by only about 0.36&nbsp;V per second, so the inverters see a calm, slowly
+changing supply even though the dynamo delivers its power in pulses.</p>
+
+<h2>How much energy it holds</h2>
+<p>A capacitor stores <i>E</i>&nbsp;=&nbsp;½&nbsp;<i>C</i>&nbsp;<i>V</i>². With
+41.7&nbsp;F that gives:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Bank voltage</th><th scope="col">Per cell</th><th scope="col">Stored energy</th></tr></thead>
+<tbody>
+<tr><th scope="row">21 V</th><td class="num">1.75 V</td><td class="num">2.6 Wh (9.2 kJ)</td></tr>
+<tr><th scope="row">25 V</th><td class="num">2.08 V</td><td class="num">3.6 Wh (13.0 kJ)</td></tr>
+<tr><th scope="row">29 V</th><td class="num">2.42 V</td><td class="num">4.9 Wh (17.5 kJ)</td></tr>
+<tr><th scope="row">32.4 V</th><td class="num">2.70 V</td><td class="num">6.1 Wh (21.9 kJ)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The controller treats 21&nbsp;V as empty and 29&nbsp;V as full: the charge bar on the display
+runs between those two values. That window holds about 2.3&nbsp;Wh, roughly a minute of a
+150&nbsp;W load. Above 29&nbsp;V the bar turns red and the controller asks the rider to pedal
+softer, leaving a safety margin to the 32.4&nbsp;V limit.</p>
+
+<h2>Why the cells need balancing</h2>
+<p>In a series string the same current flows through every cell, so every cell receives the same
+charge. But no two cells are identical: one may have a few percent less capacitance or leak a
+little more. The weakest cell then reaches a higher voltage than the others, and with twelve
+cells sharing 29&nbsp;V that cell can pass 2.7&nbsp;V long before the average does. Overvoltage
+ages a supercapacitor quickly, and repeated or large overvoltage destroys it.</p>
+<p>A passive balancer would burn the excess of the fullest cell in a resistor. That is no use
+here: a full cell can take only a small fraction of the charging current, while a rider easily
+pushes 10&nbsp;A or more into the bank.</p>
+
+<h2>The active balancer</h2>
+<p>The bank uses a <b>HeltecBMS 2S–24S smart active balancer</b> with a 4&nbsp;A balancing
+current. It monitors every cell and moves energy from the fullest cells to the emptiest ones
+instead of burning it. It is set up for twelve cells and is configured from a phone app over
+Bluetooth.</p>
+<ul>
+<li>The cell voltage at which it starts balancing can be set; it is set well below the
+2.7&nbsp;V limit, so the cells are already level by the time the bank gets near full.</li>
+<li>It needs a minimum pack voltage of about 25&nbsp;V to work. That is fine: during use the bank
+is mostly above that.</li>
+<li>It draws a small idle current from the bank, so a bank left standing slowly empties.</li>
+</ul>
+
+<h2>The capacitance is measured, not assumed</h2>
+<p>Real cells rarely have exactly their rated capacitance. The controller therefore estimates the
+actual capacitance of the bank continuously: it knows how much charge went in or out (from the
+current measured at the bank) and how much the voltage changed. The estimate is kept across
+restarts and is used to compute the stored energy and to tune the voltage controller. It is shown
+on the display and in Home Assistant.</p>
+
+<p class="note">Handle a charged bank with care. Twelve cells at full charge store over 20&nbsp;kJ
+and can deliver hundreds of amperes into a short circuit. Only work on the bank when it is
+discharged, and never short a cell.</p>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="outputs.html">Where the energy goes</a>
+<a href="measurements.html">What is measured</a>
+</nav>
+</div>
+</main>
+<footer>
+<p>FaradFahrrad is an open project by Rik Snel. Firmware, drawings and documentation:
+<a href="https://github.com/rsnel/faradfahrrad">github.com/rsnel/faradfahrrad</a> (GPLv3).</p>
+<p>The technical documentation in the repository is written in Dutch.</p>
+</footer>
+</body>
+</html>

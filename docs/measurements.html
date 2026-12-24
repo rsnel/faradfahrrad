@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measurements: FaradFahrrad</title>
+<meta name="description" content="FaradFahrrad: a home trainer whose three-phase dynamo charges a bank of twelve 500 F supercapacitors and feeds the grid, a 230 V socket, USB and 12 V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+<a class="home" href="index.html">FaradFahrrad</a>
+<nav aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="capacitor.html">Capacitor bank</a>
+<a href="outputs.html">Outputs</a>
+<a href="measurements.html" aria-current="page">Measurements</a>
+<a href="controller.html">Controller</a>
+<a href="build.html">Build</a>
+</nav>
+</header>
+<main>
+<div class="wrap">
+<header class="page-head">
+<h1>Measurements</h1>
+<p class="lead">Five sensors follow the energy from the pedals to the outputs. From their readings
+the controller derives what the rider generates, what goes into the capacitors and what the
+outputs use, every second.</p>
+</header>
+
+<figure class="scroll">
+<svg class="flow" viewBox="0 0 1000 430" role="img" aria-labelledby="flow-t flow-d">
+<title id="flow-t">Energy path of the FaradFahrrad</title>
+<desc id="flow-d">Pedals drive a three-phase dynamo. A bridge rectifier turns its output into DC on a bus with the capacitor bank. From the bus, an on-grid inverter feeds the house grid, an off-grid inverter supplies a 230 V socket, a 5 V converter powers the controller and a USB charging port, and a 12 V converter feeds a barrel connector. Yellow dots mark the measurement points.</desc>
+
+<!-- pedals and dynamo -->
+<rect class="box" x="10" y="180" width="104" height="56" rx="6"/>
+<text class="t" x="62" y="206" text-anchor="middle">Pedals</text>
+<text class="s" x="62" y="224" text-anchor="middle">rider</text>
+<line class="wire" x1="114" y1="208" x2="150" y2="208"/>
+<circle class="copper" cx="196" cy="208" r="40"/>
+<circle class="box" cx="196" cy="208" r="31"/>
+<text class="t" x="196" y="206" text-anchor="middle">3~</text>
+<text class="s" x="196" y="222" text-anchor="middle">dynamo</text>
+<text class="s" x="196" y="272" text-anchor="middle">nominal 24 V</text>
+
+<!-- three AC phases to the rectifier -->
+<path class="ac" d="M236 198 H290"/>
+<path class="ac" d="M236 208 H290"/>
+<path class="ac" d="M236 218 H290"/>
+<rect class="box" x="290" y="180" width="96" height="56" rx="6"/>
+<text class="t" x="338" y="206" text-anchor="middle">Bridge</text>
+<text class="t" x="338" y="223" text-anchor="middle">rectifier</text>
+
+<!-- DC bus -->
+<path class="wire" d="M386 208 H640"/>
+<path class="wire" d="M640 62 V370"/>
+
+<!-- capacitor bank hanging off the bus -->
+<path class="wire" d="M520 208 V262"/>
+<g>
+  <rect class="bank" x="438" y="262" width="164" height="54" rx="5"/>
+  <g fill="#f0c419">
+    <rect x="446" y="272" width="8" height="36"/><rect x="459" y="272" width="8" height="36"/>
+    <rect x="472" y="272" width="8" height="36"/><rect x="485" y="272" width="8" height="36"/>
+    <rect x="498" y="272" width="8" height="36"/><rect x="511" y="272" width="8" height="36"/>
+    <rect x="524" y="272" width="8" height="36"/><rect x="537" y="272" width="8" height="36"/>
+    <rect x="550" y="272" width="8" height="36"/><rect x="563" y="272" width="8" height="36"/>
+    <rect x="576" y="272" width="8" height="36"/><rect x="589" y="272" width="8" height="36"/>
+  </g>
+</g>
+<text class="t" x="520" y="338" text-anchor="middle">Capacitor bank</text>
+<text class="s" x="520" y="355" text-anchor="middle">12 × 500 F in series, 41.7 F</text>
+<text class="s" x="520" y="371" text-anchor="middle">with active balancer</text>
+
+<!-- outputs -->
+<path class="wire" d="M640 62 H684"/>
+<rect class="box" x="684" y="36" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="60" text-anchor="middle">On-grid inverter</text>
+<text class="s" x="754" y="77" text-anchor="middle">controller sets power</text>
+<path class="ac" d="M824 62 H884"/>
+<text class="t" x="894" y="60">Grid</text>
+<text class="s" x="894" y="77">230 V~</text>
+
+<path class="wire" d="M640 164 H684"/>
+<rect class="box" x="684" y="138" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="162" text-anchor="middle">Off-grid inverter</text>
+<text class="s" x="754" y="179" text-anchor="middle">stand-alone</text>
+<path class="ac" d="M824 164 H884"/>
+<text class="t" x="894" y="162">Socket</text>
+<text class="s" x="894" y="179">230 V~</text>
+
+<path class="wire" d="M640 266 H684"/>
+<rect class="box" x="684" y="240" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="264" text-anchor="middle">DC/DC 5 V</text>
+<text class="s" x="754" y="281" text-anchor="middle">controller, sensors</text>
+<path class="wire" d="M824 266 H884"/>
+<text class="t" x="894" y="264">USB port</text>
+<text class="s" x="894" y="281">phone charging</text>
+
+<path class="wire" d="M640 370 H684"/>
+<rect class="box" x="684" y="344" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="368" text-anchor="middle">DC/DC 12 V</text>
+<text class="s" x="754" y="385" text-anchor="middle">for riders' devices</text>
+<path class="wire" d="M824 370 H884"/>
+<text class="t" x="894" y="368">Barrel jack</text>
+<text class="s" x="894" y="385">12 V DC</text>
+
+<!-- measurement points -->
+<circle class="m" cx="196" cy="156" r="9"/>
+<text class="ml" x="196" y="138" text-anchor="middle">rpm</text>
+<circle class="m" cx="430" cy="208" r="9"/>
+<text class="ml" x="430" y="190" text-anchor="middle">DC gen</text>
+<circle class="m" cx="520" cy="238" r="9"/>
+<text class="ml" x="536" y="242">DC cap</text>
+<circle class="m" cx="854" cy="62" r="9"/>
+<text class="ml" x="854" y="44" text-anchor="middle">PZEM 1</text>
+<circle class="m" cx="854" cy="164" r="9"/>
+<text class="ml" x="854" y="146" text-anchor="middle">PZEM 2</text>
+
+<!-- legend -->
+<circle class="m" cx="20" cy="408" r="7"/>
+<text class="s" x="34" y="412">measurement point</text>
+<line class="wire" x1="170" y1="408" x2="206" y2="408"/>
+<text class="s" x="214" y="412">DC</text>
+<line class="ac" x1="250" y1="408" x2="286" y2="408"/>
+<text class="s" x="294" y="412">AC</text>
+</svg>
+
+<figcaption class="swipe">Swipe the diagram sideways to see all of it.</figcaption>
+</figure>
+
+<section>
+<h2>Sensors</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Sensor</th><th scope="col">Where</th><th scope="col">Measures</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><th scope="row">CS5460A “gen”</th><td>DC bus, directly after the rectifier</td><td>voltage, current, power</td><td>Current only flows from the dynamo; readings below 0.03&nbsp;A count as zero, and a clearly negative reading gives a warning.</td></tr>
+<tr><th scope="row">CS5460A “cap”</th><td>Connection to the capacitor bank</td><td>voltage, current in both directions, power</td><td>Positive while charging, negative while the bank supplies the outputs.</td></tr>
+<tr><th scope="row">PZEM-004T 1</th><td>AC side of the on-grid inverter</td><td>voltage, current, power, energy, frequency, power factor</td><td>Powered from the AC side: with the manual switch off it has no supply and shows no reading.</td></tr>
+<tr><th scope="row">PZEM-004T 2</th><td>AC side of the off-grid inverter</td><td>voltage, current, power, energy, frequency, power factor</td><td></td></tr>
+<tr><th scope="row">Speed sensor</th><td>Dynamo</td><td>revolutions per minute</td><td>Pulse input on the controller.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="text">
+<h2>Measured over the same second</h2>
+<p>The two CS5460A chips each measure over one-second cycles. They are started together, and
+restarted together every ten minutes, so both cover the same second. Only then is the difference
+between generated and stored power the power used during that second. Each meter has its own
+crystal; two crystals drift apart by at most a few hundredths of a second in ten minutes, which
+the regular restart cancels out.</p>
+<p>The DC meters are calibrated from the console: offsets with the inputs shorted, then voltage
+and current against a multimeter or a known shunt. Calibration values are kept in the
+controller's flash memory.</p>
+</section>
+
+<section>
+<h2>Derived values</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Value</th><th scope="col">How it is obtained</th></tr></thead>
+<tbody>
+<tr><th scope="row">System voltage</th><td>The bus voltage as measured by the DC meters</td></tr>
+<tr><th scope="row">Power generated</th><td>DC power after the rectifier: what the rider puts in, minus the losses in dynamo and rectifier</td></tr>
+<tr><th scope="row">Power stored</th><td>Power into the capacitor bank, negative while it discharges</td></tr>
+<tr><th scope="row">Power used</th><td>Generated minus stored: both inverters, the 5&nbsp;V and 12&nbsp;V converters and all losses together</td></tr>
+<tr><th scope="row">AC out</th><td>On-grid plus off-grid power from the two PZEM meters</td></tr>
+<tr><th scope="row">Capacitor energy</th><td>From the bank voltage and the estimated capacitance, counted from the 21&nbsp;V empty point</td></tr>
+<tr><th scope="row">Capacitance</th><td>Estimated continuously from charge in or out against the change in voltage; kept across restarts</td></tr>
+<tr><th scope="row">Energy, trip</th><td>Per inverter, in Wh since the controller started; can be reset separately</td></tr>
+<tr><th scope="row">Energy, total</th><td>Per inverter, in Wh from a starting point kept in flash memory; can be reset or set</td></tr>
+<tr><th scope="row">Ride timer</th><td>Runs while the on-grid inverter is connected: above 24&nbsp;V, until the bank drops below 21.1&nbsp;V</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>In Home Assistant</h2>
+<p class="text">The controller announces itself to Home Assistant over MQTT, so all values
+appear automatically as sensors:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Group</th><th scope="col">Sensors</th></tr></thead>
+<tbody>
+<tr><th scope="row">System</th><td>System voltage, generator rpm, WiFi signal</td></tr>
+<tr><th scope="row">On-grid (“FF”)</th><td>FF voltage, current, power, generated energy (kWh), frequency, power factor</td></tr>
+<tr><th scope="row">Off-grid</th><td>Off-grid voltage, current, power, generated energy (kWh), frequency, power factor</td></tr>
+<tr><th scope="row">DC</th><td>DC rectifier voltage, current and power; DC capacitor voltage, current and power</td></tr>
+<tr><th scope="row">Energy balance</th><td>Power generated, power stored, power used, capacitor energy, capacitor capacitance</td></tr>
+<tr><th scope="row">Controls</th><td>Inverter power (potentiometer), display brightness, debug switches per subsystem</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="controller.html">The controller</a>
+<a href="build.html">Build it</a>
+</nav>
+</div>
+</main>
+<footer>
+<p>FaradFahrrad is an open project by Rik Snel. Firmware, drawings and documentation:
+<a href="https://github.com/rsnel/faradfahrrad">github.com/rsnel/faradfahrrad</a> (GPLv3).</p>
+<p>The technical documentation in the repository is written in Dutch.</p>
+</footer>
+</body>
+</html>

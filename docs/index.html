@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaradFahrrad: a home trainer that feeds the grid</title>
+<meta name="description" content="FaradFahrrad: a home trainer whose three-phase dynamo charges a bank of twelve 500 F supercapacitors and feeds the grid, a 230 V socket, USB and 12 V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+<a class="home" href="index.html">FaradFahrrad</a>
+<nav aria-label="Site">
+<a href="index.html" aria-current="page">Overview</a>
+<a href="capacitor.html">Capacitor bank</a>
+<a href="outputs.html">Outputs</a>
+<a href="measurements.html">Measurements</a>
+<a href="controller.html">Controller</a>
+<a href="build.html">Build</a>
+</nav>
+</header>
+<main>
+<div class="wrap">
+<section class="hero">
+<h1>FaradFahrrad</h1>
+<p class="lead">A home trainer that turns pedalling into electricity. A three-phase dynamo charges
+a bank of twelve supercapacitors, and from there the energy goes into the house grid, a 230&nbsp;V
+socket, a USB port and a 12&nbsp;V connector.</p>
+<svg class="cells" viewBox="0 0 1200 236" role="img" aria-labelledby="cells-t">
+<title id="cells-t">Twelve 500 F, 2.7 V supercapacitor cells connected in series</title>
+<path class="bus" d="M61.0 40 V26 H159.0 V40"/><path class="bus" d="M159.0 196 V212 H257.0 V196"/><path class="bus" d="M257.0 40 V26 H355.0 V40"/><path class="bus" d="M355.0 196 V212 H453.0 V196"/><path class="bus" d="M453.0 40 V26 H551.0 V40"/><path class="bus" d="M551.0 196 V212 H649.0 V196"/><path class="bus" d="M649.0 40 V26 H747.0 V40"/><path class="bus" d="M747.0 196 V212 H845.0 V196"/><path class="bus" d="M845.0 40 V26 H943.0 V40"/><path class="bus" d="M943.0 196 V212 H1041.0 V196"/><path class="bus" d="M1041.0 40 V26 H1139.0 V40"/>
+<path class="bus" d="M61.0 196 V226 H47.0"/>
+<path class="bus" d="M1139.0 196 V226 H1153.0"/>
+<g>
+  <rect class="sleeve" x="22" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c1" x="31" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="31" y1="100" x2="91" y2="100"/>
+  <line class="tick" x1="31" y1="130" x2="91" y2="130"/>
+  <line class="tick" x1="31" y1="160" x2="91" y2="160"/>
+  <rect class="cap-top" x="30" y="40" width="62" height="10" rx="4"/>
+  <text x="61.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="120" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c2" x="129" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="129" y1="100" x2="189" y2="100"/>
+  <line class="tick" x1="129" y1="130" x2="189" y2="130"/>
+  <line class="tick" x1="129" y1="160" x2="189" y2="160"/>
+  <rect class="cap-top" x="128" y="40" width="62" height="10" rx="4"/>
+  <text x="159.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="218" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c3" x="227" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="227" y1="100" x2="287" y2="100"/>
+  <line class="tick" x1="227" y1="130" x2="287" y2="130"/>
+  <line class="tick" x1="227" y1="160" x2="287" y2="160"/>
+  <rect class="cap-top" x="226" y="40" width="62" height="10" rx="4"/>
+  <text x="257.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="316" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c4" x="325" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="325" y1="100" x2="385" y2="100"/>
+  <line class="tick" x1="325" y1="130" x2="385" y2="130"/>
+  <line class="tick" x1="325" y1="160" x2="385" y2="160"/>
+  <rect class="cap-top" x="324" y="40" width="62" height="10" rx="4"/>
+  <text x="355.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="414" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c5" x="423" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="423" y1="100" x2="483" y2="100"/>
+  <line class="tick" x1="423" y1="130" x2="483" y2="130"/>
+  <line class="tick" x1="423" y1="160" x2="483" y2="160"/>
+  <rect class="cap-top" x="422" y="40" width="62" height="10" rx="4"/>
+  <text x="453.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="512" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c6" x="521" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="521" y1="100" x2="581" y2="100"/>
+  <line class="tick" x1="521" y1="130" x2="581" y2="130"/>
+  <line class="tick" x1="521" y1="160" x2="581" y2="160"/>
+  <rect class="cap-top" x="520" y="40" width="62" height="10" rx="4"/>
+  <text x="551.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="610" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c7" x="619" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="619" y1="100" x2="679" y2="100"/>
+  <line class="tick" x1="619" y1="130" x2="679" y2="130"/>
+  <line class="tick" x1="619" y1="160" x2="679" y2="160"/>
+  <rect class="cap-top" x="618" y="40" width="62" height="10" rx="4"/>
+  <text x="649.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="708" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c8" x="717" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="717" y1="100" x2="777" y2="100"/>
+  <line class="tick" x1="717" y1="130" x2="777" y2="130"/>
+  <line class="tick" x1="717" y1="160" x2="777" y2="160"/>
+  <rect class="cap-top" x="716" y="40" width="62" height="10" rx="4"/>
+  <text x="747.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="806" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c9" x="815" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="815" y1="100" x2="875" y2="100"/>
+  <line class="tick" x1="815" y1="130" x2="875" y2="130"/>
+  <line class="tick" x1="815" y1="160" x2="875" y2="160"/>
+  <rect class="cap-top" x="814" y="40" width="62" height="10" rx="4"/>
+  <text x="845.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="904" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c10" x="913" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="913" y1="100" x2="973" y2="100"/>
+  <line class="tick" x1="913" y1="130" x2="973" y2="130"/>
+  <line class="tick" x1="913" y1="160" x2="973" y2="160"/>
+  <rect class="cap-top" x="912" y="40" width="62" height="10" rx="4"/>
+  <text x="943.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="1002" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c11" x="1011" y="78" width="60" height="110" rx="3"/>
+  <line class="tick" x1="1011" y1="100" x2="1071" y2="100"/>
+  <line class="tick" x1="1011" y1="130" x2="1071" y2="130"/>
+  <line class="tick" x1="1011" y1="160" x2="1071" y2="160"/>
+  <rect class="cap-top" x="1010" y="40" width="62" height="10" rx="4"/>
+  <text x="1041.0" y="66" text-anchor="middle">500 F</text>
+</g><g>
+  <rect class="sleeve" x="1100" y="46" width="78" height="150" rx="10"/>
+  <rect class="level c12" x="1109" y="70" width="60" height="118" rx="3"/>
+  <line class="tick" x1="1109" y1="100" x2="1169" y2="100"/>
+  <line class="tick" x1="1109" y1="130" x2="1169" y2="130"/>
+  <line class="tick" x1="1109" y1="160" x2="1169" y2="160"/>
+  <rect class="cap-top" x="1108" y="40" width="62" height="10" rx="4"/>
+  <text x="1139.0" y="66" text-anchor="middle">500 F</text>
+</g>
+</svg>
+<p class="cell-caption">The heart of the machine: twelve 500&nbsp;F supercapacitor cells of 2.7&nbsp;V
+in series, together 41.7&nbsp;F and at most 32.4&nbsp;V. An active balancer keeps the cells level.</p>
+</section>
+
+<section class="text">
+<h2>The name</h2>
+<p>The farad is the unit of capacitance, and Fahrrad is German for bicycle. Put them together and
+you have a bicycle that pedals into a capacitor.</p>
+</section>
+
+<section>
+<h2>How the energy flows</h2>
+<figure class="scroll">
+<svg class="flow" viewBox="0 0 1000 430" role="img" aria-labelledby="flow-t flow-d">
+<title id="flow-t">Energy path of the FaradFahrrad</title>
+<desc id="flow-d">Pedals drive a three-phase dynamo. A bridge rectifier turns its output into DC on a bus with the capacitor bank. From the bus, an on-grid inverter feeds the house grid, an off-grid inverter supplies a 230 V socket, a 5 V converter powers the controller and a USB charging port, and a 12 V converter feeds a barrel connector. Yellow dots mark the measurement points.</desc>
+
+<!-- pedals and dynamo -->
+<rect class="box" x="10" y="180" width="104" height="56" rx="6"/>
+<text class="t" x="62" y="206" text-anchor="middle">Pedals</text>
+<text class="s" x="62" y="224" text-anchor="middle">rider</text>
+<line class="wire" x1="114" y1="208" x2="150" y2="208"/>
+<circle class="copper" cx="196" cy="208" r="40"/>
+<circle class="box" cx="196" cy="208" r="31"/>
+<text class="t" x="196" y="206" text-anchor="middle">3~</text>
+<text class="s" x="196" y="222" text-anchor="middle">dynamo</text>
+<text class="s" x="196" y="272" text-anchor="middle">nominal 24 V</text>
+
+<!-- three AC phases to the rectifier -->
+<path class="ac" d="M236 198 H290"/>
+<path class="ac" d="M236 208 H290"/>
+<path class="ac" d="M236 218 H290"/>
+<rect class="box" x="290" y="180" width="96" height="56" rx="6"/>
+<text class="t" x="338" y="206" text-anchor="middle">Bridge</text>
+<text class="t" x="338" y="223" text-anchor="middle">rectifier</text>
+
+<!-- DC bus -->
+<path class="wire" d="M386 208 H640"/>
+<path class="wire" d="M640 62 V370"/>
+
+<!-- capacitor bank hanging off the bus -->
+<path class="wire" d="M520 208 V262"/>
+<g>
+  <rect class="bank" x="438" y="262" width="164" height="54" rx="5"/>
+  <g fill="#f0c419">
+    <rect x="446" y="272" width="8" height="36"/><rect x="459" y="272" width="8" height="36"/>
+    <rect x="472" y="272" width="8" height="36"/><rect x="485" y="272" width="8" height="36"/>
+    <rect x="498" y="272" width="8" height="36"/><rect x="511" y="272" width="8" height="36"/>
+    <rect x="524" y="272" width="8" height="36"/><rect x="537" y="272" width="8" height="36"/>
+    <rect x="550" y="272" width="8" height="36"/><rect x="563" y="272" width="8" height="36"/>
+    <rect x="576" y="272" width="8" height="36"/><rect x="589" y="272" width="8" height="36"/>
+  </g>
+</g>
+<text class="t" x="520" y="338" text-anchor="middle">Capacitor bank</text>
+<text class="s" x="520" y="355" text-anchor="middle">12 × 500 F in series, 41.7 F</text>
+<text class="s" x="520" y="371" text-anchor="middle">with active balancer</text>
+
+<!-- outputs -->
+<path class="wire" d="M640 62 H684"/>
+<rect class="box" x="684" y="36" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="60" text-anchor="middle">On-grid inverter</text>
+<text class="s" x="754" y="77" text-anchor="middle">controller sets power</text>
+<path class="ac" d="M824 62 H884"/>
+<text class="t" x="894" y="60">Grid</text>
+<text class="s" x="894" y="77">230 V~</text>
+
+<path class="wire" d="M640 164 H684"/>
+<rect class="box" x="684" y="138" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="162" text-anchor="middle">Off-grid inverter</text>
+<text class="s" x="754" y="179" text-anchor="middle">stand-alone</text>
+<path class="ac" d="M824 164 H884"/>
+<text class="t" x="894" y="162">Socket</text>
+<text class="s" x="894" y="179">230 V~</text>
+
+<path class="wire" d="M640 266 H684"/>
+<rect class="box" x="684" y="240" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="264" text-anchor="middle">DC/DC 5 V</text>
+<text class="s" x="754" y="281" text-anchor="middle">controller, sensors</text>
+<path class="wire" d="M824 266 H884"/>
+<text class="t" x="894" y="264">USB port</text>
+<text class="s" x="894" y="281">phone charging</text>
+
+<path class="wire" d="M640 370 H684"/>
+<rect class="box" x="684" y="344" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="368" text-anchor="middle">DC/DC 12 V</text>
+<text class="s" x="754" y="385" text-anchor="middle">for riders' devices</text>
+<path class="wire" d="M824 370 H884"/>
+<text class="t" x="894" y="368">Barrel jack</text>
+<text class="s" x="894" y="385">12 V DC</text>
+
+<!-- measurement points -->
+<circle class="m" cx="196" cy="156" r="9"/>
+<text class="ml" x="196" y="138" text-anchor="middle">rpm</text>
+<circle class="m" cx="430" cy="208" r="9"/>
+<text class="ml" x="430" y="190" text-anchor="middle">DC gen</text>
+<circle class="m" cx="520" cy="238" r="9"/>
+<text class="ml" x="536" y="242">DC cap</text>
+<circle class="m" cx="854" cy="62" r="9"/>
+<text class="ml" x="854" y="44" text-anchor="middle">PZEM 1</text>
+<circle class="m" cx="854" cy="164" r="9"/>
+<text class="ml" x="854" y="146" text-anchor="middle">PZEM 2</text>
+
+<!-- legend -->
+<circle class="m" cx="20" cy="408" r="7"/>
+<text class="s" x="34" y="412">measurement point</text>
+<line class="wire" x1="170" y1="408" x2="206" y2="408"/>
+<text class="s" x="214" y="412">DC</text>
+<line class="ac" x1="250" y1="408" x2="286" y2="408"/>
+<text class="s" x="294" y="412">AC</text>
+</svg>
+
+<figcaption class="swipe">Swipe the diagram sideways to see all of it.</figcaption>
+</figure>
+<div class="text">
+<p>The rider drives a three-phase dynamo with a nominal 24&nbsp;V. A bridge rectifier turns the
+three phases into direct current on a single bus, and the capacitor bank sits on that bus as a
+buffer. It absorbs the pulses of every pedal stroke and gives the inverters a steady voltage to
+work from.</p>
+<p>Four consumers take energy from the bus. The <a href="outputs.html#on-grid">on-grid
+inverter</a> pushes power into the house grid, with its power level set by the controller. The
+<a href="outputs.html#off-grid">off-grid inverter</a> makes its own 230&nbsp;V for a socket. Two
+DC/DC converters supply <a href="outputs.html#five-volt">5&nbsp;V</a> for the electronics and a
+USB charging port, and <a href="outputs.html#twelve-volt">12&nbsp;V</a> for a barrel
+connector.</p>
+<p>The yellow dots are where the controller measures. Together they show how much the rider
+generates, how much goes into or out of the capacitors and how much each output uses, every
+second. The <a href="measurements.html">measurements page</a> lists them all.</p>
+</div>
+</section>
+
+<section class="text">
+<h2>Why supercapacitors</h2>
+<p>A battery would store more, but that is not the point here. The FaradFahrrad needs a buffer
+that charges and discharges at full power instantly, survives countless cycles and shows directly
+how much energy is in it: the voltage of a capacitor tells you exactly what is stored.</p>
+<p>The bank holds about 6&nbsp;Wh when completely full. In the working range of 21 to 29&nbsp;V
+that is about 2.3&nbsp;Wh, enough to keep a 150&nbsp;W load running for roughly a minute
+without pedalling. So the rider is always visibly working for the output: stop pedalling and the
+voltage drops within seconds. The <a href="capacitor.html">capacitor page</a> has the numbers.</p>
+</section>
+
+<section>
+<h2>At a glance</h2>
+<dl class="spec">
+<dt>Generator</dt><dd>Three-phase dynamo, nominal 24&nbsp;V, with bridge rectifier</dd>
+<dt>Storage</dt><dd>12 × 500&nbsp;F, 2.7&nbsp;V supercapacitors in series: 41.7&nbsp;F, up to 32.4&nbsp;V</dd>
+<dt>Balancing</dt><dd>HeltecBMS 2S–24S smart active balancer, 4&nbsp;A</dd>
+<dt>Outputs</dt><dd>On-grid inverter, off-grid inverter with 230&nbsp;V socket, USB port (5&nbsp;V), 12&nbsp;V barrel connector</dd>
+<dt>Controller</dt><dd>ESP32-S3 on a LilyGO T-Display-S3 AMOLED with touchscreen</dd>
+<dt>DC measurement</dt><dd>Two CS5460A energy meters: after the rectifier and at the capacitor bank</dd>
+<dt>AC measurement</dt><dd>Two PZEM-004T meters: on-grid and off-grid output</dd>
+<dt>Other sensors</dt><dd>Dynamo speed (rpm)</dd>
+<dt>Integration</dt><dd>Home Assistant over MQTT, remote console, over-the-air updates</dd>
+<dt>Source</dt><dd><a href="https://github.com/rsnel/faradfahrrad">Firmware, drawings and documentation on GitHub</a>, GPLv3</dd>
+</dl>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="capacitor.html">The capacitor bank</a>
+<a href="outputs.html">The four outputs</a>
+<a href="measurements.html">What is measured</a>
+</nav>
+</div>
+</main>
+<footer>
+<p>FaradFahrrad is an open project by Rik Snel. Firmware, drawings and documentation:
+<a href="https://github.com/rsnel/faradfahrrad">github.com/rsnel/faradfahrrad</a> (GPLv3).</p>
+<p>The technical documentation in the repository is written in Dutch.</p>
+</footer>
+</body>
+</html>

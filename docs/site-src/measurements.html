@@ -1,0 +1,85 @@
+<!-- title: Measurements: FaradFahrrad -->
+<header class="page-head">
+<h1>Measurements</h1>
+<p class="lead">Five sensors follow the energy from the pedals to the outputs. From their readings
+the controller derives what the rider generates, what goes into the capacitors and what the
+outputs use, every second.</p>
+</header>
+
+<figure class="scroll">
+{{flow}}
+<figcaption class="swipe">Swipe the diagram sideways to see all of it.</figcaption>
+</figure>
+
+<section>
+<h2>Sensors</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Sensor</th><th scope="col">Where</th><th scope="col">Measures</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><th scope="row">CS5460A “gen”</th><td>DC bus, directly after the rectifier</td><td>voltage, current, power</td><td>Current only flows from the dynamo; readings below 0.03&nbsp;A count as zero, and a clearly negative reading gives a warning.</td></tr>
+<tr><th scope="row">CS5460A “cap”</th><td>Connection to the capacitor bank</td><td>voltage, current in both directions, power</td><td>Positive while charging, negative while the bank supplies the outputs.</td></tr>
+<tr><th scope="row">PZEM-004T 1</th><td>AC side of the on-grid inverter</td><td>voltage, current, power, energy, frequency, power factor</td><td>Powered from the AC side: with the manual switch off it has no supply and shows no reading.</td></tr>
+<tr><th scope="row">PZEM-004T 2</th><td>AC side of the off-grid inverter</td><td>voltage, current, power, energy, frequency, power factor</td><td></td></tr>
+<tr><th scope="row">Speed sensor</th><td>Dynamo</td><td>revolutions per minute</td><td>Pulse input on the controller.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="text">
+<h2>Measured over the same second</h2>
+<p>The two CS5460A chips each measure over one-second cycles. They are started together, and
+restarted together every ten minutes, so both cover the same second. Only then is the difference
+between generated and stored power the power used during that second. Each meter has its own
+crystal; two crystals drift apart by at most a few hundredths of a second in ten minutes, which
+the regular restart cancels out.</p>
+<p>The DC meters are calibrated from the console: offsets with the inputs shorted, then voltage
+and current against a multimeter or a known shunt. Calibration values are kept in the
+controller's flash memory.</p>
+</section>
+
+<section>
+<h2>Derived values</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Value</th><th scope="col">How it is obtained</th></tr></thead>
+<tbody>
+<tr><th scope="row">System voltage</th><td>The bus voltage as measured by the DC meters</td></tr>
+<tr><th scope="row">Power generated</th><td>DC power after the rectifier: what the rider puts in, minus the losses in dynamo and rectifier</td></tr>
+<tr><th scope="row">Power stored</th><td>Power into the capacitor bank, negative while it discharges</td></tr>
+<tr><th scope="row">Power used</th><td>Generated minus stored: both inverters, the 5&nbsp;V and 12&nbsp;V converters and all losses together</td></tr>
+<tr><th scope="row">AC out</th><td>On-grid plus off-grid power from the two PZEM meters</td></tr>
+<tr><th scope="row">Capacitor energy</th><td>From the bank voltage and the estimated capacitance, counted from the 21&nbsp;V empty point</td></tr>
+<tr><th scope="row">Capacitance</th><td>Estimated continuously from charge in or out against the change in voltage; kept across restarts</td></tr>
+<tr><th scope="row">Energy, trip</th><td>Per inverter, in Wh since the controller started; can be reset separately</td></tr>
+<tr><th scope="row">Energy, total</th><td>Per inverter, in Wh from a starting point kept in flash memory; can be reset or set</td></tr>
+<tr><th scope="row">Ride timer</th><td>Runs while the on-grid inverter is connected: above 24&nbsp;V, until the bank drops below 21.1&nbsp;V</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>In Home Assistant</h2>
+<p class="text">The controller announces itself to Home Assistant over MQTT, so all values
+appear automatically as sensors:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Group</th><th scope="col">Sensors</th></tr></thead>
+<tbody>
+<tr><th scope="row">System</th><td>System voltage, generator rpm, WiFi signal</td></tr>
+<tr><th scope="row">On-grid (“FF”)</th><td>FF voltage, current, power, generated energy (kWh), frequency, power factor</td></tr>
+<tr><th scope="row">Off-grid</th><td>Off-grid voltage, current, power, generated energy (kWh), frequency, power factor</td></tr>
+<tr><th scope="row">DC</th><td>DC rectifier voltage, current and power; DC capacitor voltage, current and power</td></tr>
+<tr><th scope="row">Energy balance</th><td>Power generated, power stored, power used, capacitor energy, capacitor capacitance</td></tr>
+<tr><th scope="row">Controls</th><td>Inverter power (potentiometer), display brightness, debug switches per subsystem</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="controller.html">The controller</a>
+<a href="build.html">Build it</a>
+</nav>

@@ -1,0 +1,72 @@
+<!-- title: FaradFahrrad: a home trainer that feeds the grid -->
+<section class="hero">
+<h1>FaradFahrrad</h1>
+<p class="lead">A home trainer that turns pedalling into electricity. A three-phase dynamo charges
+a bank of twelve supercapacitors, and from there the energy goes into the house grid, a 230&nbsp;V
+socket, a USB port and a 12&nbsp;V connector.</p>
+{{cells}}
+<p class="cell-caption">The heart of the machine: twelve 500&nbsp;F supercapacitor cells of 2.7&nbsp;V
+in series, together 41.7&nbsp;F and at most 32.4&nbsp;V. An active balancer keeps the cells level.</p>
+</section>
+
+<section class="text">
+<h2>The name</h2>
+<p>The farad is the unit of capacitance, and Fahrrad is German for bicycle. Put them together and
+you have a bicycle that pedals into a capacitor.</p>
+</section>
+
+<section>
+<h2>How the energy flows</h2>
+<figure class="scroll">
+{{flow}}
+<figcaption class="swipe">Swipe the diagram sideways to see all of it.</figcaption>
+</figure>
+<div class="text">
+<p>The rider drives a three-phase dynamo with a nominal 24&nbsp;V. A bridge rectifier turns the
+three phases into direct current on a single bus, and the capacitor bank sits on that bus as a
+buffer. It absorbs the pulses of every pedal stroke and gives the inverters a steady voltage to
+work from.</p>
+<p>Four consumers take energy from the bus. The <a href="outputs.html#on-grid">on-grid
+inverter</a> pushes power into the house grid, with its power level set by the controller. The
+<a href="outputs.html#off-grid">off-grid inverter</a> makes its own 230&nbsp;V for a socket. Two
+DC/DC converters supply <a href="outputs.html#five-volt">5&nbsp;V</a> for the electronics and a
+USB charging port, and <a href="outputs.html#twelve-volt">12&nbsp;V</a> for a barrel
+connector.</p>
+<p>The yellow dots are where the controller measures. Together they show how much the rider
+generates, how much goes into or out of the capacitors and how much each output uses, every
+second. The <a href="measurements.html">measurements page</a> lists them all.</p>
+</div>
+</section>
+
+<section class="text">
+<h2>Why supercapacitors</h2>
+<p>A battery would store more, but that is not the point here. The FaradFahrrad needs a buffer
+that charges and discharges at full power instantly, survives countless cycles and shows directly
+how much energy is in it: the voltage of a capacitor tells you exactly what is stored.</p>
+<p>The bank holds about 6&nbsp;Wh when completely full. In the working range of 21 to 29&nbsp;V
+that is about 2.3&nbsp;Wh, enough to keep a 150&nbsp;W load running for roughly a minute
+without pedalling. So the rider is always visibly working for the output: stop pedalling and the
+voltage drops within seconds. The <a href="capacitor.html">capacitor page</a> has the numbers.</p>
+</section>
+
+<section>
+<h2>At a glance</h2>
+<dl class="spec">
+<dt>Generator</dt><dd>Three-phase dynamo, nominal 24&nbsp;V, with bridge rectifier</dd>
+<dt>Storage</dt><dd>12 × 500&nbsp;F, 2.7&nbsp;V supercapacitors in series: 41.7&nbsp;F, up to 32.4&nbsp;V</dd>
+<dt>Balancing</dt><dd>HeltecBMS 2S–24S smart active balancer, 4&nbsp;A</dd>
+<dt>Outputs</dt><dd>On-grid inverter, off-grid inverter with 230&nbsp;V socket, USB port (5&nbsp;V), 12&nbsp;V barrel connector</dd>
+<dt>Controller</dt><dd>ESP32-S3 on a LilyGO T-Display-S3 AMOLED with touchscreen</dd>
+<dt>DC measurement</dt><dd>Two CS5460A energy meters: after the rectifier and at the capacitor bank</dd>
+<dt>AC measurement</dt><dd>Two PZEM-004T meters: on-grid and off-grid output</dd>
+<dt>Other sensors</dt><dd>Dynamo speed (rpm)</dd>
+<dt>Integration</dt><dd>Home Assistant over MQTT, remote console, over-the-air updates</dd>
+<dt>Source</dt><dd><a href="{{repo}}">Firmware, drawings and documentation on GitHub</a>, GPLv3</dd>
+</dl>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="capacitor.html">The capacitor bank</a>
+<a href="outputs.html">The four outputs</a>
+<a href="measurements.html">What is measured</a>
+</nav>

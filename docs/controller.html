@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller: FaradFahrrad</title>
+<meta name="description" content="FaradFahrrad: a home trainer whose three-phase dynamo charges a bank of twelve 500 F supercapacitors and feeds the grid, a 230 V socket, USB and 12 V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+<a class="home" href="index.html">FaradFahrrad</a>
+<nav aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="capacitor.html">Capacitor bank</a>
+<a href="outputs.html">Outputs</a>
+<a href="measurements.html">Measurements</a>
+<a href="controller.html" aria-current="page">Controller</a>
+<a href="build.html">Build</a>
+</nav>
+</header>
+<main>
+<div class="wrap">
+<header class="page-head">
+<h1>Controller</h1>
+<p class="lead">An ESP32-S3 with a small AMOLED touchscreen reads all the meters, sets the on-grid
+inverter, shows the rider what is going on and reports everything to Home Assistant.</p>
+</header>
+
+<section class="text">
+<h2>The board</h2>
+<p>The controller is a LilyGO T-Display-S3 AMOLED with touchscreen: an ESP32-S3 with 16&nbsp;MB
+flash and 8&nbsp;MB PSRAM, a 1.91-inch AMOLED of 240 × 536 pixels and a capacitive touch panel.
+It sits on a breadboard together with the two CS5460A DC energy meters, the TPL0501 digital
+potentiometer and a level shifter for the two PZEM meters, and runs on the 5&nbsp;V supply from
+the capacitor bus. The firmware is written in C++ on the Arduino framework and built with
+PlatformIO.</p>
+
+<h2>What the rider sees</h2>
+<p>The display shows, from top to bottom:</p>
+<ul>
+<li>the state of charge of the capacitor bank as a battery symbol, and the WiFi signal;</li>
+<li>the bank voltage, the ride timer and the dynamo speed;</li>
+<li>power, trip energy and total energy of the on-grid and the off-grid inverter;</li>
+<li>voltage, current and power after the rectifier and at the capacitor bank;</li>
+<li>power produced, stored and consumed, and the estimated capacitance;</li>
+<li>the inverter setting: requested power and potentiometer resistance;</li>
+<li>a bottom line with the current mode and its target, replaced by warnings when there are
+any.</li>
+</ul>
+<p>An optional second display, a small 128 × 64 OLED, shows a power brief in large figures:
+generated, stored, used and AC out.</p>
+
+<h2>Touch control</h2>
+<p>Swiping up or down on the main screen changes the setting of the active mode one step: the
+inverter power by 10&nbsp;W in free mode, the target voltage by 0.5&nbsp;V in constant-voltage
+mode, the target load by 10&nbsp;W in constant-load mode. The touch button at the top of the
+display opens a settings screen to choose the mode, its target and the display brightness.</p>
+
+<h2>Modes</h2>
+<dl class="spec">
+<dt>Free</dt><dd>The rider, Home Assistant or the touchscreen sets the inverter power directly.</dd>
+<dt>Constant voltage</dt><dd>A PI controller keeps the bank at a set voltage (28&nbsp;V by default) by adjusting the on-grid inverter.</dd>
+<dt>Constant load</dt><dd>The controller keeps the power used at a set value (150&nbsp;W by default): the rider always works against the same load.</dd>
+</dl>
+<p>Both automatic modes rely on a measured table of the inverter, made with the built-in scan.
+A piezo beeper can warn the rider: fast and high to pedal softer when the bank gets too full,
+slow and low to pedal harder when the voltage sags.</p>
+
+<h2>Home Assistant and remote access</h2>
+<ul>
+<li><b>MQTT discovery:</b> all measurements appear in Home Assistant without configuration,
+together with a slider for the inverter power, a slider for display brightness and a switch per
+debug category.</li>
+<li><b>Remote console:</b> every console command also works over MQTT, with a small Python
+client for the terminal. Calibration, scans and settings can be done without a USB cable.</li>
+<li><b>Over-the-air updates:</b> new firmware is installed over WiFi.</li>
+<li><b>Settings survive restarts:</b> calibration, modes, targets, the inverter table and energy
+totals are kept in flash memory.</li>
+</ul>
+
+<h2>Console</h2>
+<p>A text console over USB or MQTT gives access to everything. A few examples:</p>
+<pre><code>help                     list all commands
+mode cv 28               keep the bank at 28 V
+mode load 150            keep the load at 150 W
+scan                     measure the inverter's response
+table take               use the last scan as the inverter table
+cal vscale cap 27.84     calibrate the bank voltage against a multimeter
+trip reset               set both trip counters to zero
+debug pzem on            show the raw PZEM readings</code></pre>
+<p>The full list is in the <a href="https://github.com/rsnel/faradfahrrad#readme">README</a> (in Dutch) and is printed by
+<code>help</code>.</p>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="build.html">Build it</a>
+<a href="measurements.html">What is measured</a>
+</nav>
+</div>
+</main>
+<footer>
+<p>FaradFahrrad is an open project by Rik Snel. Firmware, drawings and documentation:
+<a href="https://github.com/rsnel/faradfahrrad">github.com/rsnel/faradfahrrad</a> (GPLv3).</p>
+<p>The technical documentation in the repository is written in Dutch.</p>
+</footer>
+</body>
+</html>

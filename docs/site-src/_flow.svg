@@ -1,0 +1,97 @@
+<svg class="flow" viewBox="0 0 1000 430" role="img" aria-labelledby="flow-t flow-d">
+<title id="flow-t">Energy path of the FaradFahrrad</title>
+<desc id="flow-d">Pedals drive a three-phase dynamo. A bridge rectifier turns its output into DC on a bus with the capacitor bank. From the bus, an on-grid inverter feeds the house grid, an off-grid inverter supplies a 230 V socket, a 5 V converter powers the controller and a USB charging port, and a 12 V converter feeds a barrel connector. Yellow dots mark the measurement points.</desc>
+
+<!-- pedals and dynamo -->
+<rect class="box" x="10" y="180" width="104" height="56" rx="6"/>
+<text class="t" x="62" y="206" text-anchor="middle">Pedals</text>
+<text class="s" x="62" y="224" text-anchor="middle">rider</text>
+<line class="wire" x1="114" y1="208" x2="150" y2="208"/>
+<circle class="copper" cx="196" cy="208" r="40"/>
+<circle class="box" cx="196" cy="208" r="31"/>
+<text class="t" x="196" y="206" text-anchor="middle">3~</text>
+<text class="s" x="196" y="222" text-anchor="middle">dynamo</text>
+<text class="s" x="196" y="272" text-anchor="middle">nominal 24 V</text>
+
+<!-- three AC phases to the rectifier -->
+<path class="ac" d="M236 198 H290"/>
+<path class="ac" d="M236 208 H290"/>
+<path class="ac" d="M236 218 H290"/>
+<rect class="box" x="290" y="180" width="96" height="56" rx="6"/>
+<text class="t" x="338" y="206" text-anchor="middle">Bridge</text>
+<text class="t" x="338" y="223" text-anchor="middle">rectifier</text>
+
+<!-- DC bus -->
+<path class="wire" d="M386 208 H640"/>
+<path class="wire" d="M640 62 V370"/>
+
+<!-- capacitor bank hanging off the bus -->
+<path class="wire" d="M520 208 V262"/>
+<g>
+  <rect class="bank" x="438" y="262" width="164" height="54" rx="5"/>
+  <g fill="#f0c419">
+    <rect x="446" y="272" width="8" height="36"/><rect x="459" y="272" width="8" height="36"/>
+    <rect x="472" y="272" width="8" height="36"/><rect x="485" y="272" width="8" height="36"/>
+    <rect x="498" y="272" width="8" height="36"/><rect x="511" y="272" width="8" height="36"/>
+    <rect x="524" y="272" width="8" height="36"/><rect x="537" y="272" width="8" height="36"/>
+    <rect x="550" y="272" width="8" height="36"/><rect x="563" y="272" width="8" height="36"/>
+    <rect x="576" y="272" width="8" height="36"/><rect x="589" y="272" width="8" height="36"/>
+  </g>
+</g>
+<text class="t" x="520" y="338" text-anchor="middle">Capacitor bank</text>
+<text class="s" x="520" y="355" text-anchor="middle">12 × 500 F in series, 41.7 F</text>
+<text class="s" x="520" y="371" text-anchor="middle">with active balancer</text>
+
+<!-- outputs -->
+<path class="wire" d="M640 62 H684"/>
+<rect class="box" x="684" y="36" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="60" text-anchor="middle">On-grid inverter</text>
+<text class="s" x="754" y="77" text-anchor="middle">controller sets power</text>
+<path class="ac" d="M824 62 H884"/>
+<text class="t" x="894" y="60">Grid</text>
+<text class="s" x="894" y="77">230 V~</text>
+
+<path class="wire" d="M640 164 H684"/>
+<rect class="box" x="684" y="138" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="162" text-anchor="middle">Off-grid inverter</text>
+<text class="s" x="754" y="179" text-anchor="middle">stand-alone</text>
+<path class="ac" d="M824 164 H884"/>
+<text class="t" x="894" y="162">Socket</text>
+<text class="s" x="894" y="179">230 V~</text>
+
+<path class="wire" d="M640 266 H684"/>
+<rect class="box" x="684" y="240" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="264" text-anchor="middle">DC/DC 5 V</text>
+<text class="s" x="754" y="281" text-anchor="middle">controller, sensors</text>
+<path class="wire" d="M824 266 H884"/>
+<text class="t" x="894" y="264">USB port</text>
+<text class="s" x="894" y="281">phone charging</text>
+
+<path class="wire" d="M640 370 H684"/>
+<rect class="box" x="684" y="344" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="368" text-anchor="middle">DC/DC 12 V</text>
+<text class="s" x="754" y="385" text-anchor="middle">for riders' devices</text>
+<path class="wire" d="M824 370 H884"/>
+<text class="t" x="894" y="368">Barrel jack</text>
+<text class="s" x="894" y="385">12 V DC</text>
+
+<!-- measurement points -->
+<circle class="m" cx="196" cy="156" r="9"/>
+<text class="ml" x="196" y="138" text-anchor="middle">rpm</text>
+<circle class="m" cx="430" cy="208" r="9"/>
+<text class="ml" x="430" y="190" text-anchor="middle">DC gen</text>
+<circle class="m" cx="520" cy="238" r="9"/>
+<text class="ml" x="536" y="242">DC cap</text>
+<circle class="m" cx="854" cy="62" r="9"/>
+<text class="ml" x="854" y="44" text-anchor="middle">PZEM 1</text>
+<circle class="m" cx="854" cy="164" r="9"/>
+<text class="ml" x="854" y="146" text-anchor="middle">PZEM 2</text>
+
+<!-- legend -->
+<circle class="m" cx="20" cy="408" r="7"/>
+<text class="s" x="34" y="412">measurement point</text>
+<line class="wire" x1="170" y1="408" x2="206" y2="408"/>
+<text class="s" x="214" y="412">DC</text>
+<line class="ac" x1="250" y1="408" x2="286" y2="408"/>
+<text class="s" x="294" y="412">AC</text>
+</svg>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outputs: FaradFahrrad</title>
+<meta name="description" content="FaradFahrrad: a home trainer whose three-phase dynamo charges a bank of twelve 500 F supercapacitors and feeds the grid, a 230 V socket, USB and 12 V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+<a class="home" href="index.html">FaradFahrrad</a>
+<nav aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="capacitor.html">Capacitor bank</a>
+<a href="outputs.html" aria-current="page">Outputs</a>
+<a href="measurements.html">Measurements</a>
+<a href="controller.html">Controller</a>
+<a href="build.html">Build</a>
+</nav>
+</header>
+<main>
+<div class="wrap">
+<header class="page-head">
+<h1>Outputs</h1>
+<p class="lead">Four consumers draw from the capacitor bus: an on-grid inverter, an off-grid
+inverter, a 5&nbsp;V converter with a USB charging port and a 12&nbsp;V converter with a barrel
+connector.</p>
+</header>
+
+<figure class="scroll">
+<svg class="flow" viewBox="0 0 1000 430" role="img" aria-labelledby="flow-t flow-d">
+<title id="flow-t">Energy path of the FaradFahrrad</title>
+<desc id="flow-d">Pedals drive a three-phase dynamo. A bridge rectifier turns its output into DC on a bus with the capacitor bank. From the bus, an on-grid inverter feeds the house grid, an off-grid inverter supplies a 230 V socket, a 5 V converter powers the controller and a USB charging port, and a 12 V converter feeds a barrel connector. Yellow dots mark the measurement points.</desc>
+
+<!-- pedals and dynamo -->
+<rect class="box" x="10" y="180" width="104" height="56" rx="6"/>
+<text class="t" x="62" y="206" text-anchor="middle">Pedals</text>
+<text class="s" x="62" y="224" text-anchor="middle">rider</text>
+<line class="wire" x1="114" y1="208" x2="150" y2="208"/>
+<circle class="copper" cx="196" cy="208" r="40"/>
+<circle class="box" cx="196" cy="208" r="31"/>
+<text class="t" x="196" y="206" text-anchor="middle">3~</text>
+<text class="s" x="196" y="222" text-anchor="middle">dynamo</text>
+<text class="s" x="196" y="272" text-anchor="middle">nominal 24 V</text>
+
+<!-- three AC phases to the rectifier -->
+<path class="ac" d="M236 198 H290"/>
+<path class="ac" d="M236 208 H290"/>
+<path class="ac" d="M236 218 H290"/>
+<rect class="box" x="290" y="180" width="96" height="56" rx="6"/>
+<text class="t" x="338" y="206" text-anchor="middle">Bridge</text>
+<text class="t" x="338" y="223" text-anchor="middle">rectifier</text>
+
+<!-- DC bus -->
+<path class="wire" d="M386 208 H640"/>
+<path class="wire" d="M640 62 V370"/>
+
+<!-- capacitor bank hanging off the bus -->
+<path class="wire" d="M520 208 V262"/>
+<g>
+  <rect class="bank" x="438" y="262" width="164" height="54" rx="5"/>
+  <g fill="#f0c419">
+    <rect x="446" y="272" width="8" height="36"/><rect x="459" y="272" width="8" height="36"/>
+    <rect x="472" y="272" width="8" height="36"/><rect x="485" y="272" width="8" height="36"/>
+    <rect x="498" y="272" width="8" height="36"/><rect x="511" y="272" width="8" height="36"/>
+    <rect x="524" y="272" width="8" height="36"/><rect x="537" y="272" width="8" height="36"/>
+    <rect x="550" y="272" width="8" height="36"/><rect x="563" y="272" width="8" height="36"/>
+    <rect x="576" y="272" width="8" height="36"/><rect x="589" y="272" width="8" height="36"/>
+  </g>
+</g>
+<text class="t" x="520" y="338" text-anchor="middle">Capacitor bank</text>
+<text class="s" x="520" y="355" text-anchor="middle">12 × 500 F in series, 41.7 F</text>
+<text class="s" x="520" y="371" text-anchor="middle">with active balancer</text>
+
+<!-- outputs -->
+<path class="wire" d="M640 62 H684"/>
+<rect class="box" x="684" y="36" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="60" text-anchor="middle">On-grid inverter</text>
+<text class="s" x="754" y="77" text-anchor="middle">controller sets power</text>
+<path class="ac" d="M824 62 H884"/>
+<text class="t" x="894" y="60">Grid</text>
+<text class="s" x="894" y="77">230 V~</text>
+
+<path class="wire" d="M640 164 H684"/>
+<rect class="box" x="684" y="138" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="162" text-anchor="middle">Off-grid inverter</text>
+<text class="s" x="754" y="179" text-anchor="middle">stand-alone</text>
+<path class="ac" d="M824 164 H884"/>
+<text class="t" x="894" y="162">Socket</text>
+<text class="s" x="894" y="179">230 V~</text>
+
+<path class="wire" d="M640 266 H684"/>
+<rect class="box" x="684" y="240" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="264" text-anchor="middle">DC/DC 5 V</text>
+<text class="s" x="754" y="281" text-anchor="middle">controller, sensors</text>
+<path class="wire" d="M824 266 H884"/>
+<text class="t" x="894" y="264">USB port</text>
+<text class="s" x="894" y="281">phone charging</text>
+
+<path class="wire" d="M640 370 H684"/>
+<rect class="box" x="684" y="344" width="140" height="52" rx="6"/>
+<text class="t" x="754" y="368" text-anchor="middle">DC/DC 12 V</text>
+<text class="s" x="754" y="385" text-anchor="middle">for riders' devices</text>
+<path class="wire" d="M824 370 H884"/>
+<text class="t" x="894" y="368">Barrel jack</text>
+<text class="s" x="894" y="385">12 V DC</text>
+
+<!-- measurement points -->
+<circle class="m" cx="196" cy="156" r="9"/>
+<text class="ml" x="196" y="138" text-anchor="middle">rpm</text>
+<circle class="m" cx="430" cy="208" r="9"/>
+<text class="ml" x="430" y="190" text-anchor="middle">DC gen</text>
+<circle class="m" cx="520" cy="238" r="9"/>
+<text class="ml" x="536" y="242">DC cap</text>
+<circle class="m" cx="854" cy="62" r="9"/>
+<text class="ml" x="854" y="44" text-anchor="middle">PZEM 1</text>
+<circle class="m" cx="854" cy="164" r="9"/>
+<text class="ml" x="854" y="146" text-anchor="middle">PZEM 2</text>
+
+<!-- legend -->
+<circle class="m" cx="20" cy="408" r="7"/>
+<text class="s" x="34" y="412">measurement point</text>
+<line class="wire" x1="170" y1="408" x2="206" y2="408"/>
+<text class="s" x="214" y="412">DC</text>
+<line class="ac" x1="250" y1="408" x2="286" y2="408"/>
+<text class="s" x="294" y="412">AC</text>
+</svg>
+
+<figcaption class="swipe">Swipe the diagram sideways to see all of it.</figcaption>
+</figure>
+
+<section class="text">
+<h2 id="on-grid">On-grid inverter</h2>
+<p>The on-grid (grid-tie) inverter feeds the rider's power into the house grid, where it is used
+by whatever else is running in the house. It is the main output of the FaradFahrrad.</p>
+<p>The power of this inverter is set with a potentiometer. Here a <b>TPL0501 digital
+potentiometer</b> (100&nbsp;kΩ, 256 steps) takes the place of that knob, so the controller
+decides how much power goes into the grid. That makes several ways
+of riding possible:</p>
+<ul>
+<li><b>Free:</b> the rider, Home Assistant or a swipe on the touchscreen sets the power.</li>
+<li><b>Constant voltage:</b> the controller adjusts the inverter so the bank stays at a set
+voltage, 28&nbsp;V by default. Pedal harder and more power goes into the grid.</li>
+<li><b>Constant load:</b> the controller keeps the total power used at a set value, 150&nbsp;W by
+default, like a fixed resistance on a classic home trainer.</li>
+</ul>
+<p>The inverter's response to the potentiometer is neither linear nor free of hysteresis. The
+controller can therefore scan it: step through the potentiometer codes, measure the power the
+inverter actually delivers and store that as a table. The two automatic modes use this table.</p>
+<p>A relay connects the on-grid inverter to the bus. The controller closes it for the first time
+once the bank reaches 28.7&nbsp;V, so a ride starts with charged capacitors. After that the
+inverter stays connected above 24&nbsp;V and is disconnected below 21.1&nbsp;V, leaving the bank
+a reserve for the electronics. A manual switch can also take the inverter off; it cuts the power
+to its PZEM meter too, which then shows no reading.</p>
+
+<h2 id="off-grid">Off-grid inverter</h2>
+<p>The off-grid inverter makes its own 230&nbsp;V alternating current, independent of the grid,
+for a socket on the FaradFahrrad. Whatever is plugged in runs directly on the rider's power,
+which makes the effort very tangible: switch on a lamp and feel the difference in the
+pedals.</p>
+
+<h2 id="five-volt">5 V supply and USB port</h2>
+<p>A DC/DC converter makes 5&nbsp;V from the capacitor bus. It powers the controller board, the
+energy meters, the level shifter and the low-voltage side of the PZEM meters. The same 5&nbsp;V
+feeds a <b>USB port</b> where riders can charge their phone while they pedal.</p>
+
+<h2 id="twelve-volt">12 V supply and barrel connector</h2>
+<p>A second DC/DC converter makes 12&nbsp;V for a <b>barrel connector</b>. Riders can plug in
+12&nbsp;V devices there, powered entirely by their own pedalling.</p>
+
+<h2>Where the outputs show up in the measurements</h2>
+<p>The two inverters each have their own AC meter, so their power and energy are known
+separately. The 5&nbsp;V and 12&nbsp;V converters are not metered individually. Their
+consumption is part of <i>used</i> power: generated power minus the power that went into the
+capacitors. Used power therefore covers both inverters, both converters and all losses. See
+<a href="measurements.html">measurements</a>.</p>
+</section>
+
+<nav class="next" aria-label="Continue reading">
+<a href="measurements.html">What is measured</a>
+<a href="controller.html">The controller</a>
+</nav>
+</div>
+</main>
+<footer>
+<p>FaradFahrrad is an open project by Rik Snel. Firmware, drawings and documentation:
+<a href="https://github.com/rsnel/faradfahrrad">github.com/rsnel/faradfahrrad</a> (GPLv3).</p>
+<p>The technical documentation in the repository is written in Dutch.</p>
+</footer>
+</body>
+</html>
